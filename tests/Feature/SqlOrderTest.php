@@ -46,12 +46,20 @@ class SqlOrderTest extends TestCase
 
     public function test_escapes_quotes_in_list_values()
     {
+        DB::table('sql_order_probe')->insert(['severity' => "o'brien"]);
+
+        // Generated SQL must escape the quote for SQL string literals.
+        expect(SqlOrder::byList('severity', ["o'brien"]))
+            ->toBe("CASE severity WHEN 'o''brien' THEN 0 ELSE 1 END");
+
         $ordered = DB::table('sql_order_probe')
             ->orderByRaw(SqlOrder::byList('severity', ["o'brien"]))
             ->pluck('severity')
             ->all();
 
-        expect($ordered)->toBe(['o\'brien', 'critical', 'high', 'medium', 'low', 'unknown']);
+        // Listed value sorts first; do not assert order of unlisted values.
+        expect($ordered[0])->toBe("o'brien")
+            ->and($ordered)->toContain('critical', 'high', 'medium', 'low', 'unknown');
     }
 
     public function test_rejects_unsafe_column_names()

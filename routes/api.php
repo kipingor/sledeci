@@ -34,7 +34,9 @@ Route::prefix('v1')->name('api.')->group(function () {
             'status' => 'healthy',
             'timestamp' => now()->toISOString(),
         ]);
-    });
+    })->name('health');
+
+    
 
     // Sanctum CSRF cookie route is provided by package (/sanctum/csrf-cookie)
     // Protected routes (Sanctum)
@@ -45,7 +47,7 @@ Route::prefix('v1')->name('api.')->group(function () {
                 'success' => true,
                 'data' => $request->user(),
             ]);
-        });
+        })->name('user');
 
         // ========================================================================
         // LEADS MANAGEMENT
@@ -137,7 +139,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         // LEAD QUESTIONS
         // ========================================================================
         Route::apiResource('questions', LeadQuestionController::class)
-            ->except(['create', 'edit']);
+            ->except(['create', 'edit', 'show']);
 
         // ========================================================================
         // PIPELINE MANAGEMENT
@@ -227,8 +229,6 @@ Route::prefix('v1')->name('api.')->group(function () {
         // Custom project routes first (if any exist)
         // Route::get('projects/statistics', [ProjectController::class, 'statistics']);
 
-        Route::apiResource('projects', ProjectController::class);
-
         Route::prefix('projects/{project}')->group(function () {
             Route::get('tasks', [ProjectController::class, 'getTasks'])
                 ->name('projects.tasks.index');
@@ -247,7 +247,9 @@ Route::prefix('v1')->name('api.')->group(function () {
         // Custom task routes first (if any exist)
         // Route::get('tasks/statistics', [TaskController::class, 'statistics']);
 
-        Route::apiResource('tasks', controller: TaskController::class);
+        Route::apiResource('tasks', TaskController::class)
+            ->except(['create', 'edit', 'show']);
+
         // Individual task operations
         Route::prefix('tasks/{task}')->group(function () {
             Route::put('/', [ProjectController::class, 'updateTask'])

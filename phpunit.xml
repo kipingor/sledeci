@@ -27,14 +27,13 @@
             MySQL is the supported database (reports use JSON_EXTRACT and DATE_FORMAT).
             Values already present in the environment win, so CI and developers can
             point the suite at their own server. TestCase refuses to run against a
-            database whose name does not contain "test".
+            database whose name does not contain "test". Leave credentials unset
+            here so the shell or Laravel environment file can provide them.
         -->
         <env name="DB_CONNECTION" value="mysql"/>
         <env name="DB_HOST" value="127.0.0.1"/>
         <env name="DB_PORT" value="3306"/>
         <env name="DB_DATABASE" value="sledeci_test"/>
-        <env name="DB_USERNAME" value="root"/>
-        <env name="DB_PASSWORD" value=""/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

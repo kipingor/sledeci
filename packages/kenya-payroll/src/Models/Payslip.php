@@ -38,14 +38,3 @@ class Payslip extends Model
     public function employee(): BelongsTo   { return $this->belongsTo(Employee::class); }
     public function deductions(): HasMany   { return $this->hasMany(PayslipDeduction::class); }
 }
-
-
-// ── PayslipDeduction ───────────────────────────────────────────────────────────
-
-class PayslipDeduction extends Model
-{
-    protected $fillable = ['payslip_id', 'name', 'type', 'amount', 'notes'];
-    protected $casts    = ['amount' => 'decimal:2'];
-
-    public function payslip(): BelongsTo { return $this->belongsTo(Payslip::class); }
-}

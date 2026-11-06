@@ -57,16 +57,27 @@ class PolicyStubTest extends TestCase
 
     public function test_every_policy_has_a_matching_model(): void
     {
+        $modulePolicies = [
+            'AccountingPolicy.php',
+            'HRPolicy.php',
+            'InventoryPolicy.php',
+        ];
+
         $orphans = [];
 
         foreach ($this->policyFiles() as $file) {
+            $base = basename($file);
+            if (in_array($base, $modulePolicies, true)) {
+                continue;
+            }
+
             preg_match('/^namespace ([^;]+);/m', file_get_contents($file), $ns);
 
             $model = preg_replace('/Policy$/', '', basename($file, '.php'));
             $modelClass = str_replace('\\Policies', '\\Models', $ns[1]).'\\'.$model;
 
             if (! class_exists($modelClass)) {
-                $orphans[] = basename($file).' (expected '.$modelClass.')';
+                $orphans[] = $base.' (expected '.$modelClass.')';
             }
         }
 

@@ -266,23 +266,27 @@ class DashboardMetricsService
      * Top performers (users with most won leads).
      */
     public function getTopPerformers(int $limit = 10, string $period = 'month'): array
-    {        $from = match ($period) {
+    {
+        $from = match ($period) {
             'week'    => now()->subWeek(),
             'quarter' => now()->subQuarter(),
             default   => now()->subMonth(),
         };
 
-        return User::select('users.id', 'users.name')
-            ->withCount([
-                'leads as won_leads_count' => fn ($q) => $q->where('status', LeadStatus::WON)
-                                                            ->where('won_at', '>=', $from),
-            ])
-            ->orderByDesc('won_leads_count')
+        return Lead::query()
+            ->select('owner_id')
+            ->selectRaw('COUNT(*) as won_leads')
+            ->with('owner:id,name')
+            ->whereNotNull('owner_id')
+            ->where('status', LeadStatus::WON)
+            ->where('won_at', '>=', $from)
+            ->groupBy('owner_id')
+            ->orderByDesc('won_leads')
             ->limit($limit)
             ->get()
-            ->map(fn ($user) => [
-                'name'      => $user->name,
-                'won_leads' => $user->won_leads_count,
+            ->map(fn (Lead $lead) => [
+                'name'      => $lead->owner->name,
+                'won_leads' => (int) $lead->won_leads,
             ])
             ->toArray();
     }
@@ -383,8 +387,8 @@ class DashboardMetricsService
             'median_days'  => $days->count() % 2 === 0
                 ? round(($days->get(intdiv($days->count(), 2) - 1) + $days->get(intdiv($days->count(), 2))) / 2, 1)
                 : $days->get(intdiv($days->count(), 2)),
-            'fastest_days' => $days->first(),
-            'slowest_days' => $days->last(),
+            'fastest_days' => (int) $days->first(),
+            'slowest_days' => (int) $days->last(),
             'sample_size'  => $days->count(),
         ];
     }

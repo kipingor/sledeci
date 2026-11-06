@@ -7,7 +7,7 @@ use RecursiveIteratorIterator;
 use Tests\TestCase;
 
 /**
- * Guard 4: packages may only depend on the packages they declare.
+ * Guard 4: PHP packages may only depend on the packages they declare.
  *
  * This is what keeps accounting from importing the mobile-money package again
  * (a dependency cycle) and keeps every package installable on its own.
@@ -26,14 +26,20 @@ class PackageBoundariesTest extends TestCase
         'kenya-payroll' => ['KenyaPayroll', ['Core']],
     ];
 
-    public function test_every_package_is_declared(): void
+    public function test_every_php_package_is_declared(): void
     {
-        $dirs = array_map('basename', glob(base_path('packages/*'), GLOB_ONLYDIR));
+        $dirs = array_map(
+            'basename',
+            array_filter(
+                glob(base_path('packages/*'), GLOB_ONLYDIR),
+                static fn (string $directory): bool => is_file($directory.'/composer.json')
+            )
+        );
 
         $this->assertEqualsCanonicalizing(
             array_keys(self::PACKAGES),
             $dirs,
-            'Declare every package directory in PackageBoundariesTest::PACKAGES (and its allowed dependencies).'
+            'Declare every Composer package in PackageBoundariesTest::PACKAGES (and its allowed dependencies).'
         );
     }
 

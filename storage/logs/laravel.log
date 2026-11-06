@@ -12299,3 +12299,809 @@ Please retry in 19h5m4.414566644s. at /home/antony/MEGA/MEGAsync/sites/sledeci/a
 #3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-90b698e686f1cefb.php(294): class@anonymous->all()
 #4 {main}
 "} 
+[2026-11-05 10:06:10] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e5c1fc283564ac60.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e5c1fc283564ac60.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e5c1fc283564ac60.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e5c1fc283564ac60.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e5c1fc283564ac60.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e5c1fc283564ac60.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 10:35:43] testing.WARNING: AI provider request timed out {"operation":"test generation","exception":"Illuminate\\Http\\Client\\ConnectionException"} 
+[2026-11-05 10:37:05] testing.WARNING: AI provider request timed out {"operation":"test generation","exception":"Illuminate\\Http\\Client\\ConnectionException"} 
+[2026-11-05 10:38:19] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a877ad15bd22f54d.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a877ad15bd22f54d.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a877ad15bd22f54d.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a877ad15bd22f54d.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a877ad15bd22f54d.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a877ad15bd22f54d.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 10:38:22] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a5212daf173f66b3.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a5212daf173f66b3.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a5212daf173f66b3.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a5212daf173f66b3.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a5212daf173f66b3.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a5212daf173f66b3.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 10:42:15] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-92a8faad85b38dc4.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-92a8faad85b38dc4.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-92a8faad85b38dc4.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-92a8faad85b38dc4.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-92a8faad85b38dc4.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-92a8faad85b38dc4.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 10:42:18] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d2e2919ae76f6f90.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d2e2919ae76f6f90.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d2e2919ae76f6f90.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d2e2919ae76f6f90.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d2e2919ae76f6f90.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d2e2919ae76f6f90.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 11:22:27] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6b8e5b3ab545e39f.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6b8e5b3ab545e39f.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6b8e5b3ab545e39f.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6b8e5b3ab545e39f.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6b8e5b3ab545e39f.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6b8e5b3ab545e39f.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 11:22:32] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2a17ebefbf86d425.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2a17ebefbf86d425.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2a17ebefbf86d425.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2a17ebefbf86d425.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2a17ebefbf86d425.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2a17ebefbf86d425.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 11:22:36] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f27e51dbb30e55c.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f27e51dbb30e55c.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f27e51dbb30e55c.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f27e51dbb30e55c.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f27e51dbb30e55c.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f27e51dbb30e55c.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 11:27:26] testing.WARNING: AI provider request timed out {"operation":"test generation","exception":"Illuminate\\Http\\Client\\ConnectionException"} 
+[2026-11-05 11:48:11] testing.INFO: Dashboard cache invalidated {"lead_id":40,"event_type":"status_changed"} 
+[2026-11-05 11:48:16] testing.INFO: Dashboard cache invalidated {"lead_id":43,"event_type":"status_changed"} 
+[2026-11-05 11:48:18] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 11:48:18] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 11:48:18] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 11:48:18] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 11:48:18] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 11:48:20] testing.INFO: Dashboard cache invalidated {"lead_id":45,"event_type":"status_changed"} 
+[2026-11-05 11:48:28] testing.INFO: Dashboard cache invalidated {"lead_id":49,"event_type":"status_changed"} 
+[2026-11-05 11:48:33] testing.INFO: Dashboard cache invalidated {"lead_id":52,"event_type":"status_changed"} 
+[2026-11-05 11:49:46] testing.ERROR: Dashboard error {"error":"Call to undefined method App\\Models\\Lead::indexQuery()","trace":"#0 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Support/Traits/ForwardsCalls.php(36): Illuminate\\Database\\Eloquent\\Model::throwBadMethodCallException()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2917): Illuminate\\Database\\Eloquent\\Model->forwardCallTo()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2933): Illuminate\\Database\\Eloquent\\Model->__call()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Services/Lead/LeadService.php(231): Illuminate\\Database\\Eloquent\\Model::__callStatic()
+#4 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Controllers/Web/DashboardController.php(62): App\\Services\\Lead\\LeadService->getRecent()
+#5 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Controller.php(54): App\\Http\\Controllers\\Web\\DashboardController->index()
+#6 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(43): Illuminate\\Routing\\Controller->callAction()
+#7 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Route.php(276): Illuminate\\Routing\\ControllerDispatcher->dispatch()
+#8 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Route.php(216): Illuminate\\Routing\\Route->runController()
+#9 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(834): Illuminate\\Routing\\Route->run()
+#10 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\\Routing\\Router->{closure:Illuminate\\Routing\\Router::runRouteWithinStack():833}()
+#11 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/EnforceModuleAccess.php(34): Illuminate\\Pipeline\\Pipeline->{closure:Illuminate\\Pipeline\\Pipeline::prepareDestination():178}()
+#12 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\EnforceModuleAccess->handle()
+#13 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php(41): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#14 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Auth\\Middleware\\EnsureEmailIsVerified->handle()
+#15 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/EnsureRegistrationEnabled.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#16 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\EnsureRegistrationEnabled->handle()
+#17 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/LogUserActivity.php(28): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#18 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\LogUserActivity->handle()
+#19 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(32): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#20 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\AddLinkHeadersForPreloadedAssets->handle()
+#21 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware.php(150): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#22 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware->handle()
+#23 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/HandleAppearance.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#24 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\HandleAppearance->handle()
+#25 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(52): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#26 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Routing\\Middleware\\SubstituteBindings->handle()
+#27 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(63): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#28 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Auth\\Middleware\\Authenticate->handle()
+#29 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestForgery.php(104): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#30 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\PreventRequestForgery->handle()
+#31 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(48): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#32 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\View\\Middleware\\ShareErrorsFromSession->handle()
+#33 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(120): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#34 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(63): Illuminate\\Session\\Middleware\\StartSession->handleStatefulRequest()
+#35 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Session\\Middleware\\StartSession->handle()
+#36 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(36): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#37 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse->handle()
+#38 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(74): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#39 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Cookie\\Middleware\\EncryptCookies->handle()
+#40 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#41 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(833): Illuminate\\Pipeline\\Pipeline->then()
+#42 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(812): Illuminate\\Routing\\Router->runRouteWithinStack()
+#43 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(776): Illuminate\\Routing\\Router->runRoute()
+#44 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(765): Illuminate\\Routing\\Router->dispatchToRoute()
+#45 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate\\Routing\\Router->dispatch()
+#46 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\\Foundation\\Http\\Kernel->{closure:Illuminate\\Foundation\\Http\\Kernel::dispatchToRouter():197}()
+#47 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/mcp/src/Server/Middleware/AddWwwAuthenticateHeader.php(21): Illuminate\\Pipeline\\Pipeline->{closure:Illuminate\\Pipeline\\Pipeline::prepareDestination():178}()
+#48 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader->handle()
+#49 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware/EnsureGetOnRedirect.php(19): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#50 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware\\EnsureGetOnRedirect->handle()
+#51 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#52 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle()
+#53 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull->handle()
+#54 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#55 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle()
+#56 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\TrimStrings->handle()
+#57 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#58 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\ValidatePostSize->handle()
+#59 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(110): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#60 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance->handle()
+#61 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#62 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\HandleCors->handle()
+#63 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#64 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\TrustProxies->handle()
+#65 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#66 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\InvokeDeferredCallbacks->handle()
+#67 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(28): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#68 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\ValidatePathEncoding->handle()
+#69 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware/EnsureDeferredCallbacksRun.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#70 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware\\EnsureDeferredCallbacksRun->handle()
+#71 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#72 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate\\Pipeline\\Pipeline->then()
+#73 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate\\Foundation\\Http\\Kernel->sendRequestThroughRouter()
+#74 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(638): Illuminate\\Foundation\\Http\\Kernel->handle()
+#75 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(368): Illuminate\\Foundation\\Testing\\TestCase->call()
+#76 /home/antony/MEGA/MEGAsync/sites/sledeci/tests/Feature/DashboardTest.php(33): Illuminate\\Foundation\\Testing\\TestCase->get()
+#77 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(1137): Tests\\Feature\\DashboardTest->test_authenticated_users_can_visit_the_dashboard()
+#78 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(1465): PHPUnit\\Framework\\TestCase->invokeTestMethod()
+#79 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(399): PHPUnit\\Framework\\TestCase->runTest()
+#80 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(161): PHPUnit\\Framework\\TestCase->runLifecycle()
+#81 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(88): PHPUnit\\Framework\\TestRunner\\TestRunner->runInProcess()
+#82 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(290): PHPUnit\\Framework\\TestRunner\\TestRunner->run()
+#83 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestCase->run()
+#84 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#85 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestSuite->run()
+#86 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#87 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestSuite->run()
+#88 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#89 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(72): PHPUnit\\Framework\\TestSuite->run()
+#90 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Application.php(283): PHPUnit\\TextUI\\TestRunner->run()
+#91 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/src/Kernel.php(104): PHPUnit\\TextUI\\Application->run()
+#92 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest(207): Pest\\Kernel->handle()
+#93 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest(215): {closure:/home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest:21}()
+#94 {main}"} 
+[2026-11-05 11:50:50] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 11:50:50] testing.INFO: Mobile payment recorded {"invoice":"INV-WH-1","channel":"mpesa","code":"QWE123RTY","amount":1000.0} 
+[2026-11-05 11:50:52] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_FORGED","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"FAKE999"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 11:50:52] testing.WARNING: M-Pesa STK callback ignored: unknown or already-processed CheckoutRequestID {"checkout_request_id":"ws_CO_FORGED"} 
+[2026-11-05 11:50:54] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 11:50:54] testing.INFO: Mobile payment recorded {"invoice":"INV-WH-1","channel":"mpesa","code":"QWE123RTY","amount":1000.0} 
+[2026-11-05 11:50:54] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 11:50:54] testing.WARNING: M-Pesa STK callback ignored: unknown or already-processed CheckoutRequestID {"checkout_request_id":"ws_CO_123"} 
+[2026-11-05 11:50:56] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":1032,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 11:50:56] testing.WARNING: M-Pesa STK push failed by customer {"payload":{"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":1032,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"}} 
+[2026-11-05 11:51:09] testing.INFO: M-Pesa POS callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"unknown","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 11:51:09] testing.WARNING: M-Pesa STK callback ignored: unknown or already-processed CheckoutRequestID {"checkout_request_id":"unknown"} 
+[2026-11-05 11:51:16] testing.INFO: Mobile payment recorded {"invoice":"INV-WH-1","channel":"mpesa","code":"DUP123","amount":500} 
+[2026-11-05 11:51:20] testing.ERROR: Dashboard error {"error":"Call to undefined method App\\Models\\Lead::indexQuery()","trace":"#0 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Support/Traits/ForwardsCalls.php(36): Illuminate\\Database\\Eloquent\\Model::throwBadMethodCallException()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2917): Illuminate\\Database\\Eloquent\\Model->forwardCallTo()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2933): Illuminate\\Database\\Eloquent\\Model->__call()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Services/Lead/LeadService.php(231): Illuminate\\Database\\Eloquent\\Model::__callStatic()
+#4 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Controllers/Web/DashboardController.php(62): App\\Services\\Lead\\LeadService->getRecent()
+#5 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Controller.php(54): App\\Http\\Controllers\\Web\\DashboardController->index()
+#6 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(43): Illuminate\\Routing\\Controller->callAction()
+#7 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Route.php(276): Illuminate\\Routing\\ControllerDispatcher->dispatch()
+#8 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Route.php(216): Illuminate\\Routing\\Route->runController()
+#9 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(834): Illuminate\\Routing\\Route->run()
+#10 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\\Routing\\Router->{closure:Illuminate\\Routing\\Router::runRouteWithinStack():833}()
+#11 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/EnforceModuleAccess.php(38): Illuminate\\Pipeline\\Pipeline->{closure:Illuminate\\Pipeline\\Pipeline::prepareDestination():178}()
+#12 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\EnforceModuleAccess->handle()
+#13 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php(41): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#14 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Auth\\Middleware\\EnsureEmailIsVerified->handle()
+#15 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/EnsureRegistrationEnabled.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#16 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\EnsureRegistrationEnabled->handle()
+#17 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/LogUserActivity.php(28): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#18 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\LogUserActivity->handle()
+#19 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(32): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#20 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\AddLinkHeadersForPreloadedAssets->handle()
+#21 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware.php(150): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#22 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware->handle()
+#23 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/HandleAppearance.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#24 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\HandleAppearance->handle()
+#25 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(52): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#26 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Routing\\Middleware\\SubstituteBindings->handle()
+#27 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(63): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#28 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Auth\\Middleware\\Authenticate->handle()
+#29 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestForgery.php(104): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#30 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\PreventRequestForgery->handle()
+#31 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(48): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#32 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\View\\Middleware\\ShareErrorsFromSession->handle()
+#33 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(120): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#34 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(63): Illuminate\\Session\\Middleware\\StartSession->handleStatefulRequest()
+#35 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Session\\Middleware\\StartSession->handle()
+#36 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(36): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#37 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse->handle()
+#38 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(74): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#39 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Cookie\\Middleware\\EncryptCookies->handle()
+#40 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#41 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(833): Illuminate\\Pipeline\\Pipeline->then()
+#42 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(812): Illuminate\\Routing\\Router->runRouteWithinStack()
+#43 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(776): Illuminate\\Routing\\Router->runRoute()
+#44 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(765): Illuminate\\Routing\\Router->dispatchToRoute()
+#45 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate\\Routing\\Router->dispatch()
+#46 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\\Foundation\\Http\\Kernel->{closure:Illuminate\\Foundation\\Http\\Kernel::dispatchToRouter():197}()
+#47 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/mcp/src/Server/Middleware/AddWwwAuthenticateHeader.php(21): Illuminate\\Pipeline\\Pipeline->{closure:Illuminate\\Pipeline\\Pipeline::prepareDestination():178}()
+#48 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader->handle()
+#49 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware/EnsureGetOnRedirect.php(19): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#50 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware\\EnsureGetOnRedirect->handle()
+#51 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#52 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle()
+#53 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull->handle()
+#54 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#55 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle()
+#56 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\TrimStrings->handle()
+#57 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#58 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\ValidatePostSize->handle()
+#59 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(110): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#60 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance->handle()
+#61 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#62 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\HandleCors->handle()
+#63 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#64 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\TrustProxies->handle()
+#65 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#66 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\InvokeDeferredCallbacks->handle()
+#67 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(28): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#68 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\ValidatePathEncoding->handle()
+#69 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware/EnsureDeferredCallbacksRun.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#70 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware\\EnsureDeferredCallbacksRun->handle()
+#71 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#72 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate\\Pipeline\\Pipeline->then()
+#73 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate\\Foundation\\Http\\Kernel->sendRequestThroughRouter()
+#74 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(638): Illuminate\\Foundation\\Http\\Kernel->handle()
+#75 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(368): Illuminate\\Foundation\\Testing\\TestCase->call()
+#76 /home/antony/MEGA/MEGAsync/sites/sledeci/tests/Feature/ModuleAccessTest.php(40): Illuminate\\Foundation\\Testing\\TestCase->get()
+#77 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(1137): Tests\\Feature\\ModuleAccessTest->test_user_without_any_role_is_denied_everywhere_except_dashboard()
+#78 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(1465): PHPUnit\\Framework\\TestCase->invokeTestMethod()
+#79 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(399): PHPUnit\\Framework\\TestCase->runTest()
+#80 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(161): PHPUnit\\Framework\\TestCase->runLifecycle()
+#81 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(88): PHPUnit\\Framework\\TestRunner\\TestRunner->runInProcess()
+#82 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(290): PHPUnit\\Framework\\TestRunner\\TestRunner->run()
+#83 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestCase->run()
+#84 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#85 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestSuite->run()
+#86 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#87 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestSuite->run()
+#88 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#89 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(72): PHPUnit\\Framework\\TestSuite->run()
+#90 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Application.php(283): PHPUnit\\TextUI\\TestRunner->run()
+#91 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/src/Kernel.php(104): PHPUnit\\TextUI\\Application->run()
+#92 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest(207): Pest\\Kernel->handle()
+#93 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest(215): {closure:/home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest:21}()
+#94 {main}"} 
+[2026-11-05 13:24:38] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6eea1b846f2886a5.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6eea1b846f2886a5.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6eea1b846f2886a5.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6eea1b846f2886a5.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6eea1b846f2886a5.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6eea1b846f2886a5.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:27:48] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19e4d532e9b35db2.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19e4d532e9b35db2.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19e4d532e9b35db2.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19e4d532e9b35db2.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19e4d532e9b35db2.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19e4d532e9b35db2.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:27:53] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5a48374f2dad92fc.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5a48374f2dad92fc.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5a48374f2dad92fc.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5a48374f2dad92fc.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5a48374f2dad92fc.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5a48374f2dad92fc.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:30:52] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-38991cab1acf1d1f.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-38991cab1acf1d1f.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-38991cab1acf1d1f.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-38991cab1acf1d1f.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-38991cab1acf1d1f.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-38991cab1acf1d1f.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:31:12] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d6157ed1b9b9df12.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d6157ed1b9b9df12.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d6157ed1b9b9df12.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d6157ed1b9b9df12.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d6157ed1b9b9df12.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d6157ed1b9b9df12.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:33:58] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cfef9119d5a3aa4b.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cfef9119d5a3aa4b.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cfef9119d5a3aa4b.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cfef9119d5a3aa4b.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cfef9119d5a3aa4b.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cfef9119d5a3aa4b.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:34:02] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-20dd2e8401865e94.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-20dd2e8401865e94.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-20dd2e8401865e94.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-20dd2e8401865e94.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-20dd2e8401865e94.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-20dd2e8401865e94.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:37:04] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a1fa3f86ebe5daa2.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a1fa3f86ebe5daa2.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a1fa3f86ebe5daa2.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a1fa3f86ebe5daa2.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a1fa3f86ebe5daa2.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-a1fa3f86ebe5daa2.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:37:10] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-28a1a9fad340e91c.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-28a1a9fad340e91c.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-28a1a9fad340e91c.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-28a1a9fad340e91c.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-28a1a9fad340e91c.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-28a1a9fad340e91c.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:37:15] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-88ea1bdc2c94f403.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-88ea1bdc2c94f403.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-88ea1bdc2c94f403.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-88ea1bdc2c94f403.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-88ea1bdc2c94f403.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-88ea1bdc2c94f403.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:38:46] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fd3af2fe348eb208.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fd3af2fe348eb208.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fd3af2fe348eb208.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fd3af2fe348eb208.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fd3af2fe348eb208.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fd3af2fe348eb208.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:39:27] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5c3563d0c43d8345.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5c3563d0c43d8345.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5c3563d0c43d8345.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5c3563d0c43d8345.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5c3563d0c43d8345.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5c3563d0c43d8345.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:39:38] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-f00bd0745594c165.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-f00bd0745594c165.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-f00bd0745594c165.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-f00bd0745594c165.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-f00bd0745594c165.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-f00bd0745594c165.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:42:02] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d166b327da8b7f2b.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d166b327da8b7f2b.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d166b327da8b7f2b.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d166b327da8b7f2b.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d166b327da8b7f2b.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d166b327da8b7f2b.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:42:05] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-79f9b073a0c58331.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-79f9b073a0c58331.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-79f9b073a0c58331.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-79f9b073a0c58331.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-79f9b073a0c58331.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-79f9b073a0c58331.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:42:07] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c1b30dbda5c54a47.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c1b30dbda5c54a47.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c1b30dbda5c54a47.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c1b30dbda5c54a47.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c1b30dbda5c54a47.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c1b30dbda5c54a47.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:45:14] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cb3590cafee10099.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cb3590cafee10099.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cb3590cafee10099.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cb3590cafee10099.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cb3590cafee10099.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-cb3590cafee10099.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:45:17] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-68e8041a4090a873.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-68e8041a4090a873.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-68e8041a4090a873.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-68e8041a4090a873.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-68e8041a4090a873.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-68e8041a4090a873.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:48:35] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fc11f5e0e15a95e9.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fc11f5e0e15a95e9.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fc11f5e0e15a95e9.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fc11f5e0e15a95e9.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fc11f5e0e15a95e9.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-fc11f5e0e15a95e9.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:48:40] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-9f615b34fdf875fd.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-9f615b34fdf875fd.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-9f615b34fdf875fd.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-9f615b34fdf875fd.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-9f615b34fdf875fd.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-9f615b34fdf875fd.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:51:42] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5e38c4b867ac033a.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5e38c4b867ac033a.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5e38c4b867ac033a.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5e38c4b867ac033a.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5e38c4b867ac033a.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-5e38c4b867ac033a.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:51:46] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4cc28f26724aae83.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4cc28f26724aae83.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4cc28f26724aae83.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4cc28f26724aae83.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4cc28f26724aae83.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4cc28f26724aae83.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:54:59] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e6894e7bd973747a.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e6894e7bd973747a.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e6894e7bd973747a.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e6894e7bd973747a.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e6894e7bd973747a.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e6894e7bd973747a.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:55:04] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-59fc255eb8f0e364.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-59fc255eb8f0e364.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-59fc255eb8f0e364.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-59fc255eb8f0e364.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-59fc255eb8f0e364.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-59fc255eb8f0e364.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:58:02] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19788ece62acc554.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19788ece62acc554.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19788ece62acc554.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19788ece62acc554.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19788ece62acc554.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-19788ece62acc554.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 13:58:07] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e45c5435b58a2c18.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e45c5435b58a2c18.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e45c5435b58a2c18.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e45c5435b58a2c18.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e45c5435b58a2c18.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e45c5435b58a2c18.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 14:01:06] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-8a0a1b802b03607e.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-8a0a1b802b03607e.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-8a0a1b802b03607e.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-8a0a1b802b03607e.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-8a0a1b802b03607e.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-8a0a1b802b03607e.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 14:01:11] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6581e5c708ba6bf2.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6581e5c708ba6bf2.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6581e5c708ba6bf2.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6581e5c708ba6bf2.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6581e5c708ba6bf2.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-6581e5c708ba6bf2.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 14:03:46] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2989bce82c6e625a.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2989bce82c6e625a.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2989bce82c6e625a.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2989bce82c6e625a.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2989bce82c6e625a.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2989bce82c6e625a.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 14:04:27] testing.WARNING: AI provider request timed out {"operation":"test generation","exception":"Illuminate\\Http\\Client\\ConnectionException"} 
+[2026-11-05 14:26:53] testing.INFO: Dashboard cache invalidated {"lead_id":40,"event_type":"status_changed"} 
+[2026-11-05 14:27:03] testing.INFO: Dashboard cache invalidated {"lead_id":43,"event_type":"status_changed"} 
+[2026-11-05 14:27:07] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 14:27:07] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 14:27:07] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 14:27:08] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 14:27:08] testing.INFO: Dashboard cache invalidated {"lead_id":44,"event_type":"status_changed"} 
+[2026-11-05 14:27:11] testing.INFO: Dashboard cache invalidated {"lead_id":45,"event_type":"status_changed"} 
+[2026-11-05 14:27:25] testing.INFO: Dashboard cache invalidated {"lead_id":49,"event_type":"status_changed"} 
+[2026-11-05 14:27:35] testing.INFO: Dashboard cache invalidated {"lead_id":52,"event_type":"status_changed"} 
+[2026-11-05 14:29:45] testing.ERROR: Dashboard error {"error":"Call to undefined method App\\Models\\Lead::indexQuery()","trace":"#0 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Support/Traits/ForwardsCalls.php(36): Illuminate\\Database\\Eloquent\\Model::throwBadMethodCallException()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2917): Illuminate\\Database\\Eloquent\\Model->forwardCallTo()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2933): Illuminate\\Database\\Eloquent\\Model->__call()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Services/Lead/LeadService.php(231): Illuminate\\Database\\Eloquent\\Model::__callStatic()
+#4 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Controllers/Web/DashboardController.php(62): App\\Services\\Lead\\LeadService->getRecent()
+#5 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Controller.php(54): App\\Http\\Controllers\\Web\\DashboardController->index()
+#6 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(43): Illuminate\\Routing\\Controller->callAction()
+#7 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Route.php(276): Illuminate\\Routing\\ControllerDispatcher->dispatch()
+#8 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Route.php(216): Illuminate\\Routing\\Route->runController()
+#9 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(834): Illuminate\\Routing\\Route->run()
+#10 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\\Routing\\Router->{closure:Illuminate\\Routing\\Router::runRouteWithinStack():833}()
+#11 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/EnforceModuleAccess.php(34): Illuminate\\Pipeline\\Pipeline->{closure:Illuminate\\Pipeline\\Pipeline::prepareDestination():178}()
+#12 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\EnforceModuleAccess->handle()
+#13 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php(41): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#14 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Auth\\Middleware\\EnsureEmailIsVerified->handle()
+#15 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/EnsureRegistrationEnabled.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#16 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\EnsureRegistrationEnabled->handle()
+#17 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/LogUserActivity.php(28): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#18 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\LogUserActivity->handle()
+#19 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(32): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#20 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\AddLinkHeadersForPreloadedAssets->handle()
+#21 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware.php(150): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#22 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware->handle()
+#23 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/HandleAppearance.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#24 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\HandleAppearance->handle()
+#25 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(52): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#26 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Routing\\Middleware\\SubstituteBindings->handle()
+#27 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(63): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#28 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Auth\\Middleware\\Authenticate->handle()
+#29 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestForgery.php(104): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#30 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\PreventRequestForgery->handle()
+#31 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(48): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#32 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\View\\Middleware\\ShareErrorsFromSession->handle()
+#33 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(120): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#34 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(63): Illuminate\\Session\\Middleware\\StartSession->handleStatefulRequest()
+#35 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Session\\Middleware\\StartSession->handle()
+#36 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(36): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#37 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse->handle()
+#38 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(74): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#39 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Cookie\\Middleware\\EncryptCookies->handle()
+#40 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#41 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(833): Illuminate\\Pipeline\\Pipeline->then()
+#42 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(812): Illuminate\\Routing\\Router->runRouteWithinStack()
+#43 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(776): Illuminate\\Routing\\Router->runRoute()
+#44 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(765): Illuminate\\Routing\\Router->dispatchToRoute()
+#45 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate\\Routing\\Router->dispatch()
+#46 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\\Foundation\\Http\\Kernel->{closure:Illuminate\\Foundation\\Http\\Kernel::dispatchToRouter():197}()
+#47 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/mcp/src/Server/Middleware/AddWwwAuthenticateHeader.php(21): Illuminate\\Pipeline\\Pipeline->{closure:Illuminate\\Pipeline\\Pipeline::prepareDestination():178}()
+#48 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader->handle()
+#49 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware/EnsureGetOnRedirect.php(19): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#50 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware\\EnsureGetOnRedirect->handle()
+#51 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#52 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle()
+#53 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull->handle()
+#54 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#55 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle()
+#56 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\TrimStrings->handle()
+#57 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#58 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\ValidatePostSize->handle()
+#59 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(110): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#60 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance->handle()
+#61 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#62 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\HandleCors->handle()
+#63 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#64 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\TrustProxies->handle()
+#65 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#66 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\InvokeDeferredCallbacks->handle()
+#67 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(28): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#68 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\ValidatePathEncoding->handle()
+#69 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware/EnsureDeferredCallbacksRun.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#70 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware\\EnsureDeferredCallbacksRun->handle()
+#71 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#72 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate\\Pipeline\\Pipeline->then()
+#73 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate\\Foundation\\Http\\Kernel->sendRequestThroughRouter()
+#74 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(638): Illuminate\\Foundation\\Http\\Kernel->handle()
+#75 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(368): Illuminate\\Foundation\\Testing\\TestCase->call()
+#76 /home/antony/MEGA/MEGAsync/sites/sledeci/tests/Feature/DashboardTest.php(33): Illuminate\\Foundation\\Testing\\TestCase->get()
+#77 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(1137): Tests\\Feature\\DashboardTest->test_authenticated_users_can_visit_the_dashboard()
+#78 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(1465): PHPUnit\\Framework\\TestCase->invokeTestMethod()
+#79 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(399): PHPUnit\\Framework\\TestCase->runTest()
+#80 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(161): PHPUnit\\Framework\\TestCase->runLifecycle()
+#81 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(88): PHPUnit\\Framework\\TestRunner\\TestRunner->runInProcess()
+#82 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(290): PHPUnit\\Framework\\TestRunner\\TestRunner->run()
+#83 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestCase->run()
+#84 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#85 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestSuite->run()
+#86 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#87 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestSuite->run()
+#88 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#89 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(72): PHPUnit\\Framework\\TestSuite->run()
+#90 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Application.php(283): PHPUnit\\TextUI\\TestRunner->run()
+#91 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/src/Kernel.php(104): PHPUnit\\TextUI\\Application->run()
+#92 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest(207): Pest\\Kernel->handle()
+#93 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest(215): {closure:/home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest:21}()
+#94 {main}"} 
+[2026-11-05 14:31:01] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 14:31:01] testing.INFO: Mobile payment recorded {"invoice":"INV-WH-1","channel":"mpesa","code":"QWE123RTY","amount":1000.0} 
+[2026-11-05 14:31:02] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_FORGED","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"FAKE999"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 14:31:02] testing.WARNING: M-Pesa STK callback ignored: unknown or already-processed CheckoutRequestID {"checkout_request_id":"ws_CO_FORGED"} 
+[2026-11-05 14:31:04] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 14:31:04] testing.INFO: Mobile payment recorded {"invoice":"INV-WH-1","channel":"mpesa","code":"QWE123RTY","amount":1000.0} 
+[2026-11-05 14:31:04] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 14:31:04] testing.WARNING: M-Pesa STK callback ignored: unknown or already-processed CheckoutRequestID {"checkout_request_id":"ws_CO_123"} 
+[2026-11-05 14:31:06] testing.INFO: M-Pesa STK callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":1032,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 14:31:06] testing.WARNING: M-Pesa STK push failed by customer {"payload":{"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"ws_CO_123","ResultCode":1032,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"}} 
+[2026-11-05 14:31:09] testing.INFO: M-Pesa POS callback received {"Body":{"stkCallback":{"MerchantRequestID":"m-1","CheckoutRequestID":"unknown","ResultCode":0,"CallbackMetadata":{"Item":[{"Name":"Amount","Value":1000},{"Name":"MpesaReceiptNumber","Value":"QWE123RTY"},{"Name":"PhoneNumber","Value":254700000000}]}}},"token":"test-secret"} 
+[2026-11-05 14:31:09] testing.WARNING: M-Pesa STK callback ignored: unknown or already-processed CheckoutRequestID {"checkout_request_id":"unknown"} 
+[2026-11-05 14:31:14] testing.INFO: Mobile payment recorded {"invoice":"INV-WH-1","channel":"mpesa","code":"DUP123","amount":500} 
+[2026-11-05 14:31:18] testing.ERROR: Dashboard error {"error":"Call to undefined method App\\Models\\Lead::indexQuery()","trace":"#0 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Support/Traits/ForwardsCalls.php(36): Illuminate\\Database\\Eloquent\\Model::throwBadMethodCallException()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2917): Illuminate\\Database\\Eloquent\\Model->forwardCallTo()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Database/Eloquent/Model.php(2933): Illuminate\\Database\\Eloquent\\Model->__call()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Services/Lead/LeadService.php(231): Illuminate\\Database\\Eloquent\\Model::__callStatic()
+#4 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Controllers/Web/DashboardController.php(62): App\\Services\\Lead\\LeadService->getRecent()
+#5 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Controller.php(54): App\\Http\\Controllers\\Web\\DashboardController->index()
+#6 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php(43): Illuminate\\Routing\\Controller->callAction()
+#7 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Route.php(276): Illuminate\\Routing\\ControllerDispatcher->dispatch()
+#8 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Route.php(216): Illuminate\\Routing\\Route->runController()
+#9 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(834): Illuminate\\Routing\\Route->run()
+#10 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\\Routing\\Router->{closure:Illuminate\\Routing\\Router::runRouteWithinStack():833}()
+#11 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/EnforceModuleAccess.php(38): Illuminate\\Pipeline\\Pipeline->{closure:Illuminate\\Pipeline\\Pipeline::prepareDestination():178}()
+#12 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\EnforceModuleAccess->handle()
+#13 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php(41): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#14 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Auth\\Middleware\\EnsureEmailIsVerified->handle()
+#15 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/EnsureRegistrationEnabled.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#16 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\EnsureRegistrationEnabled->handle()
+#17 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/LogUserActivity.php(28): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#18 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\LogUserActivity->handle()
+#19 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/AddLinkHeadersForPreloadedAssets.php(32): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#20 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\AddLinkHeadersForPreloadedAssets->handle()
+#21 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware.php(150): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#22 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware->handle()
+#23 /home/antony/MEGA/MEGAsync/sites/sledeci/app/Http/Middleware/HandleAppearance.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#24 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): App\\Http\\Middleware\\HandleAppearance->handle()
+#25 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(52): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#26 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Routing\\Middleware\\SubstituteBindings->handle()
+#27 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(63): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#28 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Auth\\Middleware\\Authenticate->handle()
+#29 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestForgery.php(104): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#30 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\PreventRequestForgery->handle()
+#31 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/View/Middleware/ShareErrorsFromSession.php(48): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#32 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\View\\Middleware\\ShareErrorsFromSession->handle()
+#33 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(120): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#34 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Session/Middleware/StartSession.php(63): Illuminate\\Session\\Middleware\\StartSession->handleStatefulRequest()
+#35 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Session\\Middleware\\StartSession->handle()
+#36 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/AddQueuedCookiesToResponse.php(36): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#37 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse->handle()
+#38 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Cookie/Middleware/EncryptCookies.php(74): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#39 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Cookie\\Middleware\\EncryptCookies->handle()
+#40 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#41 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(833): Illuminate\\Pipeline\\Pipeline->then()
+#42 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(812): Illuminate\\Routing\\Router->runRouteWithinStack()
+#43 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(776): Illuminate\\Routing\\Router->runRoute()
+#44 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Routing/Router.php(765): Illuminate\\Routing\\Router->dispatchToRoute()
+#45 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate\\Routing\\Router->dispatch()
+#46 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\\Foundation\\Http\\Kernel->{closure:Illuminate\\Foundation\\Http\\Kernel::dispatchToRouter():197}()
+#47 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/mcp/src/Server/Middleware/AddWwwAuthenticateHeader.php(21): Illuminate\\Pipeline\\Pipeline->{closure:Illuminate\\Pipeline\\Pipeline::prepareDestination():178}()
+#48 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Laravel\\Mcp\\Server\\Middleware\\AddWwwAuthenticateHeader->handle()
+#49 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware/EnsureGetOnRedirect.php(19): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#50 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware\\EnsureGetOnRedirect->handle()
+#51 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#52 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle()
+#53 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull->handle()
+#54 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#55 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle()
+#56 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\TrimStrings->handle()
+#57 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#58 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\ValidatePostSize->handle()
+#59 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(110): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#60 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\PreventRequestsDuringMaintenance->handle()
+#61 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#62 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\HandleCors->handle()
+#63 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#64 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\TrustProxies->handle()
+#65 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#66 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Foundation\\Http\\Middleware\\InvokeDeferredCallbacks->handle()
+#67 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(28): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#68 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\\Http\\Middleware\\ValidatePathEncoding->handle()
+#69 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/inertiajs/inertia-laravel/src/Middleware/EnsureDeferredCallbacksRun.php(21): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#70 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Inertia\\Middleware\\EnsureDeferredCallbacksRun->handle()
+#71 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\\Pipeline\\Pipeline->{closure:{closure:Illuminate\\Pipeline\\Pipeline::carry():194}:195}()
+#72 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate\\Pipeline\\Pipeline->then()
+#73 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate\\Foundation\\Http\\Kernel->sendRequestThroughRouter()
+#74 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(638): Illuminate\\Foundation\\Http\\Kernel->handle()
+#75 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(368): Illuminate\\Foundation\\Testing\\TestCase->call()
+#76 /home/antony/MEGA/MEGAsync/sites/sledeci/tests/Feature/ModuleAccessTest.php(40): Illuminate\\Foundation\\Testing\\TestCase->get()
+#77 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(1137): Tests\\Feature\\ModuleAccessTest->test_user_without_any_role_is_denied_everywhere_except_dashboard()
+#78 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(1465): PHPUnit\\Framework\\TestCase->invokeTestMethod()
+#79 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(399): PHPUnit\\Framework\\TestCase->runTest()
+#80 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(161): PHPUnit\\Framework\\TestCase->runLifecycle()
+#81 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(88): PHPUnit\\Framework\\TestRunner\\TestRunner->runInProcess()
+#82 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestCase.php(290): PHPUnit\\Framework\\TestRunner\\TestRunner->run()
+#83 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestCase->run()
+#84 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#85 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestSuite->run()
+#86 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#87 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(655): PHPUnit\\Framework\\TestSuite->run()
+#88 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/Framework/TestSuite.php(431): PHPUnit\\Framework\\TestSuite->runTests()
+#89 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(72): PHPUnit\\Framework\\TestSuite->run()
+#90 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Application.php(283): PHPUnit\\TextUI\\TestRunner->run()
+#91 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/src/Kernel.php(104): PHPUnit\\TextUI\\Application->run()
+#92 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest(207): Pest\\Kernel->handle()
+#93 /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest(215): {closure:/home/antony/MEGA/MEGAsync/sites/sledeci/vendor/pestphp/pest/bin/pest:21}()
+#94 {main}"} 
+[2026-11-05 14:42:17] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-7867d630aa6d01d4.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-7867d630aa6d01d4.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-7867d630aa6d01d4.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-7867d630aa6d01d4.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-7867d630aa6d01d4.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-7867d630aa6d01d4.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 14:42:27] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-ed00a73cc1f75436.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-ed00a73cc1f75436.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-ed00a73cc1f75436.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-ed00a73cc1f75436.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-ed00a73cc1f75436.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-ed00a73cc1f75436.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 14:42:31] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4fd04d777ebd7aee.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4fd04d777ebd7aee.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4fd04d777ebd7aee.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4fd04d777ebd7aee.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4fd04d777ebd7aee.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-4fd04d777ebd7aee.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 15:02:16] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c874a28bb0d5c7c1.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c874a28bb0d5c7c1.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c874a28bb0d5c7c1.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c874a28bb0d5c7c1.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c874a28bb0d5c7c1.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-c874a28bb0d5c7c1.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 15:02:21] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0fc767923e0301ac.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0fc767923e0301ac.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0fc767923e0301ac.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0fc767923e0301ac.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0fc767923e0301ac.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0fc767923e0301ac.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 15:02:26] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f437c092615ca3e.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f437c092615ca3e.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f437c092615ca3e.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f437c092615ca3e.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f437c092615ca3e.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-0f437c092615ca3e.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 15:05:11] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d932eac9729c5eda.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d932eac9729c5eda.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d932eac9729c5eda.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d932eac9729c5eda.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d932eac9729c5eda.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-d932eac9729c5eda.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-05 15:05:15] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e1988f503144cac9.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e1988f503144cac9.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e1988f503144cac9.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e1988f503144cac9.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e1988f503144cac9.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e1988f503144cac9.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-06 13:11:11] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-eede8c5a07d9fb07.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-eede8c5a07d9fb07.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-eede8c5a07d9fb07.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-eede8c5a07d9fb07.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-eede8c5a07d9fb07.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-eede8c5a07d9fb07.php(294): class@anonymous->all()
+#4 {main}
+"} 
+[2026-11-06 13:11:15] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2ee411e2a3e4620f.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2ee411e2a3e4620f.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2ee411e2a3e4620f.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2ee411e2a3e4620f.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2ee411e2a3e4620f.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2ee411e2a3e4620f.php(294): class@anonymous->all()
+#4 {main}
+"} 

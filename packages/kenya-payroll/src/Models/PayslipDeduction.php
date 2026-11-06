@@ -4,6 +4,7 @@ namespace Sledeci\KenyaPayroll\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PayslipDeduction extends Model
 {
@@ -16,5 +17,14 @@ class PayslipDeduction extends Model
     protected static function newFactory(): \Database\Factories\PayslipDeductionFactory
     {
         return \Database\Factories\PayslipDeductionFactory::new();
+    }
+
+    protected $fillable = ['payslip_id', 'name', 'type', 'amount', 'notes'];
+
+    protected $casts = ['amount' => 'decimal:2'];
+
+    public function payslip(): BelongsTo
+    {
+        return $this->belongsTo(Payslip::class);
     }
 }
