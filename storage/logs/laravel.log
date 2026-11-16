@@ -13105,3 +13105,11 @@ Please retry in 19h5m4.414566644s. at /home/antony/MEGA/MEGAsync/sites/sledeci/a
 #3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-2ee411e2a3e4620f.php(294): class@anonymous->all()
 #4 {main}
 "} 
+[2026-11-06 13:11:48] local.ERROR: Too few arguments to function PHPUnit\TextUI\XmlConfiguration\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e616bc54981bebbf.php on line 166 and exactly 1 expected {"exception":"[object] (ArgumentCountError(code: 0): Too few arguments to function PHPUnit\\TextUI\\XmlConfiguration\\Loader::__construct(), 0 passed in /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e616bc54981bebbf.php on line 166 and exactly 1 expected at /home/antony/MEGA/MEGAsync/sites/sledeci/vendor/phpunit/phpunit/src/TextUI/Configuration/Xml/Loader.php:99)
+[stacktrace]
+#0 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e616bc54981bebbf.php(166): PHPUnit\\TextUI\\XmlConfiguration\\Loader->__construct()
+#1 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e616bc54981bebbf.php(128): class@anonymous->loadConfig()
+#2 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e616bc54981bebbf.php(75): class@anonymous->getTestSuites()
+#3 /home/antony/MEGA/MEGAsync/sites/sledeci/storage/framework/lsp-e616bc54981bebbf.php(294): class@anonymous->all()
+#4 {main}
+"} 
