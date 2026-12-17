@@ -307,7 +307,7 @@ const navGroups: SidebarNavGroup[] = [
     },
     {
         label: 'Governance',
-        roles: ['admin', 'auditor'],
+        roles: ['super-admin', 'admin', 'auditor'],
         items: [
             {
                 title: 'Audit Logs',
@@ -318,7 +318,7 @@ const navGroups: SidebarNavGroup[] = [
     },
     {
         label: 'Administration',
-        roles: ['admin', 'human resource'],
+        roles: ['super-admin', 'admin', 'human resource'],
         items: [
             {
                 title: 'User Management',

@@ -8,6 +8,6 @@ class AccountingPolicy
 {
     public function access(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'accountant']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'accountant']);
     }
 }

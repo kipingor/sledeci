@@ -30,7 +30,7 @@ class EnforceModuleAccess
 
         $module = $m[1];
 
-        if ($user->hasRole(config('access.admin_role', 'admin'))) {
+        if ($user->hasRole(config('access.admin_role', ['super-admin', 'admin']))) {
             return $next($request);
         }
 

@@ -12,7 +12,7 @@ class AuditLogPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'sales', 'manager']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'sales', 'manager']);
     }
 
     /**
@@ -20,6 +20,6 @@ class AuditLogPolicy
      */
     public function view(User $user, AuditLog $auditLog): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasRole(['super-admin', 'admin']);
     }
 }

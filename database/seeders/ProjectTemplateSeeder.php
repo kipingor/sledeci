@@ -14,15 +14,15 @@ class ProjectTemplateSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::first();
+        $admin = User::role('super-admin')->first();
         
         if (!$admin) {
-            $this->command->warn('No users found. Please create a user first.');
+            $this->command->warn('No super-admin found. Register the first user, then run sledeci:install-seed.');
             return;
         }
 
         // Software Implementation Template
-        $template = ProjectTemplate::create([
+        $template = ProjectTemplate::firstOrCreate(['name' => 'Software Implementation Project'], [
             'created_by' => $admin->id,
             'name' => 'Software Implementation Project',
             'description' => 'Standard software development and implementation workflow',
@@ -185,14 +185,16 @@ class ProjectTemplateSeeder extends Seeder
             ],
         ];
 
-        foreach ($tasks as $taskData) {
-            $template->tasks()->create($taskData);
+        if ($template->wasRecentlyCreated) {
+            foreach ($tasks as $taskData) {
+                $template->tasks()->create($taskData);
+            }
         }
 
         $this->command->info('Default project template created successfully!');
         
         // Consulting Engagement Template
-        $consultingTemplate = ProjectTemplate::create([
+        $consultingTemplate = ProjectTemplate::firstOrCreate(['name' => 'Consulting Engagement'], [
             'created_by' => $admin->id,
             'name' => 'Consulting Engagement',
             'description' => 'Standard consulting project workflow',
@@ -258,8 +260,10 @@ class ProjectTemplateSeeder extends Seeder
             ],
         ];
 
-        foreach ($consultingTasks as $taskData) {
-            $consultingTemplate->tasks()->create($taskData);
+        if ($consultingTemplate->wasRecentlyCreated) {
+            foreach ($consultingTasks as $taskData) {
+                $consultingTemplate->tasks()->create($taskData);
+            }
         }
 
         $this->command->info('Consulting template created successfully!');

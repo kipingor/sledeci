@@ -171,7 +171,7 @@ class AILeadController extends Controller
         try {
             $query = Lead::query()->with('activities');
 
-            if (! $request->user()->hasRole(['admin', 'manager', 'auditor'])) {
+            if (! $request->user()->hasRole(['super-admin', 'admin', 'manager', 'auditor'])) {
                 $query->where('owner_id', $request->user()->id);
             }
 

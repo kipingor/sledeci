@@ -13,7 +13,8 @@ import { cn } from '@/lib/utils';
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'User Management', href: '/users' }];
 
 const ROLE_COLORS: Record<string, string> = {
-    admin:   'bg-red-100 text-red-700 ring-red-200',
+    'super-admin': 'bg-red-200 text-red-800 ring-red-300',
+    admin:         'bg-red-100 text-red-700 ring-red-200',
     hr:      'bg-purple-100 text-purple-700 ring-purple-200',
     sales:   'bg-blue-100 text-blue-700 ring-blue-200',
     pm:      'bg-emerald-100 text-emerald-700 ring-emerald-200',

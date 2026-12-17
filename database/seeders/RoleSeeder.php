@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\User;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 
@@ -28,6 +27,7 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $roleNames = [
+            'super-admin',
             'admin',
             'human resource',
             'accountant',
@@ -74,8 +74,13 @@ class RoleSeeder extends Seeder
 
         // ── Role → Permission mapping ──────────────────────────────────────────
 
+        $allPermissions = Permission::all();
+
+        $superAdminRole = Role::where('name', 'super-admin')->first();
+        $superAdminRole?->syncPermissions($allPermissions);
+
         $adminRole = Role::where('name', 'admin')->first();
-        $adminRole->syncPermissions(Permission::all());
+        $adminRole?->syncPermissions($allPermissions);
 
         $hrRole = Role::where('name', 'human resource')->first();
         $hrRole->syncPermissions([
@@ -151,12 +156,5 @@ class RoleSeeder extends Seeder
         ]);
 
         $this->command->info('✓ Roles synced with permissions');
-
-        // ── Optionally assign admin role to the first user ─────────────────
-        $firstUser = User::orderBy('id')->first();
-        if ($firstUser && $firstUser->roles->isEmpty()) {
-            $firstUser->assignRole('admin');
-            $this->command->info("✓ Admin role assigned to first user: {$firstUser->email}");
-        }
     }
 }

@@ -65,7 +65,7 @@ class DemoDataSeeder extends Seeder
         // Fix: filter the in-memory collection directly using hasRole(), which Spatie
         // resolves via its cached role lookup (roles were already assigned above).
         $eligibleUsers = $allUsers->filter(
-            fn ($user) => $user->hasRole(['admin', 'manager', 'sales', 'project manager'])
+            fn ($user) => $user->hasRole(['super-admin', 'admin', 'manager', 'sales', 'project manager'])
         );
 
         // Fallback: if no eligible users somehow, use the full pool.

@@ -9,7 +9,7 @@ class ProjectPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'manager', 'project manager']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'manager', 'project manager']);
     }
 
     public function view(User $user, Project $project): bool
@@ -18,7 +18,7 @@ class ProjectPolicy
         $user->load('roles');
 
         // Check roles
-        if ($user->roles()->where('name', 'admin')->exists()) {
+        if ($user->hasAnyRole(['super-admin', 'admin'])) {
             return true;
         }
 
@@ -28,17 +28,17 @@ class ProjectPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'project manager']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'project manager']);
     }
 
     public function update(User $user, Project $project): bool
     {
-        return $user->hasRole('admin') ||
+        return $user->hasRole(['super-admin', 'admin']) ||
             $project->owner_id === $user->id;
     }
 
     public function delete(User $user, Project $project): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasRole(['super-admin', 'admin']);
     }
 }

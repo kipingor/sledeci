@@ -184,7 +184,7 @@ class DashboardController extends Controller
     public function clearCache(Request $request): JsonResponse
     {
         // Only admins can clear cache
-        $this->authorize('admin', $request->user());
+        abort_unless($request->user()?->hasAnyRole(['super-admin', 'admin']), 403);
 
         $this->metricsService->clearCache();
 

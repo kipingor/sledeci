@@ -2,9 +2,11 @@
 
 namespace Tests;
 
+use App\Models\BusinessProfile;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Fortify\Features;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -24,6 +26,12 @@ abstract class TestCase extends BaseTestCase
         if (in_array(RefreshDatabase::class, class_uses_recursive(static::class), true)) {
             $this->seed(RoleSeeder::class);
             app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+            if (Schema::hasTable('business_profiles')) {
+                BusinessProfile::current()->forceFill([
+                    'onboarding_completed_at' => now(),
+                ])->save();
+            }
         }
     }
 

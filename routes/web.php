@@ -17,7 +17,7 @@ Route::post('/webhooks/mailgun/inbound', [MailgunWebhookController::class, 'inbo
 // ── Public website: home, about, solutions, terms, contact, careers ─────────
 require __DIR__.'/site.php';
 
-Route::middleware(['auth', 'verified', 'module.access'])
+Route::middleware(['auth', 'verified', 'onboarding.complete', 'module.access'])
     ->name('web.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -34,4 +34,5 @@ Route::middleware(['auth', 'verified', 'module.access'])
 Route::get('/delivery-confirm/{token}', [DeliveryController::class, 'confirmPage'])->name('web.deliveries.confirm-page');
 Route::post('/delivery-confirm/{token}', [DeliveryController::class, 'confirmByToken'])->name('web.deliveries.confirm-by-token');
 
+require __DIR__.'/onboarding.php';
 require __DIR__.'/settings.php';

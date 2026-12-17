@@ -135,7 +135,7 @@ class MakerCheckerService
 
         if (empty($allowedRoles)) {
             // No roles configured — allow any admin
-            return $user->hasRole('admin') || $user->hasRole('manager');
+            return $user->hasRole(['super-admin', 'admin']) || $user->hasRole('manager');
         }
 
         return $user->hasAnyRole($allowedRoles);
@@ -157,7 +157,7 @@ class MakerCheckerService
     private function notifyApprovers(ApprovalRequest $request): void
     {
         $settings     = CompanySetting::current();
-        $allowedRoles = $settings->maker_checker_approver_roles ?? ['admin', 'manager'];
+        $allowedRoles = $settings->maker_checker_approver_roles ?? ['super-admin', 'admin', 'manager'];
 
         $approvers = User::role($allowedRoles)
             ->where('id', '!=', $request->requested_by)

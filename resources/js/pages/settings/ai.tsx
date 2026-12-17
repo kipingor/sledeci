@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { type BreadcrumbItem } from '@/types';
 import { Brain, Check, ExternalLink, Sparkles } from 'lucide-react';
+import SettingsLayout from '@/layouts/settings/layout';
+import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -63,8 +65,9 @@ export default function AiSettings({ providers, plans, settings, stripe_enabled 
     };
 
     return (
-        <>
-            <Head title="AI settings" />
+        <AppLayout breadcrumbs={breadcrumbs}> <Head title="AI settings" />
+            <SettingsLayout>
+           
             <div className="mx-auto max-w-3xl space-y-5">
                 <div>
                     <h1 className="text-lg font-bold flex items-center gap-2">
@@ -205,6 +208,7 @@ export default function AiSettings({ providers, plans, settings, stripe_enabled 
                     </div>
                 </section>
             </div>
-        </>
+            </SettingsLayout>
+        </AppLayout>
     );
 }

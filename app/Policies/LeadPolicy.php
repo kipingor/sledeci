@@ -13,7 +13,7 @@ class LeadPolicy
     public function viewAny(User $user): bool
     {
         // viewer/auditor are read-only roles (writes are blocked by EnforceModuleAccess)
-        return $user->hasAnyRole(['admin', 'sales', 'manager', 'viewer', 'auditor']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'sales', 'manager', 'viewer', 'auditor']);
     }
 
     /**
@@ -22,7 +22,7 @@ class LeadPolicy
     public function view(User $user, Lead $lead): bool
     {
         return $user->id === $lead->owner_id
-            || $user->hasAnyRole(['admin', 'viewer', 'auditor']);
+            || $user->hasAnyRole(['super-admin', 'admin', 'viewer', 'auditor']);
     }
 
     /**
@@ -30,7 +30,7 @@ class LeadPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'sales']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'sales']);
     }
 
     /**
@@ -38,7 +38,7 @@ class LeadPolicy
      */
     public function update(User $user, Lead $lead): bool
     {
-        return $user->hasRole('admin')
+        return $user->hasRole(['super-admin', 'admin'])
             || $user->id === $lead->owner_id
             || $user->id === $lead->created_by;
     }
@@ -49,7 +49,7 @@ class LeadPolicy
     public function delete(User $user, Lead $lead): bool
     {
         return $user->id === $lead->owner_id
-            || $user->hasRole('admin');
+            || $user->hasRole(['super-admin', 'admin']);
     }
 
     /**
@@ -57,7 +57,7 @@ class LeadPolicy
      */
     public function restore(User $user, Lead $lead): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasRole(['super-admin', 'admin']);
     }
 
     /**
@@ -65,6 +65,6 @@ class LeadPolicy
      */
     public function forceDelete(User $user, Lead $lead): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasRole(['super-admin', 'admin']);
     }
 }

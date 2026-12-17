@@ -12,7 +12,7 @@ class ContactPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'sales', 'manager']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'sales', 'manager']);
     }
 
     /**
@@ -20,7 +20,7 @@ class ContactPolicy
      */
     public function view(User $user, Contact $contact): bool
     {
-        return $user->id === $contact->owner_id || $user->hasRole('admin');
+        return $user->id === $contact->owner_id || $user->hasRole(['super-admin', 'admin']);
     }
 
     /**
@@ -28,7 +28,7 @@ class ContactPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'sales']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'sales']);
     }
 
     /**
@@ -36,7 +36,7 @@ class ContactPolicy
      */
     public function update(User $user, Contact $contact): bool
     {
-        return $user->id === $contact->owner_id || $user->hasRole('admin');
+        return $user->id === $contact->owner_id || $user->hasRole(['super-admin', 'admin']);
     }
 
     /**
@@ -44,6 +44,6 @@ class ContactPolicy
      */
     public function delete(User $user, Contact $contact): bool
     {
-        return $user->id === $contact->owner_id || $user->hasRole('admin');
+        return $user->id === $contact->owner_id || $user->hasRole(['super-admin', 'admin']);
     }
 }

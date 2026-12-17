@@ -25,7 +25,7 @@ $supply   = ['manager', 'accountant', 'finance', 'auditor', 'viewer'];
 
 return [
 
-    'admin_role' => 'admin',
+    'admin_role' => ['admin', 'super-admin'],
 
     'read_only_roles' => ['viewer', 'auditor'],
 

@@ -11,6 +11,6 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasRole(['super-admin', 'admin']);
     }
 }

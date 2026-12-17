@@ -8,6 +8,7 @@ import { type BreadcrumbItem } from '@/types';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
 import {
     Building2, Shield, Zap, GitBranch, Bell,
@@ -140,8 +141,9 @@ export default function CompanySettings({ settings }: Props) {
     }
 
     return (
-        <>
-            <Head title="Company Settings" />
+        <AppLayout breadcrumbs={breadcrumbs}><Head title="Company settings" />
+            <SettingsLayout>
+            
                 <div className="space-y-5">
                     <div className="flex items-center justify-between pb-4 border-b border-border">
                         <div>
@@ -405,15 +407,7 @@ export default function CompanySettings({ settings }: Props) {
                         </Button>
                     </div>
                 </div>
-        </>
+        </SettingsLayout>
+        </AppLayout>
     );
 }
-
-CompanySettings.layout = {
-    breadcrumbs: [
-        { 
-            title: 'Company Settings',
-            href: '/settings/company',
-        },
-    ],
-};

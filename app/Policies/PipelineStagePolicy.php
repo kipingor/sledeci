@@ -31,7 +31,7 @@ class PipelineStagePolicy
     public function create(User $user): bool
     {
         // Only admins or managers can create pipeline stages
-        return $user->hasRole(['admin', 'manager']);
+        return $user->hasRole(['super-admin', 'admin', 'manager']);
     }
 
     /**
@@ -40,7 +40,7 @@ class PipelineStagePolicy
     public function update(User $user, PipelineStage $pipelineStage): bool
     {
         // Only admins or managers can update pipeline stages
-        return $user->hasRole(['admin', 'manager']);
+        return $user->hasRole(['super-admin', 'admin', 'manager']);
     }
 
     /**
@@ -50,7 +50,7 @@ class PipelineStagePolicy
     {
         // Only admins can delete pipeline stages
         // Also check if stage has any leads
-        if (!$user->hasRole('admin')) {
+        if (!$user->hasRole(['super-admin', 'admin'])) {
             return false;
         }
 
@@ -64,7 +64,7 @@ class PipelineStagePolicy
     public function restore(User $user, PipelineStage $pipelineStage): bool
     {
         // Only admins can restore pipeline stages
-        return $user->hasRole('admin');
+        return $user->hasRole(['super-admin', 'admin']);
     }
 
     /**
@@ -74,7 +74,7 @@ class PipelineStagePolicy
     {
         // Only admins can force delete pipeline stages
         // And only if the stage has no leads
-        return $user->hasRole('admin')
+        return $user->hasRole(['super-admin', 'admin'])
             && $pipelineStage->leads()->count() === 0;
     }
 
@@ -84,7 +84,7 @@ class PipelineStagePolicy
     public function reorder(User $user): bool
     {
         // Only admins or managers can reorder pipeline stages
-        return $user->hasRole(['admin', 'manager']);
+        return $user->hasRole(['super-admin', 'admin', 'manager']);
     }
 
     /**

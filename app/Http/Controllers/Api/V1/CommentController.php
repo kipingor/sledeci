@@ -56,7 +56,7 @@ class CommentController extends Controller
     private function guardOwnership(Request $request, Comment $comment): void
     {
         abort_unless(
-            $request->user()->id === $comment->user_id || $request->user()->hasRole('admin'),
+            $request->user()->id === $comment->user_id || $request->user()->hasRole(['super-admin', 'admin']),
             403,
             'You can only modify your own comments.'
         );

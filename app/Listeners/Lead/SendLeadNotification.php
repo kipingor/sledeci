@@ -145,9 +145,7 @@ class SendLeadNotification implements ShouldQueue
         }
 
         // Get admin users
-        $admins = User::where('role', 'admin')
-            ->orWhere('role', 'super_admin')
-            ->get();
+        $admins = User::whereHas('roles', fn ($q) => $q->whereIn('name', ['super-admin', 'admin']))->get();
 
         if ($admins->isEmpty()) {
             return;

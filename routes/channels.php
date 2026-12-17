@@ -15,7 +15,7 @@ Broadcast::channel('leads.{leadId}', function ($user, $leadId) {
     if (!$lead) {
         return false;
     }
-    if (method_exists($user, 'hasRole') && $user->hasRole('admin')) {
+    if (method_exists($user, 'hasRole') && $user->hasRole(['super-admin', 'admin'])) {
         return true;
     }
     return $lead->owner_id === $user->id || $lead->created_by === $user->id;

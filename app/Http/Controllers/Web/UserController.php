@@ -62,15 +62,17 @@ class UserController extends Controller
      */
     private function guardAdminRole(Request $request, array $newRoles, ?User $target = null): void
     {
-        $actor      = $request->user();
-        $touchAdmin = in_array('admin', $newRoles, true) || ($target && $target->hasRole('admin'));
+        $actor         = $request->user();
+        $grantsAdmin   = array_intersect(['super-admin', 'admin'], $newRoles) !== [];
+        $targetIsAdmin = $target && $target->hasRole(['super-admin', 'admin']);
+        $touchAdmin    = $grantsAdmin || $targetIsAdmin;
 
-        if ($touchAdmin && ! $actor->hasRole('admin')) {
+        if ($touchAdmin && ! $actor->hasRole(['super-admin', 'admin'])) {
             abort(403, 'Only an administrator can grant or change the admin role.');
         }
 
-        if ($target && $target->hasRole('admin') && ! in_array('admin', $newRoles, true)
-            && User::role('admin')->count() <= 1) {
+        if ($targetIsAdmin && ! $grantsAdmin
+            && User::role(['super-admin', 'admin'])->count() <= 1) {
             abort(422, 'You cannot remove the last administrator.');
         }
     }
@@ -154,11 +156,11 @@ class UserController extends Controller
             return back()->with('error', 'You cannot delete your own account.');
         }
 
-        if ($user->hasRole('admin') && ! Auth::user()->hasRole('admin')) {
+        if ($user->hasRole(['super-admin', 'admin']) && ! Auth::user()->hasRole(['super-admin', 'admin'])) {
             abort(403, 'Only an administrator can remove an administrator.');
         }
 
-        if ($user->hasRole('admin') && User::role('admin')->count() <= 1) {
+        if ($user->hasRole(['super-admin', 'admin']) && User::role(['super-admin', 'admin'])->count() <= 1) {
             return back()->with('error', 'You cannot remove the last administrator.');
         }
 

@@ -8,6 +8,6 @@ class HRPolicy
 {
     public function access(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'human resource']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'human resource']);
     }
 }

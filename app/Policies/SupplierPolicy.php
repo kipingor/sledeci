@@ -9,26 +9,26 @@ class SupplierPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'procurement']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'procurement']);
     }
 
     public function view(User $user, Supplier $supplier): bool
     {
-        return $user->hasAnyRole(['admin', 'procurement']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'procurement']);
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('admin') || $user->hasRole('procurement');
+        return $user->hasRole(['super-admin', 'admin']) || $user->hasRole('procurement');
     }
 
     public function update(User $user, Supplier $supplier): bool
     {
-        return $user->hasRole('admin') || $user->hasRole('procurement');
+        return $user->hasRole(['super-admin', 'admin']) || $user->hasRole('procurement');
     }
 
     public function delete(User $user, Supplier $supplier): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasRole(['super-admin', 'admin']);
     }
 }

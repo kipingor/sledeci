@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'onboarding.complete'])->group(function () {
     Route::redirect('settings', '/settings/profile');
 
     // Main settings dashboard
@@ -50,16 +50,16 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'show'])
         ->name('two-factor.show');
 
-    // Company-wide settings (admin only — add 'role:admin' middleware as needed)
+    // Company-wide settings (admin / super-admin only)
     Route::get('settings/company', [CompanySettingsController::class, 'edit'])
         ->name('settings.company')
-        ->middleware('role:admin');
+        ->middleware('role:super-admin|admin');
     Route::patch('settings/company', [CompanySettingsController::class, 'update'])
         ->name('settings.company.update')
-        ->middleware('role:admin');
+        ->middleware('role:super-admin|admin');
     Route::post('settings/company/logo', [CompanySettingsController::class, 'uploadLogo'])
         ->name('settings.company.logo')
-        ->middleware('role:admin');
+        ->middleware('role:super-admin|admin');
 
     Route::get('settings/ai', [AiSettingsController::class, 'edit'])
         ->name('settings.ai');
@@ -73,5 +73,5 @@ Route::middleware('auth')->group(function () {
         ->name('settings.ai.checkout-success');
     Route::get('settings/company/test-etims', [CompanySettingsController::class, 'testEtims'])
         ->name('settings.company.test-etims')
-        ->middleware('role:admin');
+        ->middleware('role:super-admin|admin');
 });

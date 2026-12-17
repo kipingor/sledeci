@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\BusinessProfile;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
@@ -21,6 +23,10 @@ class ModuleAccessTest extends TestCase
         foreach (['viewer', 'human resource', 'accountant', 'finance', 'auditor', 'project manager', 'field agent'] as $r) {
             Role::findOrCreate($r, 'web');
         }
+
+        BusinessProfile::current()->forceFill([
+            'onboarding_completed_at' => now(),
+        ])->save();
     }
 
     private function userWith(?string $role): User
@@ -72,11 +78,13 @@ class ModuleAccessTest extends TestCase
 
     public function test_admin_has_access_to_everything(): void
     {
-        $admin = $this->userWith('admin');
+        foreach (['admin', 'super-admin'] as $role) {
+            $admin = $this->userWith($role);
 
-        $this->actingAs($admin)->get('/payroll')->assertOk();
-        $this->actingAs($admin)->get('/hr')->assertOk();
-        $this->actingAs($admin)->get('/leads')->assertOk();
+            $this->actingAs($admin)->get('/payroll')->assertOk();
+            $this->actingAs($admin)->get('/hr')->assertOk();
+            $this->actingAs($admin)->get('/leads')->assertOk();
+        }
     }
 
     public function test_viewer_can_read_but_not_modify(): void
@@ -101,19 +109,24 @@ class ModuleAccessTest extends TestCase
         $this->actingAs($this->userWith('sales'))->get('/settings/company')->assertForbidden();
         $this->actingAs($this->userWith('finance'))->get('/settings/company')->assertForbidden();
         $this->actingAs($this->userWith('admin'))->get('/settings/company')->assertOk();
+        $this->actingAs($this->userWith('super-admin'))->get('/settings/company')->assertOk();
     }
 
     public function test_hr_cannot_grant_the_admin_role(): void
     {
         $hr = $this->userWith('human resource');
 
-        $this->actingAs($hr)->post('/users', [
-            'name'  => 'Sneaky',
-            'email' => 'sneaky@example.com',
-            'roles' => ['admin'],
-        ])->assertForbidden();
+        foreach (['admin', 'super-admin'] as $role) {
+            $email = "sneaky-{$role}@example.com";
 
-        $this->assertDatabaseMissing('users', ['email' => 'sneaky@example.com']);
+            $this->actingAs($hr)->post('/users', [
+                'name'  => 'Sneaky',
+                'email' => $email,
+                'roles' => [$role],
+            ])->assertForbidden();
+
+            $this->assertDatabaseMissing('users', ['email' => $email]);
+        }
     }
 
     public function test_hr_can_create_a_non_admin_user_with_a_real_role_name(): void
@@ -164,6 +177,8 @@ class ModuleAccessTest extends TestCase
 
     public function test_self_registration_is_closed_when_disabled(): void
     {
+        // Once an initial user exists, registration follows fortify.registration_enabled.
+        $this->userWith('super-admin');
         config(['fortify.registration_enabled' => false]);
 
         $this->get('/register')->assertNotFound();
@@ -177,6 +192,8 @@ class ModuleAccessTest extends TestCase
 
     public function test_self_registered_users_get_no_role_and_no_module_access(): void
     {
+        // The first user gets super-admin; subsequent self-registrations get no role.
+        $this->userWith('super-admin');
         config(['fortify.registration_enabled' => true]);
 
         $this->post('/register', [
@@ -190,5 +207,59 @@ class ModuleAccessTest extends TestCase
         $user->markEmailAsVerified();
         $this->actingAs($user)->get('/payroll')->assertForbidden();
         $this->actingAs($user)->get('/invoices')->assertForbidden();
+    }
+
+    public function test_last_admin_cannot_be_demoted_via_role_update(): void
+    {
+        $superAdmin = $this->userWith('super-admin');
+
+        // Keeping the super-admin role while updating profile details is allowed.
+        $this->actingAs($superAdmin)->put("/users/{$superAdmin->id}", [
+            'name'  => 'Owner Updated',
+            'email' => $superAdmin->email,
+            'roles' => ['super-admin'],
+        ])->assertRedirect();
+
+        // Demoting the sole remaining administrator is rejected.
+        $this->actingAs($superAdmin)->put("/users/{$superAdmin->id}", [
+            'name'  => 'Owner Updated',
+            'email' => $superAdmin->email,
+            'roles' => ['sales'],
+        ])->assertStatus(422);
+
+        $this->assertTrue($superAdmin->fresh()->hasRole('super-admin'));
+    }
+
+    public function test_super_admin_and_admin_can_view_any_project(): void
+    {
+        $owner   = $this->userWith('project manager');
+        $project = Project::factory()->create(['owner_id' => $owner->id]);
+
+        $this->assertTrue($this->userWith('super-admin')->can('view', $project));
+        $this->assertTrue($this->userWith('admin')->can('view', $project));
+        $this->assertFalse($this->userWith('sales')->can('view', $project));
+    }
+
+    public function test_super_admin_and_admin_can_clear_dashboard_cache_via_api(): void
+    {
+        $this->actingAs($this->userWith('super-admin'))
+            ->postJson('/api/v1/dashboard/clear-cache')
+            ->assertOk();
+
+        $this->actingAs($this->userWith('admin'))
+            ->postJson('/api/v1/dashboard/clear-cache')
+            ->assertOk();
+
+        $this->actingAs($this->userWith('sales'))
+            ->postJson('/api/v1/dashboard/clear-cache')
+            ->assertForbidden();
+    }
+
+    public function test_super_admin_has_all_seeded_permissions(): void
+    {
+        $superAdmin = $this->userWith('super-admin');
+
+        $this->assertTrue($superAdmin->can('manage settings'));
+        $this->assertTrue($superAdmin->can('manage users'));
     }
 }

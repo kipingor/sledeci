@@ -8,6 +8,6 @@ class InventoryPolicy
 {
     public function access(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'manager']);
+        return $user->hasAnyRole(['super-admin', 'admin', 'manager']);
     }
 }

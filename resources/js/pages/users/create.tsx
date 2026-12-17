@@ -13,16 +13,18 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const ROLE_DESCRIPTIONS: Record<string, string> = {
-    admin:   'Full access — manage users, roles, settings, and all modules.',
-    hr:      'HR module + create users and assign roles.',
-    sales:   'Leads, contacts, opportunities, pipeline.',
-    pm:      'Projects, tenders, milestones, tasks.',
-    finance: 'Invoices, payments, expenses, accounting.',
-    viewer:  'Read-only access to all modules.',
+    'super-admin': 'Full owner access — manage users, roles, settings, and all modules.',
+    admin:         'Full access — manage users, roles, settings, and all modules.',
+    hr:            'HR module + create users and assign roles.',
+    sales:         'Leads, contacts, opportunities, pipeline.',
+    pm:            'Projects, tenders, milestones, tasks.',
+    finance:       'Invoices, payments, expenses, accounting.',
+    viewer:        'Read-only access to all modules.',
 };
 
 const ROLE_COLORS: Record<string, string> = {
-    admin:   'border-red-300 bg-red-50 text-red-700',
+    'super-admin': 'border-red-400 bg-red-100 text-red-800',
+    admin:         'border-red-300 bg-red-50 text-red-700',
     hr:      'border-purple-300 bg-purple-50 text-purple-700',
     sales:   'border-blue-300 bg-blue-50 text-blue-700',
     pm:      'border-emerald-300 bg-emerald-50 text-emerald-700',

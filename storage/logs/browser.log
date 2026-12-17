@@ -703,3 +703,306 @@ Visit https://react.dev/link/error-boundaries to learn more about error boundari
 [2026-12-02 07:54:35] local.DEBUG: [vite] connecting... {"url":"http://127.0.0.1:8000/","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.148.0 Chrome/150.0.7871.250 Electron/43.8.10 Safari/537.36","timestamp":"2026-12-02T07:54:35.186Z"} 
 [2026-12-02 07:54:36] local.DEBUG: [vite] connected. {"url":"http://127.0.0.1:8000/","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.148.0 Chrome/150.0.7871.250 Electron/43.8.10 Safari/537.36","timestamp":"2026-12-02T07:54:36.041Z"} 
 [2026-12-02 07:55:32] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://127.0.0.1:8000/","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.148.0 Chrome/150.0.7871.250 Electron/43.8.10 Safari/537.36","timestamp":"2026-12-02T07:55:03.013Z"} 
+[2026-12-17 06:58:43] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T06:58:34.431Z"} 
+[2026-12-17 06:59:13] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T06:59:11.867Z"} 
+[2026-12-17 06:59:20] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T06:59:17.601Z"} 
+[2026-12-17 06:59:38] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T06:59:32.646Z"} 
+[2026-12-17 07:18:38] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/onboarding","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:18:36.405Z"} 
+[2026-12-17 07:18:39] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/onboarding","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:18:37.830Z"} 
+[2026-12-17 07:18:41] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/onboarding","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:18:37.830Z"} 
+[2026-12-17 07:18:41] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/onboarding","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:18:39.476Z"} 
+[2026-12-17 07:18:45] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/onboarding","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:18:42.657Z"} 
+[2026-12-17 07:18:45] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/onboarding","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:18:43.092Z"} 
+[2026-12-17 07:19:00] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/onboarding","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:18:58.533Z"} 
+[2026-12-17 07:22:25] local.ERROR: Failed to fetch dashboard data: AxiosError Request failed with status code 403 AxiosError$1@http://127.0.0.1:5173/node_modules/.vite/deps/axios.js?v=cfabfbe3:1312:3
+settle@http://127.0.0.1:5173/node_modules/.vite/deps/axios.js?v=cfabfbe3:2058:14
+onloadend@http://127.0.0.1:5173/node_modules/.vite/deps/axios.js?v=cfabfbe3:2506:10 {"url":"http://localhost:8000/dashboard","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:22:24.406Z"} 
+[2026-12-17 07:22:26] local.ERROR: Failed to fetch dashboard data: AxiosError Request failed with status code 403 AxiosError$1@http://127.0.0.1:5173/node_modules/.vite/deps/axios.js?v=cfabfbe3:1312:3
+settle@http://127.0.0.1:5173/node_modules/.vite/deps/axios.js?v=cfabfbe3:2058:14
+onloadend@http://127.0.0.1:5173/node_modules/.vite/deps/axios.js?v=cfabfbe3:2506:10 {"url":"http://localhost:8000/dashboard","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:22:25.775Z"} 
+[2026-12-17 07:34:29] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:33:56.704Z"} 
+[2026-12-17 07:34:39] local.DEBUG: [vite] hot updated: /resources/js/pages/settings/profile.tsx {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:34:00.957Z"} 
+[2026-12-17 07:34:39] local.DEBUG: [vite] hot updated: /resources/js/pages/settings/profile.tsx {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:34:01.223Z"} 
+[2026-12-17 07:34:39] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:34:01.387Z"} 
+[2026-12-17 07:37:52] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T07:37:51.098Z"} 
+[2026-12-17 07:37:54] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T07:37:51.971Z"} 
+[2026-12-17 07:37:56] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T07:37:54.942Z"} 
+[2026-12-17 07:58:59] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:58:57.575Z"} 
+[2026-12-17 07:59:01] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:59:00.577Z"} 
+[2026-12-17 07:59:07] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:59:06.520Z"} 
+[2026-12-17 07:59:10] local.ERROR: Error: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  <TooltipProvider delayDuration={0}>
+    <TooltipProvider data-slot="tooltip-pr..." delayDuration={0}>
+      <TooltipProviderProvider scope={undefined} isOpenDelayedRef={{current:true}} delayDuration={0} onOpen={function} ...>
+        <Inertia initialPage={{...}} initialComponent={function Profile} resolveComponent={function resolveComponent} ...>
+          <Profile errors={{}} name="Sledeci" auth={{...}} flash={{success:null, ...}} sidebarOpen={true} ...>
+            <Head>
++           <h1 className="sr-only">
+-           <div
+-             data-slot="sidebar-wrapper"
+-             style={{--sidebar-width:"16rem",--sidebar-width-icon:"3rem"}}
+-             className="group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full"
+-           >
+            ...
+        ... http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3 10129 51 Error Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  <TooltipProvider delayDuration={0}>
+    <TooltipProvider data-slot="tooltip-pr..." delayDuration={0}>
+      <TooltipProviderProvider scope={undefined} isOpenDelayedRef={{current:true}} delayDuration={0} onOpen={function} ...>
+        <Inertia initialPage={{...}} initialComponent={function Profile} resolveComponent={function resolveComponent} ...>
+          <Profile errors={{}} name="Sledeci" auth={{...}} flash={{success:null, ...}} sidebarOpen={true} ...>
+            <Head>
++           <h1 className="sr-only">
+-           <div
+-             data-slot="sidebar-wrapper"
+-             style={{--sidebar-width:"16rem",--sidebar-width-icon:"3rem"}}
+-             className="group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full"
+-           >
+            ...
+        ... throwOnHydrationMismatch@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:10129:51
+beginWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:13457:914
+runWithFiberInDEV@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7950:123
+performUnitOfWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16154:92
+workLoopSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16050:54
+renderRootSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16034:6
+performWorkOnRoot@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:15684:181
+performWorkOnRootViaSchedulerTask@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16840:21
+performWorkUntilDeadline@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7044:46 {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:59:07.041Z"} 
+[2026-12-17 07:59:10] local.ERROR: Error: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  <TooltipProvider delayDuration={0}>
+    <TooltipProvider data-slot="tooltip-pr..." delayDuration={0}>
+      <TooltipProviderProvider scope={undefined} isOpenDelayedRef={{current:true}} delayDuration={0} onOpen={function} ...>
+        <Inertia initialPage={{...}} initialComponent={function Profile} resolveComponent={function resolveComponent} ...>
+          <Profile errors={{}} name="Sledeci" auth={{...}} flash={{success:null, ...}} sidebarOpen={true} ...>
+            <Head>
++           <h1 className="sr-only">
+-           <div
+-             data-slot="sidebar-wrapper"
+-             style={{--sidebar-width:"16rem",--sidebar-width-icon:"3rem"}}
+-             className="group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full"
+-           >
+            ...
+        ... http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3 10129 51 Error Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  <TooltipProvider delayDuration={0}>
+    <TooltipProvider data-slot="tooltip-pr..." delayDuration={0}>
+      <TooltipProviderProvider scope={undefined} isOpenDelayedRef={{current:true}} delayDuration={0} onOpen={function} ...>
+        <Inertia initialPage={{...}} initialComponent={function Profile} resolveComponent={function resolveComponent} ...>
+          <Profile errors={{}} name="Sledeci" auth={{...}} flash={{success:null, ...}} sidebarOpen={true} ...>
+            <Head>
++           <h1 className="sr-only">
+-           <div
+-             data-slot="sidebar-wrapper"
+-             style={{--sidebar-width:"16rem",--sidebar-width-icon:"3rem"}}
+-             className="group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full"
+-           >
+            ...
+        ... throwOnHydrationMismatch@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:10129:51
+beginWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:13457:914
+runWithFiberInDEV@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7950:123
+performUnitOfWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16154:92
+workLoopSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16050:54
+renderRootSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16034:6
+performWorkOnRoot@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:15684:181
+performWorkOnRootViaSchedulerTask@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16840:21
+performWorkUntilDeadline@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7044:46 {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:59:07.041Z"} 
+[2026-12-17 07:59:18] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:59:17.147Z"} 
+[2026-12-17 07:59:19] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:59:19.016Z"} 
+[2026-12-17 07:59:29] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/user/confirm-password","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:59:26.999Z"} 
+[2026-12-17 07:59:32] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/user/confirm-password","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:59:29.693Z"} 
+[2026-12-17 07:59:40] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/user/confirm-password","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T07:59:38.634Z"} 
+[2026-12-17 08:00:16] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:00:14.249Z"} 
+[2026-12-17 08:00:19] local.INFO: [vite] Direct websocket connection fallback. Check out https://vite.dev/config/server-options.html#server-hmr to remove the previous connection error. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:00:18.231Z"} 
+[2026-12-17 08:00:19] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:00:18.232Z"} 
+[2026-12-17 08:31:16] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:31:15.316Z"} 
+[2026-12-17 08:31:20] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:31:19.231Z"} 
+[2026-12-17 08:32:14] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:32:13.840Z"} 
+[2026-12-17 08:32:44] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:32:43.775Z"} 
+[2026-12-17 08:33:04] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:33:03.260Z"} 
+[2026-12-17 08:33:05] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:33:05.025Z"} 
+[2026-12-17 08:33:13] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:33:11.662Z"} 
+[2026-12-17 08:33:22] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:33:21.552Z"} 
+[2026-12-17 08:33:22] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:33:21.607Z"} 
+[2026-12-17 08:34:15] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:34:15.674Z"} 
+[2026-12-17 08:34:16] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:34:15.655Z"} 
+[2026-12-17 08:37:07] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:37:06.890Z"} 
+[2026-12-17 08:37:07] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:37:06.908Z"} 
+[2026-12-17 08:38:20] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:38:20.679Z"} 
+[2026-12-17 08:38:21] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:38:20.649Z"} 
+[2026-12-17 08:40:17] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:40:16.208Z"} 
+[2026-12-17 08:40:17] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:40:16.349Z"} 
+[2026-12-17 08:41:06] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:06.100Z"} 
+[2026-12-17 08:41:07] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:41:06.080Z"} 
+[2026-12-17 08:41:28] local.ERROR: ReferenceError: breadcrumbs is not defined http://127.0.0.1:5173/resources/js/pages/settings/security.tsx 293 4 ReferenceError breadcrumbs is not defined Security@http://127.0.0.1:5173/resources/js/pages/settings/security.tsx:293:4
+react_stack_bottom_frame@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:21148:12
+renderWithHooks@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:11406:37
+updateFunctionComponent@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:12781:16
+beginWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:13397:20
+runWithFiberInDEV@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7950:123
+performUnitOfWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16154:92
+workLoopSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16050:54
+renderRootSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16034:6
+performWorkOnRoot@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:15721:27
+performSyncWorkOnRoot@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16848:21
+flushSyncWorkAcrossRoots_impl@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16765:302
+flushSyncWork$1@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:15850:81
+f@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:22524:71
+require_react_dom_development</exports.flushSync@http://127.0.0.1:5173/node_modules/.vite/deps/react-dom-1NzbVbKu.js?v=cfabfbe3:92:100
+swapComponent@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:22928:35
+swapComponent@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:22911:48
+doSwap@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:3623:29
+swap@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:3629:106
+set/</<@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:3537:17 {"url":"http://localhost:8000/settings/security","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:28.252Z"} 
+[2026-12-17 08:41:28] local.ERROR: ReferenceError: breadcrumbs is not defined http://127.0.0.1:5173/resources/js/pages/settings/security.tsx 293 4 ReferenceError breadcrumbs is not defined Security@http://127.0.0.1:5173/resources/js/pages/settings/security.tsx:293:4
+react_stack_bottom_frame@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:21148:12
+renderWithHooks@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:11406:37
+updateFunctionComponent@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:12781:16
+beginWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:13397:20
+runWithFiberInDEV@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7950:123
+performUnitOfWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16154:92
+workLoopSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16050:54
+renderRootSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16034:6
+performWorkOnRoot@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:15721:27
+performSyncWorkOnRoot@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16848:21
+flushSyncWorkAcrossRoots_impl@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16765:302
+flushSyncWork$1@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:15850:81
+f@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:22524:71
+require_react_dom_development</exports.flushSync@http://127.0.0.1:5173/node_modules/.vite/deps/react-dom-1NzbVbKu.js?v=cfabfbe3:92:100
+swapComponent@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:22928:35
+swapComponent@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:22911:48
+doSwap@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:3623:29
+swap@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:3629:106
+set/</<@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:3537:17 {"url":"http://localhost:8000/settings/security","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:28.252Z"} 
+[2026-12-17 08:41:28] local.WARNING: %s
+
+%s An error occurred in the <Security> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. {"url":"http://localhost:8000/settings/security","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:28.253Z"} 
+[2026-12-17 08:41:45] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/security","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:44.622Z"} 
+[2026-12-17 08:41:47] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/security","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:46.255Z"} 
+[2026-12-17 08:41:52] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/settings/security","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:51.689Z"} 
+[2026-12-17 08:41:53] local.ERROR: ReferenceError: breadcrumbs is not defined http://127.0.0.1:5173/resources/js/pages/settings/security.tsx?t=1797496865418 293 4 ReferenceError breadcrumbs is not defined Security@http://127.0.0.1:5173/resources/js/pages/settings/security.tsx?t=1797496865418:293:4
+react_stack_bottom_frame@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:21148:12
+renderWithHooks@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:11406:37
+updateFunctionComponent@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:12781:16
+beginWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:13397:20
+runWithFiberInDEV@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7950:123
+performUnitOfWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16154:92
+workLoopSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16050:54
+renderRootSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16034:6
+performWorkOnRoot@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:15721:27
+performWorkOnRootViaSchedulerTask@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16840:21
+performWorkUntilDeadline@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7044:46 {"url":"http://localhost:8000/settings/security","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:52.184Z"} 
+[2026-12-17 08:41:53] local.ERROR: ReferenceError: breadcrumbs is not defined http://127.0.0.1:5173/resources/js/pages/settings/security.tsx?t=1797496865418 293 4 ReferenceError breadcrumbs is not defined Security@http://127.0.0.1:5173/resources/js/pages/settings/security.tsx?t=1797496865418:293:4
+react_stack_bottom_frame@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:21148:12
+renderWithHooks@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:11406:37
+updateFunctionComponent@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:12781:16
+beginWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:13397:20
+runWithFiberInDEV@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7950:123
+performUnitOfWork@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16154:92
+workLoopSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16050:54
+renderRootSync@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16034:6
+performWorkOnRoot@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:15721:27
+performWorkOnRootViaSchedulerTask@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:16840:21
+performWorkUntilDeadline@http://127.0.0.1:5173/node_modules/.vite/deps/@inertiajs_react.js?v=cfabfbe3:7044:46 {"url":"http://localhost:8000/settings/security","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:52.185Z"} 
+[2026-12-17 08:41:53] local.WARNING: %s
+
+%s An error occurred in the <Security> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. {"url":"http://localhost:8000/settings/security","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:41:52.185Z"} 
+[2026-12-17 08:48:19] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:48:17.453Z"} 
+[2026-12-17 08:48:19] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Cursor/3.27.22 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36","timestamp":"2026-12-17T08:48:17.842Z"} 
+[2026-12-17 08:48:44] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:48:43.639Z"} 
+[2026-12-17 08:48:56] local.INFO: [vite] Direct websocket connection fallback. Check out https://vite.dev/config/server-options.html#server-hmr to remove the previous connection error. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:48:55.052Z"} 
+[2026-12-17 08:48:56] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:48:55.054Z"} 
+[2026-12-17 08:48:59] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:48:58.897Z"} 
+[2026-12-17 08:49:00] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:48:59.481Z"} 
+[2026-12-17 08:49:02] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:49:01.445Z"} 
+[2026-12-17 08:49:05] local.ERROR: Unhandled Promise Rejection TypeError error loading dynamically imported module: http://127.0.0.1:5173/resources/js/components/ui/avatar.tsx null {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:49:04.798Z"} 
+[2026-12-17 08:49:12] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:49:11.429Z"} 
+[2026-12-17 08:49:13] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:49:13.285Z"} 
+[2026-12-17 08:49:17] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/ai","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:49:16.347Z"} 
+[2026-12-17 08:49:18] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/ai","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:49:17.132Z"} 
+[2026-12-17 08:49:20] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/settings/ai","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T08:49:19.603Z"} 
+[2026-12-17 13:25:48] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:25:47.278Z"} 
+[2026-12-17 13:25:48] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:25:48.360Z"} 
+[2026-12-17 13:26:01] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:25:59.917Z"} 
+[2026-12-17 13:33:11] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:33:10.355Z"} 
+[2026-12-17 13:33:13] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:33:11.414Z"} 
+[2026-12-17 13:33:15] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:33:13.428Z"} 
+[2026-12-17 13:33:42] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:33:41.909Z"} 
+[2026-12-17 13:33:44] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:33:42.808Z"} 
+[2026-12-17 13:33:46] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:33:44.493Z"} 
+[2026-12-17 13:34:42] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:34:41.629Z"} 
+[2026-12-17 13:34:44] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:34:42.484Z"} 
+[2026-12-17 13:34:48] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:34:47.704Z"} 
+[2026-12-17 13:34:49] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:34:48.421Z"} 
+[2026-12-17 13:34:52] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/settings/profile","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:34:49.732Z"} 
+[2026-12-17 13:38:01] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:37:59.863Z"} 
+[2026-12-17 13:38:12] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:38:11.190Z"} 
+[2026-12-17 13:39:24] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:39:22.572Z"} 
+[2026-12-17 13:39:26] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:39:25.494Z"} 
+[2026-12-17 13:39:33] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:39:33.109Z"} 
+[2026-12-17 13:39:35] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:39:34.186Z"} 
+[2026-12-17 13:39:38] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/settings/appearance","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T13:39:36.774Z"} 
+[2026-12-17 15:41:27] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:41:26.573Z"} 
+[2026-12-17 15:41:29] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:41:27.934Z"} 
+[2026-12-17 15:41:32] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/login","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:41:31.082Z"} 
+[2026-12-17 15:50:32] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:50:30.814Z"} 
+[2026-12-17 15:50:34] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:50:32.851Z"} 
+[2026-12-17 15:50:34] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:50:32.851Z"} 
+[2026-12-17 15:50:40] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:50:39.226Z"} 
+[2026-12-17 15:50:40] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:50:40.312Z"} 
+[2026-12-17 15:50:46] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:50:44.681Z"} 
+[2026-12-17 15:50:56] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:50:55.439Z"} 
+[2026-12-17 15:50:57] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:50:56.880Z"} 
+[2026-12-17 15:51:03] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:51:02.061Z"} 
+[2026-12-17 15:53:51] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:53:50.291Z"} 
+[2026-12-17 15:53:52] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:53:51.652Z"} 
+[2026-12-17 15:53:55] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:53:54.431Z"} 
+[2026-12-17 15:54:32] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:54:31.578Z"} 
+[2026-12-17 15:54:33] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:54:32.850Z"} 
+[2026-12-17 15:54:38] local.DEBUG: [vite] connecting... {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:54:37.017Z"} 
+[2026-12-17 15:54:41] local.DEBUG: [vite] connected. {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:54:40.826Z"} 
+[2026-12-17 15:54:51] local.INFO: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:54:48.251Z"} 
+[2026-12-17 15:55:42] local.DEBUG: [vite] css hot updated: /resources/css/app.css {"url":"http://localhost:8000/milestones","user_agent":"Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0","timestamp":"2026-12-17T15:55:41.870Z"} 
