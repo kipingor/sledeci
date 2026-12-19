@@ -49,7 +49,7 @@ trait ChecksModuleRoles
 
     protected function isAdmin(Authenticatable $user): bool
     {
-        return $user->hasRole(config('access.admin_role', ['super-admin', 'admin'] ));
+        return $user->hasRole(config('access.admin_role', ['super-admin', 'admin']));
     }
 
     protected function canRead(Authenticatable $user): bool

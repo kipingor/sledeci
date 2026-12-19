@@ -2,19 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+@include('pdf.partials.theme')
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.5pt; color: #1a1a2e; background: #fff; }
 
-.header { background: #111827; color: #fff; padding: 22px 30px; display: table; width: 100%; }
+.header { background: {{ $brandDark }}; color: {{ $brandOnDark }}; padding: 22px 30px; display: table; width: 100%; }
 .header-left  { display: table-cell; vertical-align: middle; width: 60%; }
 .header-right { display: table-cell; vertical-align: top; text-align: right; }
-.company-name { font-size: 17pt; font-weight: bold; color: #F59E0B; letter-spacing: 0.3px; }
-.company-sub  { font-size: 7.5pt; color: #9ca3af; margin-top: 2px; }
-.doc-label    { font-size: 9pt; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.8px; }
-.doc-number   { font-size: 15pt; font-weight: bold; color: #fff; margin-top: 3px; font-family: monospace; }
+.company-name { font-size: 17pt; font-weight: bold; color: {{ $brandColor }}; letter-spacing: 0.3px; }
+.company-sub  { font-size: 7.5pt; color: {{ $brandOnDarkMuted }}; margin-top: 2px; }
+.doc-label    { font-size: 9pt; color: {{ $brandOnDarkMuted }}; text-transform: uppercase; letter-spacing: 0.8px; }
+.doc-number   { font-size: 15pt; font-weight: bold; color: {{ $brandOnDark }}; margin-top: 3px; font-family: monospace; }
 
-.accent-bar   { background: #F59E0B; height: 4px; width: 100%; }
+.accent-bar   { background: {{ $brandColor }}; height: 4px; width: 100%; }
 
 .body { padding: 24px 30px; }
 
@@ -53,7 +54,7 @@ body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.5pt; color: #
 
 /* Goods table */
 table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-th { background: #111827; color: #fff; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 8px; text-align: left; }
+th { background: {{ $brandDark }}; color: {{ $brandOnDark }}; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 8px; text-align: left; }
 td { font-size: 8.5pt; padding: 5px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
 tr:nth-child(even) td { background: #f9fafb; }
 .text-right { text-align: right; }
@@ -85,7 +86,7 @@ tr:nth-child(even) td { background: #f9fafb; }
 .sig-cell  { display: table-cell; width: 33%; vertical-align: bottom; padding-right: 16px; }
 .sig-line  { border-top: 1px solid #374151; padding-top: 6px; font-size: 8pt; }
 
-.footer { background: #111827; color: #6b7280; text-align: center; padding: 10px; font-size: 7.5pt; margin-top: 30px; }
+.footer { background: {{ $brandDark }}; color: {{ $brandOnDarkMuted }}; text-align: center; padding: 10px; font-size: 7.5pt; margin-top: 30px; }
 </style>
 </head>
 <body>
@@ -93,8 +94,7 @@ tr:nth-child(even) td { background: #f9fafb; }
 <!-- Header -->
 <div class="header">
     <div class="header-left">
-        <div class="company-name">{{ $company['name'] ?? 'Company Name' }}</div>
-        <div class="company-sub">{{ $company['address'] ?? '' }}</div>
+        @include('pdf.partials.brand-identity', ['subtitle' => $company['address'] ?? ''])
     </div>
     <div class="header-right">
         <div class="doc-label">Certificate of Origin</div>

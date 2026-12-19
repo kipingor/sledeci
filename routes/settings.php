@@ -60,6 +60,9 @@ Route::middleware(['auth', 'onboarding.complete'])->group(function () {
     Route::post('settings/company/logo', [CompanySettingsController::class, 'uploadLogo'])
         ->name('settings.company.logo')
         ->middleware('role:super-admin|admin');
+    Route::delete('settings/company/logo', [CompanySettingsController::class, 'deleteLogo'])
+        ->name('settings.company.logo.destroy')
+        ->middleware('role:super-admin|admin');
 
     Route::get('settings/ai', [AiSettingsController::class, 'edit'])
         ->name('settings.ai');

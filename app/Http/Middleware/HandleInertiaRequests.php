@@ -59,6 +59,7 @@ class HandleInertiaRequests extends Middleware
                         'accent' => null,
                         'logo_url' => null,
                         'theme_from_logo' => true,
+                        'company_name' => config('company.name'),
                     ];
                 }
             },

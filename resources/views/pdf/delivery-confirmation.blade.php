@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+@include('pdf.partials.theme')
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -14,8 +15,8 @@
 
     /* ── Header / Branding ── */
     .header {
-        background: #111827;
-        color: #fff;
+        background: {{ $brandDark }};
+        color: {{ $brandOnDark }};
         padding: 20px 30px;
         display: table;
         width: 100%;
@@ -25,16 +26,16 @@
     .company-name {
         font-size: 18pt;
         font-weight: bold;
-        color: #F59E0B;
+        color: {{ $brandColor }};
         letter-spacing: 0.5px;
     }
-    .company-sub  { font-size: 8pt; color: #9ca3af; margin-top: 2px; }
-    .doc-title    { font-size: 13pt; font-weight: bold; color: #fff; }
-    .doc-number   { font-size: 9pt; color: #F59E0B; margin-top: 4px; }
+    .company-sub  { font-size: 8pt; color: {{ $brandOnDarkMuted }}; margin-top: 2px; }
+    .doc-title    { font-size: 13pt; font-weight: bold; color: {{ $brandOnDark }}; }
+    .doc-number   { font-size: 9pt; color: {{ $brandColor }}; margin-top: 4px; }
 
     /* ── Amber accent bar ── */
     .accent-bar {
-        background: #F59E0B;
+        background: {{ $brandColor }};
         height: 4px;
         width: 100%;
     }
@@ -103,8 +104,8 @@
         font-size: 9pt;
     }
     table.items thead tr {
-        background: #111827;
-        color: #fff;
+        background: {{ $brandDark }};
+        color: {{ $brandOnDark }};
     }
     table.items thead th {
         padding: 7px 10px;
@@ -115,11 +116,11 @@
     }
     table.items tbody tr:nth-child(even) { background: #f9fafb; }
     table.items tbody td { padding: 7px 10px; border-bottom: 1px solid #e5e7eb; }
-    table.items tfoot tr { background: #fef3c7; }
+    table.items tfoot tr { background: {{ $brandSoft }}; }
     table.items tfoot td {
         padding: 7px 10px;
         font-weight: bold;
-        border-top: 2px solid #F59E0B;
+        border-top: 2px solid {{ $brandColor }};
     }
 
     /* ── Signature block ── */
@@ -141,12 +142,12 @@
 
     /* ── Declaration box ── */
     .declaration {
-        background: #fffbeb;
-        border: 1px solid #fcd34d;
+        background: {{ $brandSoft }};
+        border: 1px solid {{ $brandBorder }};
         border-radius: 6px;
         padding: 10px 14px;
         font-size: 9pt;
-        color: #92400e;
+        color: {{ $brandSoftText }};
         margin-bottom: 16px;
     }
 
@@ -185,10 +186,9 @@
     {{-- ── Header ── --}}
     <div class="header">
         <div class="header-left">
-            <div class="company-name">{{ $company['name'] }}</div>
-            <div class="company-sub">{{ $company['address'] }}</div>
-            @if($company['email'])
-            <div class="company-sub">{{ $company['email'] }}  ·  {{ $company['phone'] }}</div>
+            @include('pdf.partials.brand-identity', ['subtitle' => $company['address'] ?? ''])
+            @if(!empty($company['email']))
+            <div class="company-sub">{{ $company['email'] }}  ·  {{ $company['phone'] ?? '' }}</div>
             @endif
         </div>
         <div class="header-right">

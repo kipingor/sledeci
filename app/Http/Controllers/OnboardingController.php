@@ -3,16 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\BusinessProfile;
+use App\Services\Onboarding\BusinessInterview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class OnboardingController extends Controller
 {
     private const STEPS = ['business', 'clients', 'offer', 'voice', 'tenders'];
+
+    /** Session key holding the interview chat. */
+    private const CHAT_KEY = 'onboarding.chat';
 
     /** Fields typed as one item per line in the form, stored as JSON arrays. */
     private const LIST_FIELDS = [
@@ -26,10 +29,61 @@ class OnboardingController extends Controller
 
         $profile = BusinessProfile::current();
 
+        // First-time setup is the chat interview. Add ?form=1 to use the form instead,
+        // and once onboarding is complete this page is the editable form.
+        if (! $profile->isOnboarded() && ! $request->boolean('form')) {
+            $missing = $profile->missingForOnboarding();
+
+            return Inertia::render('onboarding/interview', [
+                'messages' => $request->session()->get(self::CHAT_KEY, []),
+                'missing'  => $missing,
+                'labels'   => collect(config('onboarding.fields'))->map(fn ($f) => $f['label'])->all(),
+                'ready'    => $missing === [],
+                'branding' => app(\App\Services\Branding\BrandingService::class)->state(),
+            ]);
+        }
+
         return Inertia::render('onboarding/index', [
             'profile'   => $this->present($profile),
             'completed' => $profile->isOnboarded(),
+            'branding' => app(\App\Services\Branding\BrandingService::class)->state(),
         ]);
+    }
+
+    /** One interview turn: save the owner's message, get the reply, store both. */
+    public function message(Request $request, BusinessInterview $interview): RedirectResponse
+    {
+        $this->authorizeAdmin($request);
+        abort_if(BusinessProfile::onboarded(), 404);
+
+        $data = $request->validate(['message' => ['nullable', 'string', 'max:4000']]);
+        $text = trim((string) ($data['message'] ?? ''));
+        $history = $request->session()->get(self::CHAT_KEY, []);
+
+        // A blank message only makes sense as the first call, to get the greeting.
+        if ($text === '' && $history !== []) {
+            return back();
+        }
+
+        try {
+            $result = $interview->turn(BusinessProfile::current(), $history, $text);
+        } catch (\RuntimeException $e) {
+            report($e);
+
+            return back()->withErrors(['message' => $e->getMessage()]);
+        }
+
+        if ($text !== '') {
+            $history[] = ['role' => 'user', 'content' => $text];
+        }
+        $history[] = ['role' => 'assistant', 'content' => $result['reply']];
+
+        $request->session()->put(
+            self::CHAT_KEY,
+            array_slice($history, -((int) config('onboarding.max_history_turns', 40)))
+        );
+
+        return back();
     }
 
     public function update(Request $request, string $step): RedirectResponse
@@ -61,6 +115,8 @@ class OnboardingController extends Controller
             'onboarding_completed_at' => now(),
             'completed_by'            => $request->user()->id,
         ])->save();
+
+        $request->session()->forget(self::CHAT_KEY);
 
         return redirect()->route('web.dashboard')->with('success', 'Your business profile is saved. Agents can now use it.');
     }

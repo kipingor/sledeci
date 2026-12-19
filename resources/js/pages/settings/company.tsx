@@ -10,8 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
+import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
 import {
-    Building2, Shield, Zap, GitBranch, Bell,
+    Building2, Shield, Zap, GitBranch, Bell, Palette,
     CheckCircle2, XCircle, Loader2, ChevronRight,
 } from 'lucide-react';
 
@@ -52,12 +53,13 @@ interface CompanySettings {
     notify_on_etims_failure: boolean;
 }
 
-interface Props { settings: CompanySettings }
+interface Props { settings: CompanySettings; branding: Branding }
 
-type Tab = 'identity' | 'tax' | 'etims' | 'workflow' | 'notifications';
+type Tab = 'identity' | 'branding' | 'tax' | 'etims' | 'workflow' | 'notifications';
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
     { id: 'identity',      label: 'Company',       icon: Building2  },
+    { id: 'branding',      label: 'Branding',      icon: Palette    },
     { id: 'tax',           label: 'Tax & KRA',     icon: Shield     },
     { id: 'etims',         label: 'eTIMS',         icon: Zap        },
     { id: 'workflow',      label: 'Maker-Checker', icon: GitBranch  },
@@ -88,7 +90,7 @@ function Toggle({ checked, onChange, label, description }: {
                 <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="sr-only peer" />
                 <div className={cn(
                     'w-9 h-5 rounded-full transition-colors border',
-                    checked ? 'bg-amber-500 border-amber-500' : 'bg-muted border-border'
+                    checked ? 'bg-primary border-primary' : 'bg-muted border-border'
                 )}>
                     <div className={cn(
                         'absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform',
@@ -116,7 +118,7 @@ function Section({ title, description, children }: { title: string; description?
     );
 }
 
-export default function CompanySettings({ settings }: Props) {
+export default function CompanySettings({ settings, branding }: Props) {
     const [tab, setTab]         = useState<Tab>('identity');
     const [form, setForm]       = useState<CompanySettings>(settings);
     const [saving, setSaving]   = useState(false);
@@ -127,7 +129,10 @@ export default function CompanySettings({ settings }: Props) {
 
     function handleSave() {
         setSaving(true);
-        router.patch('/settings/company', form as any, {
+        const payload: Record<string, unknown> = { ...form };
+        for (const key of ['brand_primary', 'brand_secondary', 'brand_accent', 'theme_from_logo']) delete payload[key];
+
+        router.patch('/settings/company', payload as any, {
             onSuccess: () => setSaving(false),
             onError: (e) => { setErrors(e as any); setSaving(false); },
         });
@@ -151,7 +156,7 @@ export default function CompanySettings({ settings }: Props) {
                             <p className="text-xs text-muted-foreground mt-0.5">Configure your organisation, KRA compliance, and workflow controls</p>
                         </div>
                         <Button size="sm" onClick={handleSave} disabled={saving}
-                            className="bg-amber-500 hover:bg-amber-600 text-white gap-2">
+                            className="gap-2">
                             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                             Save Changes
                         </Button>
@@ -207,6 +212,16 @@ export default function CompanySettings({ settings }: Props) {
                         </div>
                     )}
 
+                    {/* ── Branding ── */}
+                    {tab === 'branding' && (
+                        <BrandingCard
+                            branding={branding}
+                            heading="Logo and theme"
+                            optional={false}
+                            intro="Your logo and colours are used across the app, emails, and every document you send. Changes here apply straight away and do not need Save Changes."
+                        />
+                    )}
+
                     {/* ── Tax & KRA ── */}
                     {tab === 'tax' && (
                         <div className="space-y-4">
@@ -256,7 +271,7 @@ export default function CompanySettings({ settings }: Props) {
                                                     className={cn(
                                                         'flex items-center justify-center gap-2 p-3 rounded-lg border text-sm font-medium transition-all',
                                                         form.etims_environment === env
-                                                            ? 'bg-amber-50 border-amber-400 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300'
+                                                            ? 'bg-primary/10 border-primary text-foreground'
                                                             : 'bg-background border-border text-muted-foreground hover:border-border/80'
                                                     )}>
                                                     {form.etims_environment === env && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -401,7 +416,7 @@ export default function CompanySettings({ settings }: Props) {
                     {/* Save footer */}
                     <div className="flex justify-end pt-2">
                         <Button size="sm" onClick={handleSave} disabled={saving}
-                            className="bg-amber-500 hover:bg-amber-600 text-white gap-2">
+                            className="gap-2">
                             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                             Save Changes
                         </Button>

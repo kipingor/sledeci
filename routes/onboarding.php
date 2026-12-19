@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\OnboardingBrandingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,4 +15,7 @@ Route::middleware(['auth', 'verified'])
         Route::get('/', [OnboardingController::class, 'show'])->name('show');
         Route::post('/complete', [OnboardingController::class, 'complete'])->name('complete');
         Route::patch('/{step}', [OnboardingController::class, 'update'])->name('update');
+        Route::post('/logo', [OnboardingBrandingController::class, 'uploadLogo'])->name('logo.upload');
+        Route::delete('/logo', [OnboardingBrandingController::class, 'destroyLogo'])->name('logo.destroy');
+        Route::post('/theme', [OnboardingBrandingController::class, 'theme'])->name('theme.update');
     });

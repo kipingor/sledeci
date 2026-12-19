@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Singleton-style company settings.
@@ -126,10 +127,38 @@ class CompanySetting extends Model
             return null;
         }
 
-        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->company_logo_path);
+        return route('brand.logo', ['v' => substr(md5($this->company_logo_path), 0, 8)], false);
     }
 
-    /** @return array{primary: ?string, secondary: ?string, accent: ?string, logo_url: ?string, theme_from_logo: bool} */
+    /**
+     * Base64 data URI for the company logo so DomPDF renders it reliably
+     * without HTTP loopback or filesystem chroot issues.
+     */
+    public function logoDataUri(): ?string
+    {
+        $bytes = null;
+        $mime = null;
+
+        if ($this->company_logo_path && Storage::disk('public')->exists($this->company_logo_path)) {
+            $bytes = Storage::disk('public')->get($this->company_logo_path);
+            $mime = Storage::disk('public')->mimeType($this->company_logo_path) ?: null;
+        } elseif ($fallback = config('company.logo_path')) {
+            if (is_string($fallback) && is_file($fallback)) {
+                $bytes = file_get_contents($fallback) ?: null;
+                $mime = @mime_content_type($fallback) ?: null;
+            }
+        }
+
+        if (! $bytes) {
+            return null;
+        }
+
+        $mime = $mime ?: 'image/png';
+
+        return "data:{$mime};base64,".base64_encode($bytes);
+    }
+
+    /** @return array{primary: ?string, secondary: ?string, accent: ?string, logo_url: ?string, theme_from_logo: bool, company_name: ?string} */
     public function brandPalette(): array
     {
         return [
@@ -138,7 +167,111 @@ class CompanySetting extends Model
             'accent' => $this->brand_accent,
             'logo_url' => $this->logoUrl(),
             'theme_from_logo' => (bool) $this->theme_from_logo,
+            'company_name' => $this->company_name ?: config('company.name'),
         ];
+    }
+
+    /**
+     * Merged company identity, logo, and theme palette for PDF and email templates.
+     *
+     * @return array<string, mixed>
+     */
+    public function documentCompany(): array
+    {
+        $base = config('company', []);
+        $primary = $this->normalizeHex($this->brand_primary) ?? $this->normalizeHex($base['brand_color'] ?? null) ?? '#F59E0B';
+        $dark = $this->normalizeHex($this->brand_secondary) ?? $this->normalizeHex($base['brand_dark'] ?? null) ?? '#111827';
+        $accent = $this->normalizeHex($this->brand_accent) ?? $primary;
+
+        $darkIsLight = $this->isLightHex($dark);
+
+        return array_merge($base, array_filter([
+            'name' => $this->company_name,
+            'email' => $this->company_email,
+            'phone' => $this->company_phone,
+            'address' => $this->company_address,
+            'city' => $this->company_city,
+            'country' => $this->company_country,
+            'kra_pin' => $this->kra_pin,
+            'vat_number' => $this->vat_number,
+        ], fn ($v) => filled($v)), [
+            'vat_registered' => $this->vat_registered ?? ($base['vat_registered'] ?? false),
+            'default_vat_rate' => $this->default_vat_rate ?? ($base['default_vat_rate'] ?? 16),
+            'brand_color' => $primary,
+            'brand_dark' => $dark,
+            'brand_accent' => $accent,
+            'brand_on_dark' => $darkIsLight ? '#111827' : '#FFFFFF',
+            'brand_on_dark_muted' => $darkIsLight ? '#4B5563' : '#9CA3AF',
+            'brand_on_primary' => $this->isLightHex($primary) ? '#111827' : '#FFFFFF',
+            'brand_soft' => $this->mixWithWhite($primary, 0.90),
+            'brand_border' => $this->mixWithWhite($primary, 0.55),
+            'brand_soft_text' => $this->darkenHex($primary, 0.45),
+            'logo_url' => $this->logoUrl(),
+            'logo_data_uri' => $this->logoDataUri(),
+        ]);
+    }
+
+    private function normalizeHex(?string $hex): ?string
+    {
+        if (! is_string($hex)) {
+            return null;
+        }
+
+        $hex = trim($hex);
+        if (preg_match('/^#([0-9A-Fa-f]{6})$/', $hex)) {
+            return strtoupper($hex);
+        }
+
+        if (preg_match('/^#([0-9A-Fa-f]{3})$/', $hex, $m)) {
+            $h = $m[1];
+
+            return strtoupper('#'.$h[0].$h[0].$h[1].$h[1].$h[2].$h[2]);
+        }
+
+        return null;
+    }
+
+    /** @return array{0: int, 1: int, 2: int} */
+    private function rgbFromHex(string $hex): array
+    {
+        $hex = ltrim($hex, '#');
+
+        return [
+            (int) hexdec(substr($hex, 0, 2)),
+            (int) hexdec(substr($hex, 2, 2)),
+            (int) hexdec(substr($hex, 4, 2)),
+        ];
+    }
+
+    private function isLightHex(string $hex): bool
+    {
+        [$r, $g, $b] = $this->rgbFromHex($hex);
+
+        return (0.2126 * $r + 0.7152 * $g + 0.0722 * $b) / 255 > 0.62;
+    }
+
+    private function mixWithWhite(string $hex, float $whiteRatio): string
+    {
+        [$r, $g, $b] = $this->rgbFromHex($hex);
+
+        return sprintf(
+            '#%02X%02X%02X',
+            min(255, (int) round($r + (255 - $r) * $whiteRatio)),
+            min(255, (int) round($g + (255 - $g) * $whiteRatio)),
+            min(255, (int) round($b + (255 - $b) * $whiteRatio)),
+        );
+    }
+
+    private function darkenHex(string $hex, float $amount): string
+    {
+        [$r, $g, $b] = $this->rgbFromHex($hex);
+
+        return sprintf(
+            '#%02X%02X%02X',
+            max(0, (int) round($r * (1 - $amount))),
+            max(0, (int) round($g * (1 - $amount))),
+            max(0, (int) round($b * (1 - $amount))),
+        );
     }
 
     public function hasActiveAiSubscription(): bool
