@@ -460,11 +460,17 @@ function NavGroupSection({
 }
 
 function SidebarLogo() {
+    const logoUrl = (usePage().props as { brand?: { logo_url?: string | null } }).brand?.logo_url;
+
     return (
         <div className="flex items-center gap-2.5">
+            {logoUrl ? (
+                <img src={logoUrl} alt="" className="h-7 w-7 shrink-0 rounded-md object-contain" />
+            ) : (
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[oklch(0.76_0.176_74)] bg-[oklch(0.18_0.022_255)]">
                 <AppLogoIcon className="h-6 w-6 fill-current text-black dark:text-white" />
             </div>
+            )}
             <div className="leading-tight">
                 <p className="text-[13px] font-bold tracking-tight text-sidebar-accent-foreground">
                     Sledeći
