@@ -46,11 +46,11 @@ return [
     | Google Gemini (primary free-tier AI)
     |--------------------------------------------------------------------------
     | Get a free API key: https://aistudio.google.com/apikey
-    | Default model: gemini-2.0-flash (fast, free-tier friendly)
+    | Default model: gemini-3.8-flash (fast, on the free tier)
     */
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY', env('GEMINI_API_KEY')),
-        'model'   => env('GEMINI_MODEL', 'gemini-3.0-flash'),
+        'model'   => env('GEMINI_MODEL', 'gemini-3.8-flash'),
     ],
 
     'openai' => [
