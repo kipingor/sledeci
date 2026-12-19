@@ -6,10 +6,14 @@ use App\Models\CompanySetting;
 
 /**
  * Resolves which AI client to use based on company preference, BYOK,
- * platform subscription keys, then global env keys.
+ * platform subscription keys, then global env keys. With several keys
+ * available it returns a FallbackAiClient so runtime failures fall through.
  */
 class AiProviderResolver
 {
+    /** Auto mode priority. Each provider with a key is tried in turn; a failure falls through to the next. */
+    public const AUTO_ORDER = ['anthropic', 'gemini', 'openai'];
+
     public function resolve(): AiClientInterface
     {
         $settings = null;
@@ -21,25 +25,34 @@ class AiProviderResolver
 
         $preferred = $settings?->ai_provider ?: config('ai.provider', 'auto');
 
-        $order = ($preferred && $preferred !== 'auto')
-            ? array_values(array_unique([$preferred, 'gemini', 'openai', 'anthropic']))
-            : ['gemini', 'openai', 'anthropic'];
+        $order = array_values(array_unique(array_filter([
+            $preferred !== 'auto' ? $preferred : null,
+            ...self::AUTO_ORDER,
+        ])));
 
+        $clients = [];
         foreach ($order as $provider) {
             $key = $this->keyFor($provider, $settings);
             if (! filled($key)) {
                 continue;
             }
 
-            return match ($provider) {
+            $client = match ($provider) {
                 'gemini' => $this->withConfig('services.gemini.api_key', $key, fn () => new GeminiAIClient),
                 'openai' => $this->withConfig('services.openai.api_key', $key, fn () => new OpenAIClient),
                 'anthropic' => $this->withConfig('services.anthropic.api_key', $key, fn () => new ClaudeAIClient),
-                default => new NullOpenAIClient,
+                default => null,
             };
+            if ($client) {
+                $clients[$provider] = $client;
+            }
         }
 
-        return new NullOpenAIClient;
+        return match (count($clients)) {
+            0 => new NullOpenAIClient,
+            1 => reset($clients),
+            default => new FallbackAiClient($clients),
+        };
     }
 
     protected function keyFor(string $provider, ?CompanySetting $settings): ?string

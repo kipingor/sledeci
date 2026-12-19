@@ -84,7 +84,7 @@ export default function AiSettings({ providers, plans, settings, stripe_enabled 
                     <h2 className="text-sm font-semibold">Active provider</h2>
                     <div className="grid gap-3 sm:grid-cols-2">
                         {[
-                            { id: 'auto', label: 'Auto', description: 'First available: Gemini → OpenAI → Claude' },
+                            { id: 'auto', label: 'Auto', description: 'Claude first, then Gemini, then OpenAI if one has no key or fails' },
                             ...providers.map((p) => ({
                                 id: p.id,
                                 label: p.label,

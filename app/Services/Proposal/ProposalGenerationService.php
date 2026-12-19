@@ -115,7 +115,6 @@ class ProposalGenerationService
 
         try {
             $content = $this->openAIClient->chat($prompt, [
-                'model' => 'gpt-5',
                 'temperature' => 0.7,
                 'max_tokens' => $this->getMaxTokensForLength($length),
             ]);

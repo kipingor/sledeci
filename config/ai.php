@@ -6,8 +6,9 @@ return [
     |--------------------------------------------------------------------------
     | Default / preferred provider
     |--------------------------------------------------------------------------
-    | auto = first configured key (gemini → openai → anthropic)
-    | gemini | openai | anthropic = force that client when its key is available
+    | auto = anthropic → gemini → openai; any provider without a key, or that
+    |        errors (no credit, rate limit, outage), falls through to the next
+    | gemini | openai | anthropic = try that one first, then the auto order
     */
     'provider' => env('AI_PROVIDER', 'auto'),
 
