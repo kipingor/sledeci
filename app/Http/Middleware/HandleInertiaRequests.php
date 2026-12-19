@@ -60,6 +60,7 @@ class HandleInertiaRequests extends Middleware
                         'logo_url' => null,
                         'theme_from_logo' => true,
                         'company_name' => config('company.name'),
+                        'on_website' => false,
                     ];
                 }
             },

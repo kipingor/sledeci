@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Careers\StoreContactMessageRequest;
+use App\Models\CompanySetting;
 use App\Models\ContactMessage;
 use App\Models\JobPosting;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
@@ -19,15 +21,32 @@ use Throwable;
  */
 class SiteController extends Controller
 {
-    public function home(): Response|RedirectResponse
+    public function home(Request $request): Response|RedirectResponse
     {
+        $settings = CompanySetting::current();
+        $template = $settings->homepage_template ?: 'default';
+
+        // Admins can preview any template from Settings > Company; everyone else signed in goes to the app.
+        $preview = $request->query('preview');
         if (Auth::check()) {
-            return redirect()->route('web.dashboard');
+            if (! in_array($preview, CompanySetting::HOMEPAGE_TEMPLATES, true) || ! $request->user()->hasAnyRole(['super-admin', 'admin'])) {
+                return redirect()->route('web.dashboard');
+            }
+            $template = $preview;
         }
 
         return Inertia::render('welcome', [
             'canRegister' => Features::enabled(Features::registration()),
             'openRoles' => JobPosting::open()->count(),
+            'template' => $template,
+            'company' => [
+                'name' => $settings->company_name ?: config('app.name'),
+                'headline' => $settings->homepage_headline,
+                'intro' => $settings->homepage_intro,
+                'email' => $settings->company_email,
+                'phone' => $settings->company_phone,
+                'address' => collect([$settings->company_address, $settings->company_city])->filter()->implode(', ') ?: null,
+            ],
         ]);
     }
 

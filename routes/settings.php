@@ -63,6 +63,9 @@ Route::middleware(['auth', 'onboarding.complete'])->group(function () {
     Route::delete('settings/company/logo', [CompanySettingsController::class, 'deleteLogo'])
         ->name('settings.company.logo.destroy')
         ->middleware('role:super-admin|admin');
+    Route::patch('settings/company/homepage', [CompanySettingsController::class, 'updateHomepage'])
+        ->name('settings.company.homepage')
+        ->middleware('role:super-admin|admin');
 
     Route::get('settings/ai', [AiSettingsController::class, 'edit'])
         ->name('settings.ai');
