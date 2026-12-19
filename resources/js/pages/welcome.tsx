@@ -9,6 +9,7 @@ import {
     Users,
 } from 'lucide-react';
 import { useState } from 'react';
+import { BusinessHome, type HomeCompany, MinimalHome, SpotlightHome } from '@/components/site/home-templates';
 import PublicLayout from '@/components/site/public-layout';
 import { Button } from '@/components/ui/button';
 import { contact, register, solutions } from '@/routes';
@@ -17,7 +18,12 @@ import * as careers from '@/routes/careers';
 interface Props {
     canRegister?: boolean;
     openRoles?: number;
+    /** Chosen in Settings > Company > Homepage. 'default' is the page below. */
+    template?: 'default' | 'business' | 'spotlight' | 'minimal';
+    company?: HomeCompany;
 }
+
+const templates = { business: BusinessHome, spotlight: SpotlightHome, minimal: MinimalHome };
 
 type Goal = 'sell' | 'paid' | 'operations' | 'payroll';
 
@@ -86,10 +92,21 @@ const highlights = [
     },
 ];
 
-export default function Welcome({ canRegister = true, openRoles = 0 }: Props) {
+export default function Welcome({ canRegister = true, openRoles = 0, template = 'default', company }: Props) {
     const [selectedGoal, setSelectedGoal] = useState<Goal>('sell');
     const goal = goals.find((item) => item.id === selectedGoal) ?? goals[0];
     const useRegistration = canRegister && goal.action === 'register';
+
+    if (template !== 'default' && company && templates[template]) {
+        const Template = templates[template];
+
+        return (
+            <PublicLayout canRegister={canRegister} siteName={company.name}>
+                <Head title={company.headline || company.name} />
+                <Template company={company} openRoles={openRoles} />
+            </PublicLayout>
+        );
+    }
 
     return (
         <PublicLayout canRegister={canRegister}>

@@ -7,6 +7,7 @@ use App\Models\CompanySetting;
 use App\Services\Branding\LogoColorExtractor;
 use Sledeci\KenyaTax\Services\EtimsService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
@@ -165,6 +166,21 @@ class CompanySettingsController extends Controller
         $settings->update($updates);
 
         return back()->with('success', 'Company logo removed.');
+    }
+
+    /** Choose the public homepage layout and its optional headline/intro text. */
+    public function updateHomepage(Request $request)
+    {
+        $data = $request->validate([
+            'homepage_template'    => ['required', Rule::in(CompanySetting::HOMEPAGE_TEMPLATES)],
+            'homepage_match_theme' => ['required', 'boolean'],
+            'homepage_headline'    => ['nullable', 'string', 'max:120'],
+            'homepage_intro'       => ['nullable', 'string', 'max:500'],
+        ]);
+
+        CompanySetting::current()->update($data);
+
+        return back()->with('success', 'Homepage saved.');
     }
 
     public function logo()

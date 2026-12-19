@@ -6,6 +6,7 @@ import SettingsLayout from '@/layouts/settings/layout';
 import { Head, router, usePage } from '@inertiajs/react';
 import { type BreadcrumbItem } from '@/types';
 import { useState } from 'react';
+import { HomepageSettings } from '@/components/homepage-settings';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
@@ -51,6 +52,10 @@ interface CompanySettings {
     notify_on_approval_request: boolean;
     notify_on_approval_decision: boolean;
     notify_on_etims_failure: boolean;
+    homepage_template?: string | null;
+    homepage_match_theme?: boolean | null;
+    homepage_headline?: string | null;
+    homepage_intro?: string | null;
 }
 
 interface Props { settings: CompanySettings; branding: Branding }
@@ -220,6 +225,11 @@ export default function CompanySettings({ settings, branding }: Props) {
                             optional={false}
                             intro="Your logo and colours are used across the app, emails, and every document you send. Changes here apply straight away and do not need Save Changes."
                         />
+                    )}
+                    {tab === 'branding' && (
+                        <Section title="Homepage" description="The public page visitors see at your web address. Pick a template and preview it before saving.">
+                            <HomepageSettings saved={settings} />
+                        </Section>
                     )}
 
                     {/* ── Tax & KRA ── */}
