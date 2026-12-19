@@ -2,12 +2,15 @@ import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
+import { useBrandTheme } from '@/hooks/use-brand-theme';
 import type { AppLayoutProps } from '@/types';
 
 export default function AppSidebarLayout({
     children,
     breadcrumbs = [],
 }: AppLayoutProps) {
+    useBrandTheme();
+
     return (
         <AppShell variant="sidebar">
             <AppSidebar />

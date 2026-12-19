@@ -26,6 +26,9 @@ class OnboardingInterviewTest extends TestCase
             'services.anthropic.api_key' => null,
         ]);
 
+        // TestCase marks onboarding done for every test; these tests need it open.
+        BusinessProfile::current()->forceFill(['onboarding_completed_at' => null])->save();
+
         Role::findOrCreate('admin');
         $this->admin = User::factory()->create();
         $this->admin->assignRole('admin');
@@ -36,17 +39,18 @@ class OnboardingInterviewTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('onboarding.show'))
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->where('ai_available', false));
+            ->assertInertia(fn ($page) => $page->component('onboarding/interview')->where('ai_available', false));
     }
 
-    public function test_chat_without_ai_returns_conflict(): void
+    public function test_message_without_ai_asks_for_setup(): void
     {
         $this->actingAs($this->admin)
-            ->postJson(route('onboarding.chat'), ['messages' => [['role' => 'user', 'content' => 'Hi']]])
-            ->assertStatus(409);
+            ->from(route('onboarding.show'))
+            ->post(route('onboarding.message'), ['message' => 'Hi'])
+            ->assertSessionHasErrors('message');
     }
 
-    public function test_chat_saves_only_valid_known_fields(): void
+    public function test_message_saves_only_valid_known_fields(): void
     {
         config(['services.gemini.api_key' => 'test-key']);
 
@@ -58,6 +62,7 @@ class OnboardingInterviewTest extends TestCase
                 'pricing_currency' => 'SHILLINGS',
                 'completed_by' => 999,
             ],
+            'done' => false,
         ]);
 
         Http::fake([
@@ -67,10 +72,10 @@ class OnboardingInterviewTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)
-            ->postJson(route('onboarding.chat'), ['messages' => [['role' => 'user', 'content' => 'We are Acme Web.']]])
-            ->assertOk()
-            ->assertJsonPath('reply', 'Thanks! Which regions do you serve?')
-            ->assertJsonPath('profile.business_name', 'Acme Web');
+            ->from(route('onboarding.show'))
+            ->post(route('onboarding.message'), ['message' => 'We are Acme Web.'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('onboarding.chat', fn ($chat) => end($chat)['content'] === 'Thanks! Which regions do you serve?');
 
         $profile = BusinessProfile::current()->fresh();
         $this->assertSame('Acme Web', $profile->business_name);

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+@include('pdf.partials.theme')
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -14,8 +15,8 @@ body {
 
 /* ── Header ── */
 .header {
-    background: {{ $company['brand_dark'] ?? '#111827' }};
-    color: #fff;
+    background: {{ $brandDark }};
+    color: {{ $brandOnDark }};
     padding: 22px 30px;
     display: table;
     width: 100%;
@@ -23,11 +24,11 @@ body {
 .header-left  { display: table-cell; vertical-align: middle; width: 55%; }
 .header-right { display: table-cell; vertical-align: top;    text-align: right; }
 
-.company-name { font-size: 17pt; font-weight: bold; color: {{ $company['brand_color'] ?? '#F59E0B' }}; letter-spacing: 0.3px; }
-.company-sub  { font-size: 7.5pt; color: #9ca3af; margin-top: 2px; }
+.company-name { font-size: 17pt; font-weight: bold; color: {{ $brandColor }}; letter-spacing: 0.3px; }
+.company-sub  { font-size: 7.5pt; color: {{ $brandOnDarkMuted }}; margin-top: 2px; }
 
-.doc-label  { font-size: 9pt; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.8px; }
-.doc-number { font-size: 16pt; font-weight: bold; color: #fff; margin-top: 3px; font-family: monospace; }
+.doc-label  { font-size: 9pt; color: {{ $brandOnDarkMuted }}; text-transform: uppercase; letter-spacing: 0.8px; }
+.doc-number { font-size: 16pt; font-weight: bold; color: {{ $brandOnDark }}; margin-top: 3px; font-family: monospace; }
 .doc-status {
     display: inline-block;
     margin-top: 6px;
@@ -44,7 +45,7 @@ body {
 .status-overdue   { background: #fee2e2; color: #991b1b; }
 .status-cancelled { background: #f4f4f5; color: #71717a; }
 
-.accent-bar { background: {{ $company['brand_color'] ?? '#F59E0B' }}; height: 4px; width: 100%; }
+.accent-bar { background: {{ $brandColor }}; height: 4px; width: 100%; }
 
 /* ── Body ── */
 .body { padding: 20px 30px; }
@@ -83,7 +84,7 @@ body {
 
 /* ── Line items table ── */
 table.lines { width: 100%; border-collapse: collapse; font-size: 9pt; }
-table.lines thead tr { background: {{ $company['brand_dark'] ?? '#111827' }}; color: #fff; }
+table.lines thead tr { background: {{ $brandDark }}; color: {{ $brandOnDark }}; }
 table.lines thead th { padding: 7px 10px; text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.4px; font-weight: normal; }
 table.lines tbody tr:nth-child(even) { background: #f9fafb; }
 table.lines tbody td { padding: 7px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
@@ -100,14 +101,14 @@ table.lines tbody tr:last-child td { border-bottom: none; }
 .totals-total .totals-value { font-size: 10pt; font-weight: bold; color: #111827; padding-top: 6px; }
 
 /* ── Payment details ── */
-.pay-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 5px; padding: 10px 14px; margin-top: 14px; }
-.pay-box-title { font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #92400e; margin-bottom: 8px; }
+.pay-box { background: {{ $brandSoft }}; border: 1px solid {{ $brandBorder }}; border-radius: 5px; padding: 10px 14px; margin-top: 14px; }
+.pay-box-title { font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: {{ $brandSoftText }}; margin-bottom: 8px; }
 .pay-grid { display: table; width: 100%; }
 .pay-col   { display: table-cell; vertical-align: top; width: 50%; padding-right: 10px; }
 .pay-col:last-child { padding-right: 0; }
 .pay-field { margin-bottom: 5px; font-size: 8.5pt; }
-.pay-field span:first-child { color: #92400e; font-size: 7.5pt; display: block; }
-.pay-field span:last-child  { color: #78350f; font-weight: 500; }
+.pay-field span:first-child { color: {{ $brandSoftText }}; font-size: 7.5pt; display: block; }
+.pay-field span:last-child  { color: {{ $brandSoftText }}; font-weight: 500; }
 
 /* ── Notes ── */
 .notes { font-size: 8.5pt; color: #374151; font-style: italic; margin-top: 10px; padding: 8px 12px; background: #f9fafb; border-radius: 5px; border-left: 3px solid #e5e7eb; }
@@ -124,16 +125,16 @@ table.lines tbody tr:last-child td { border-bottom: none; }
 {{-- ── Header ── --}}
 <div class="header">
     <div class="header-left">
-        <div class="company-name">{{ $company['name'] }}</div>
+        @include('pdf.partials.brand-identity')
         @if(!empty($company['tagline']))
         <div class="company-sub">{{ $company['tagline'] }}</div>
         @endif
-        <div class="company-sub">{{ $company['address'] }}{{ $company['city'] ? ', ' . $company['city'] : '' }}</div>
+        <div class="company-sub">{{ $company['address'] ?? '' }}{{ !empty($company['city']) ? ', ' . $company['city'] : '' }}</div>
         @if(!empty($company['phone']))
-        <div class="company-sub">{{ $company['phone'] }}{{ $company['email'] ? '  ·  ' . $company['email'] : '' }}</div>
+        <div class="company-sub">{{ $company['phone'] }}{{ !empty($company['email']) ? '  ·  ' . $company['email'] : '' }}</div>
         @endif
         @if(!empty($company['kra_pin']))
-        <div class="company-sub" style="margin-top:4px;color:#fcd34d;">KRA PIN: {{ $company['kra_pin'] }}{{ !empty($company['vat_number']) && $company['vat_number'] !== $company['kra_pin'] ? '  ·  VAT: ' . $company['vat_number'] : '' }}</div>
+        <div class="company-sub" style="margin-top:4px;color:{{ $brandColor }};">KRA PIN: {{ $company['kra_pin'] }}{{ !empty($company['vat_number']) && $company['vat_number'] !== $company['kra_pin'] ? '  ·  VAT: ' . $company['vat_number'] : '' }}</div>
         @endif
     </div>
     <div class="header-right">
@@ -323,7 +324,7 @@ table.lines tbody tr:last-child td { border-bottom: none; }
         <div class="pay-grid">
             @if(!empty($company['bank_account_no']))
             <div class="pay-col">
-                <div style="font-size:7.5pt;font-weight:bold;color:#92400e;margin-bottom:5px">Bank Transfer</div>
+                <div style="font-size:7.5pt;font-weight:bold;color:{{ $brandSoftText }};margin-bottom:5px">Bank Transfer</div>
                 @if(!empty($company['bank_name']))
                 <div class="pay-field"><span>Bank</span><span>{{ $company['bank_name'] }}</span></div>
                 @endif
@@ -339,7 +340,7 @@ table.lines tbody tr:last-child td { border-bottom: none; }
             @endif
             @if(!empty($company['mpesa_paybill']) || !empty($company['mpesa_till']))
             <div class="pay-col">
-                <div style="font-size:7.5pt;font-weight:bold;color:#92400e;margin-bottom:5px">M-Pesa</div>
+                <div style="font-size:7.5pt;font-weight:bold;color:{{ $brandSoftText }};margin-bottom:5px">M-Pesa</div>
                 @if(!empty($company['mpesa_paybill']))
                 <div class="pay-field"><span>Paybill No.</span><span>{{ $company['mpesa_paybill'] }}</span></div>
                 <div class="pay-field"><span>Account Ref.</span><span>{{ $company['mpesa_account'] ?? $invoice->number }}</span></div>

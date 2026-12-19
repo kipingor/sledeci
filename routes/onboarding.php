@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\OnboardingBrandingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,8 +13,11 @@ Route::middleware(['auth', 'verified'])
     ->name('onboarding.')
     ->group(function () {
         Route::get('/', [OnboardingController::class, 'show'])->name('show');
-        Route::post('/chat', [OnboardingController::class, 'chat'])->middleware('throttle:30,1')->name('chat');
+        Route::post('/message', [OnboardingController::class, 'message'])->middleware('throttle:30,1')->name('message');
         Route::post('/ai-key', [OnboardingController::class, 'saveAiKey'])->middleware('throttle:10,1')->name('ai-key');
         Route::post('/complete', [OnboardingController::class, 'complete'])->name('complete');
         Route::patch('/{step}', [OnboardingController::class, 'update'])->name('update');
+        Route::post('/logo', [OnboardingBrandingController::class, 'uploadLogo'])->name('logo.upload');
+        Route::delete('/logo', [OnboardingBrandingController::class, 'destroyLogo'])->name('logo.destroy');
+        Route::post('/theme', [OnboardingBrandingController::class, 'theme'])->name('theme.update');
     });
