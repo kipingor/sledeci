@@ -20,7 +20,7 @@ class WorkflowEmail extends Mailable
     public function __construct(
         public string $emailSubject,
         public string $body,
-        public Lead $lead
+        public ?Lead $lead = null
     ) {}
 
     /**

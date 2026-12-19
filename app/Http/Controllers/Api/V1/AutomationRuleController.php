@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\AutomationRule;
+use App\Models\Lead;
+use App\Models\Opportunity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -111,16 +113,42 @@ class AutomationRuleController extends Controller
     }
 
     /**
-     * Test an automation rule.
+     * Dry-run an automation rule against a lead or opportunity: reports whether
+     * its conditions match and what the action would do, without doing it.
      */
     public function test(Request $request, AutomationRule $rule): JsonResponse
     {
-        // TODO: Implement test execution
-        // This would create a test log entry without actually executing the action
-        
+        $validated = $request->validate([
+            'triggerable_type' => 'required|in:lead,opportunity',
+            'triggerable_id' => 'required|integer',
+            'trigger_data' => 'sometimes|array',
+        ]);
+
+        $model = $validated['triggerable_type'] === 'lead' ? Lead::class : Opportunity::class;
+        $triggerable = $model::findOrFail($validated['triggerable_id']);
+
+        $triggerData = $validated['trigger_data'] ?? array_filter([
+            'status' => $triggerable instanceof Lead ? $triggerable->status?->value : null,
+        ]);
+
+        try {
+            $preview = $rule->preview($triggerable);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'data' => ['conditions_match' => $rule->matchesConditions($triggerData)],
+            ], 422);
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Test mode not yet implemented',
+            'message' => 'Dry run only: no action was performed',
+            'data' => [
+                'conditions_match' => $rule->matchesConditions($triggerData),
+                'action_type' => $rule->action_type,
+                'preview' => $preview,
+            ],
         ]);
     }
 }
