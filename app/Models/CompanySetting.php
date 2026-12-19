@@ -19,6 +19,7 @@ class CompanySetting extends Model
         'company_name', 'company_email', 'company_phone',
         'company_address', 'company_city', 'company_country', 'company_logo_path',
         'brand_primary', 'brand_secondary', 'brand_accent', 'theme_from_logo',
+        'homepage_template', 'homepage_match_theme', 'homepage_headline', 'homepage_intro',
         'ai_provider', 'ai_plan', 'ai_subscription_status',
         'ai_stripe_customer_id', 'ai_stripe_subscription_id', 'ai_subscription_ends_at',
         'ai_gemini_key', 'ai_openai_key', 'ai_anthropic_key',
@@ -65,6 +66,7 @@ class CompanySetting extends Model
         'notify_on_approval_decision'  => 'boolean',
         'notify_on_etims_failure'      => 'boolean',
         'theme_from_logo'              => 'boolean',
+        'homepage_match_theme'         => 'boolean',
         'ai_subscription_ends_at'      => 'datetime',
         // BYOK keys encrypted at rest
         'ai_gemini_key'                => 'encrypted',
@@ -73,6 +75,9 @@ class CompanySetting extends Model
     ];
 
     private const CACHE_KEY = 'company_settings';
+
+    /** Public homepage layouts; keys match resources/js/pages/welcome.tsx. */
+    public const HOMEPAGE_TEMPLATES = ['default', 'business', 'spotlight', 'minimal'];
 
     // ── Singleton accessor ─────────────────────────────────────────────────────
 
@@ -158,7 +163,7 @@ class CompanySetting extends Model
         return "data:{$mime};base64,".base64_encode($bytes);
     }
 
-    /** @return array{primary: ?string, secondary: ?string, accent: ?string, logo_url: ?string, theme_from_logo: bool, company_name: ?string} */
+    /** @return array{primary: ?string, secondary: ?string, accent: ?string, logo_url: ?string, theme_from_logo: bool, company_name: ?string, on_website: bool} */
     public function brandPalette(): array
     {
         return [
@@ -168,6 +173,8 @@ class CompanySetting extends Model
             'logo_url' => $this->logoUrl(),
             'theme_from_logo' => (bool) $this->theme_from_logo,
             'company_name' => $this->company_name ?: config('company.name'),
+            // Whether the public website uses these colours too.
+            'on_website' => $this->homepage_match_theme ?? true,
         ];
     }
 

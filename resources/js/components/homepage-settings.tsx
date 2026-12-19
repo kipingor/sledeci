@@ -1,0 +1,176 @@
+import { router, usePage } from '@inertiajs/react';
+import { ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+
+type Saved = {
+    homepage_template?: string | null;
+    homepage_match_theme?: boolean | null;
+    homepage_headline?: string | null;
+    homepage_intro?: string | null;
+};
+
+// Keys match CompanySetting::HOMEPAGE_TEMPLATES. Each thumbnail is a rough sketch of the layout.
+const TEMPLATES: { key: string; name: string; text: string; sketch: React.ReactNode }[] = [
+    {
+        key: 'default',
+        name: 'Product',
+        text: 'The standard Sledeci page about the platform.',
+        sketch: (
+            <div className="flex h-full flex-col items-center justify-center gap-1.5">
+                <div className="h-1.5 w-2/3 rounded bg-foreground/50" />
+                <div className="flex gap-1">{[0, 1, 2].map((i) => <div key={i} className="h-2 w-5 rounded-full bg-primary/50" />)}</div>
+                <div className="mt-1 grid w-3/4 grid-cols-3 gap-1">{[0, 1, 2].map((i) => <div key={i} className="h-3 rounded bg-muted-foreground/20" />)}</div>
+            </div>
+        ),
+    },
+    {
+        key: 'business',
+        name: 'Business',
+        text: 'Headline beside your logo, quick links and contact details.',
+        sketch: (
+            <div className="grid h-full grid-cols-2 items-center gap-2 p-2">
+                <div className="grid gap-1">
+                    <div className="h-1.5 w-full rounded bg-foreground/50" />
+                    <div className="h-1 w-3/4 rounded bg-muted-foreground/40" />
+                    <div className="h-2 w-1/2 rounded bg-primary" />
+                </div>
+                <div className="h-full rounded border border-border bg-card" />
+            </div>
+        ),
+    },
+    {
+        key: 'spotlight',
+        name: 'Spotlight',
+        text: 'A bold full-width banner in your main colour.',
+        sketch: (
+            <div className="flex h-full flex-col">
+                <div className="flex flex-[2] flex-col items-center justify-center gap-1 bg-primary">
+                    <div className="h-1.5 w-2/3 rounded bg-primary-foreground/80" />
+                    <div className="h-1 w-1/2 rounded bg-primary-foreground/50" />
+                </div>
+                <div className="flex-1 bg-muted/50" />
+            </div>
+        ),
+    },
+    {
+        key: 'minimal',
+        name: 'Minimal',
+        text: 'Logo, a short message and how to reach you. Nothing else.',
+        sketch: (
+            <div className="flex h-full flex-col items-center justify-center gap-1.5">
+                <div className="size-4 rounded-full bg-muted-foreground/30" />
+                <div className="h-1.5 w-1/2 rounded bg-foreground/50" />
+                <div className="h-px w-4 bg-primary" />
+                <div className="h-2 w-1/4 rounded bg-primary" />
+            </div>
+        ),
+    },
+];
+
+/** Picks the public homepage template, its text and whether it uses the theme colours. */
+export function HomepageSettings({ saved }: { saved: Saved }) {
+    const { errors = {} } = usePage().props as { errors?: Record<string, string> };
+    const [form, setForm] = useState({
+        homepage_template: saved.homepage_template || 'default',
+        homepage_match_theme: saved.homepage_match_theme !== false,
+        homepage_headline: saved.homepage_headline ?? '',
+        homepage_intro: saved.homepage_intro ?? '',
+    });
+    const [busy, setBusy] = useState(false);
+
+    const save = () => {
+        setBusy(true);
+        router.patch('/settings/company/homepage', form, { preserveScroll: true, onFinish: () => setBusy(false) });
+    };
+
+    return (
+        <div className="grid gap-5">
+            <fieldset>
+                <legend className="mb-2 text-sm font-medium">Template</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    {TEMPLATES.map((t) => (
+                        <label
+                            key={t.key}
+                            className={cn(
+                                'cursor-pointer rounded-lg border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+                                form.homepage_template === t.key ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40',
+                            )}
+                        >
+                            <input
+                                type="radio"
+                                name="homepage-template"
+                                value={t.key}
+                                checked={form.homepage_template === t.key}
+                                onChange={() => setForm({ ...form, homepage_template: t.key })}
+                                className="sr-only"
+                            />
+                            <div className="mb-2 h-20 overflow-hidden rounded border border-border bg-background" aria-hidden>
+                                {t.sketch}
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm font-medium">{t.name}</span>
+                                <a
+                                    href={`/?preview=${t.key}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                                >
+                                    Preview <ExternalLink className="h-3 w-3" />
+                                </a>
+                            </div>
+                            <p className="mt-0.5 text-xs text-muted-foreground">{t.text}</p>
+                        </label>
+                    ))}
+                </div>
+                {errors.homepage_template && <p className="mt-1 text-xs text-destructive">{errors.homepage_template}</p>}
+            </fieldset>
+
+            {form.homepage_template !== 'default' && (
+                <div className="grid gap-3">
+                    <label className="grid gap-1 text-sm">
+                        <span className="font-medium">Headline</span>
+                        <Input
+                            value={form.homepage_headline}
+                            maxLength={120}
+                            placeholder="Welcome to your company"
+                            onChange={(e) => setForm({ ...form, homepage_headline: e.target.value })}
+                        />
+                        {errors.homepage_headline && <span className="text-xs text-destructive">{errors.homepage_headline}</span>}
+                    </label>
+                    <label className="grid gap-1 text-sm">
+                        <span className="font-medium">Short introduction</span>
+                        <textarea
+                            value={form.homepage_intro}
+                            maxLength={500}
+                            rows={3}
+                            placeholder="What you do, who you serve and why people should get in touch."
+                            onChange={(e) => setForm({ ...form, homepage_intro: e.target.value })}
+                            className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        />
+                        {errors.homepage_intro && <span className="text-xs text-destructive">{errors.homepage_intro}</span>}
+                    </label>
+                    <p className="text-xs text-muted-foreground">Contact details come from the company identity above.</p>
+                </div>
+            )}
+
+            <label className="flex items-center gap-2 text-sm">
+                <input
+                    type="checkbox"
+                    checked={form.homepage_match_theme}
+                    onChange={(e) => setForm({ ...form, homepage_match_theme: e.target.checked })}
+                />
+                Use my theme colours and logo on the public website
+            </label>
+
+            <div>
+                <Button type="button" onClick={save} disabled={busy}>
+                    Save homepage
+                </Button>
+            </div>
+        </div>
+    );
+}
