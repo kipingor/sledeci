@@ -124,11 +124,11 @@ class AutomationRuleController extends Controller
             'trigger_data' => 'sometimes|array',
         ]);
 
-        $model = $validated['triggerable_type'] === 'lead' ? Lead::class : Opportunity::class;
-        $triggerable = $model::findOrFail($validated['triggerable_id']);
+        $id = (int) $validated['triggerable_id'];
+        $triggerable = $validated['triggerable_type'] === 'lead' ? Lead::findOrFail($id) : Opportunity::findOrFail($id);
 
         $triggerData = $validated['trigger_data'] ?? array_filter([
-            'status' => $triggerable instanceof Lead ? $triggerable->status?->value : null,
+            'status' => $triggerable instanceof Lead ? $triggerable->status->value : null,
         ]);
 
         try {

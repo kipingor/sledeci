@@ -183,15 +183,17 @@ class AutomationRule extends Model
 
     /**
      * Send email action.
+     *
+     * @return array<string, mixed>
      */
-    protected function sendEmailAction($triggerable): array
+    protected function sendEmailAction(Lead|Opportunity $triggerable): array
     {
         $email = $this->emailParams($triggerable);
 
         Mail::to($email['to'])->send(new WorkflowEmail(
             $email['subject'],
             $email['body'],
-            $triggerable instanceof Lead ? $triggerable : $triggerable->lead ?? null,
+            $triggerable instanceof Lead ? $triggerable : $triggerable->lead,
         ));
 
         return ['email_sent' => true, 'to' => $email['to'], 'subject' => $email['subject']];
@@ -199,8 +201,10 @@ class AutomationRule extends Model
 
     /**
      * Create task action.
+     *
+     * @return array<string, mixed>
      */
-    protected function createTaskAction($triggerable): array
+    protected function createTaskAction(Lead|Opportunity $triggerable): array
     {
         $task = Task::create($this->taskAttributes($triggerable));
 
@@ -212,13 +216,13 @@ class AutomationRule extends Model
      *
      * @return array{to: string, subject: string, body: string}
      */
-    protected function emailParams($triggerable): array
+    protected function emailParams(Lead|Opportunity $triggerable): array
     {
         $config = $this->action_config;
 
         $to = isset($config['to'])
             ? $this->replaceVariables($config['to'], $triggerable)
-            : ($triggerable->contact_email ?? $triggerable->owner?->email);
+            : (($triggerable instanceof Opportunity ? $triggerable->contact_email : null) ?? $triggerable->owner?->email);
 
         if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
             throw new \InvalidArgumentException('send_email: no valid recipient address (got "'.($to ?? '').'")');
@@ -236,7 +240,7 @@ class AutomationRule extends Model
      *
      * @return array<string, mixed>
      */
-    protected function taskAttributes($triggerable): array
+    protected function taskAttributes(Lead|Opportunity $triggerable): array
     {
         $config = $this->action_config;
 
@@ -256,7 +260,7 @@ class AutomationRule extends Model
                 : null,
             'priority' => in_array($priority, ['low', 'medium', 'high'], true) ? $priority : 'medium',
             'status' => 'todo',
-            'assigned_to' => $config['assigned_to'] ?? $triggerable->owner_id ?? null,
+            'assigned_to' => $config['assigned_to'] ?? $triggerable->owner_id,
             'due_date' => isset($config['due_in_days']) ? now()->addDays((int) $config['due_in_days']) : null,
         ];
     }
@@ -266,7 +270,7 @@ class AutomationRule extends Model
      *
      * @return array<string, mixed>
      */
-    public function preview($triggerable): array
+    public function preview(Lead|Opportunity $triggerable): array
     {
         $config = $this->action_config;
 
