@@ -17,7 +17,7 @@ class ProjectTemplateSeeder extends Seeder
         $admin = User::role('super-admin')->first();
         
         if (!$admin) {
-            $this->command->warn('No super-admin found. Register the first user, then run sledeci:install-seed.');
+            $this->command?->warn('No super-admin found. Register the first user, then run sledeci:install-seed.');
             return;
         }
 
@@ -191,7 +191,7 @@ class ProjectTemplateSeeder extends Seeder
             }
         }
 
-        $this->command->info('Default project template created successfully!');
+        $this->command?->info('Default project template created successfully!');
         
         // Consulting Engagement Template
         $consultingTemplate = ProjectTemplate::firstOrCreate(['name' => 'Consulting Engagement'], [
@@ -266,6 +266,6 @@ class ProjectTemplateSeeder extends Seeder
             }
         }
 
-        $this->command->info('Consulting template created successfully!');
+        $this->command?->info('Consulting template created successfully!');
     }
 }

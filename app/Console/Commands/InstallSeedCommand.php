@@ -17,7 +17,7 @@ class InstallSeedCommand extends Command
     public function handle(InstallSeedData $install): int
     {
         if (! $install->handle()) {
-            $this->error('Register the first user before installing sample data.');
+            $this->error('No super-admin yet. Register the first user, then run this command again.');
 
             return self::FAILURE;
         }

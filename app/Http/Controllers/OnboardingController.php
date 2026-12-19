@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\InstallSeedData;
 use App\Models\BusinessProfile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,11 +21,16 @@ class OnboardingController extends Controller
         'competitors', 'tender_sources', 'certifications',
     ];
 
-    public function show(Request $request): Response
+    public function show(Request $request, InstallSeedData $install): Response
     {
         $this->authorizeAdmin($request);
 
         $profile = BusinessProfile::current();
+
+        // A fresh install may never have run db:seed. Idempotent, so only skipped once onboarded.
+        if (! $profile->isOnboarded()) {
+            $install->essentials();
+        }
 
         return Inertia::render('onboarding/index', [
             'profile'   => $this->present($profile),
@@ -44,9 +50,10 @@ class OnboardingController extends Controller
         return back();
     }
 
-    public function complete(Request $request): RedirectResponse
+    public function complete(Request $request, InstallSeedData $install): RedirectResponse
     {
         $this->authorizeAdmin($request);
+        $request->validate(['install_templates' => ['nullable', 'boolean']]);
 
         $profile = BusinessProfile::current();
         $missing = $profile->missingForOnboarding();
@@ -61,6 +68,10 @@ class OnboardingController extends Controller
             'onboarding_completed_at' => now(),
             'completed_by'            => $request->user()->id,
         ])->save();
+
+        if ($request->boolean('install_templates')) {
+            $install->handle();
+        }
 
         return redirect()->route('web.dashboard')->with('success', 'Your business profile is saved. Agents can now use it.');
     }
