@@ -17,8 +17,12 @@ class CompanySettingsController extends Controller
      */
     public function edit()
     {
+        $settings = CompanySetting::current();
+
         return Inertia::render('settings/company', [
-            'settings' => CompanySetting::current(),
+            'settings' => array_merge($settings->toArray(), [
+                'logo_url' => $settings->logoUrl(),
+            ]),
         ]);
     }
  
@@ -32,6 +36,12 @@ class CompanySettingsController extends Controller
             'company_address' => 'nullable|string|max:500',
             'company_city'    => 'nullable|string|max:100',
             'company_country' => 'nullable|string|size:2',
+
+            // Branding / Theme
+            'theme_from_logo' => 'boolean',
+            'brand_primary'   => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'brand_secondary' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'brand_accent'    => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
  
             // Tax / KRA
             'kra_pin'          => ['nullable', 'string', 'max:20', 'regex:/^[A-Z]\d{9}[A-Z]$/'],
@@ -70,15 +80,33 @@ class CompanySettingsController extends Controller
             'notify_on_etims_failure'    => 'boolean',
         ]);
  
-        CompanySetting::current()->update($data);
- 
+        $settings = CompanySetting::current();
+
+        $wasAutoTheme = (bool) $settings->theme_from_logo;
+        $wantsAutoTheme = array_key_exists('theme_from_logo', $data)
+            ? (bool) $data['theme_from_logo']
+            : $wasAutoTheme;
+
+        if ($wantsAutoTheme && ! $wasAutoTheme && $settings->company_logo_path && Storage::disk('public')->exists($settings->company_logo_path)) {
+            $palette = app(LogoColorExtractor::class)->extract(Storage::disk('public')->path($settings->company_logo_path));
+            if ($palette) {
+                $data['brand_primary'] = $palette['primary'];
+                $data['brand_secondary'] = $palette['secondary'];
+                $data['brand_accent'] = $palette['accent'];
+            }
+        }
+
+        $settings->update($data);
+
         return back()->with('success', 'Company settings saved.');
     }
- 
-    
+
     public function uploadLogo(Request $request)
     {
-        $request->validate(['logo' => 'required|image|mimes:png,jpg,jpeg,webp|max:2048']);
+        $request->validate([
+            'logo' => 'required|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'theme_from_logo' => 'nullable|boolean',
+        ]);
 
         $settings = CompanySetting::current();
 
@@ -89,21 +117,67 @@ class CompanySettingsController extends Controller
         $path = $request->file('logo')->store('logos', 'public');
         $absolute = Storage::disk('public')->path($path);
 
-        $updates = ['company_logo_path' => $path];
+        $extractTheme = $request->has('theme_from_logo')
+            ? $request->boolean('theme_from_logo')
+            : $settings->theme_from_logo !== false;
 
-        if ($settings->theme_from_logo !== false) {
+        $updates = [
+            'company_logo_path' => $path,
+            'theme_from_logo' => $extractTheme,
+        ];
+
+        $themeUpdated = false;
+        if ($extractTheme) {
             $palette = app(LogoColorExtractor::class)->extract($absolute);
             if ($palette) {
                 $updates['brand_primary'] = $palette['primary'];
                 $updates['brand_secondary'] = $palette['secondary'];
                 $updates['brand_accent'] = $palette['accent'];
-                $updates['theme_from_logo'] = true;
+                $themeUpdated = true;
             }
         }
 
         $settings->update($updates);
 
-        return back()->with('success', 'Logo updated. Theme colours were refreshed from the logo.');
+        $message = $themeUpdated
+            ? 'Logo updated and theme colours were matched to your logo.'
+            : 'Logo updated.';
+
+        return back()->with('success', $message);
+    }
+
+    public function deleteLogo()
+    {
+        $settings = CompanySetting::current();
+
+        if ($settings->company_logo_path) {
+            Storage::disk('public')->delete($settings->company_logo_path);
+        }
+
+        $updates = ['company_logo_path' => null];
+
+        if ($settings->theme_from_logo !== false) {
+            $updates['brand_primary'] = null;
+            $updates['brand_secondary'] = null;
+            $updates['brand_accent'] = null;
+        }
+
+        $settings->update($updates);
+
+        return back()->with('success', 'Company logo removed.');
+    }
+
+    public function logo()
+    {
+        $settings = CompanySetting::current();
+
+        if (! $settings->company_logo_path || ! Storage::disk('public')->exists($settings->company_logo_path)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($settings->company_logo_path, null, [
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
     }
 
     public function testEtims()

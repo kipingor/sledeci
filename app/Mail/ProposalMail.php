@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\CompanySetting;
 use App\Models\Proposal;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Bus\Queueable;
@@ -24,12 +25,13 @@ class ProposalMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $company = config('company.name');
-        $subject = "Proposal: {$this->proposal->title} — {$company}";
+        $company = CompanySetting::current()->documentCompany();
+        $name = $company['name'] ?? config('app.name');
+        $subject = "Proposal: {$this->proposal->title} — {$name}";
 
         return new Envelope(
             subject: $subject,
-            replyTo: [config('company.email')],
+            replyTo: filled($company['email'] ?? null) ? [$company['email']] : [],
         );
     }
 
@@ -39,7 +41,7 @@ class ProposalMail extends Mailable implements ShouldQueue
             view: 'emails.proposal',
             with: [
                 'proposal' => $this->proposal,
-                'company'  => config('company'),
+                'company'  => CompanySetting::current()->documentCompany(),
                 'message'  => $this->message,
             ],
         );
@@ -49,7 +51,7 @@ class ProposalMail extends Mailable implements ShouldQueue
     {
         $pdf = Pdf::loadView('pdf.proposal', [
             'proposal' => $this->proposal,
-            'company'  => config('company'),
+            'company'  => CompanySetting::current()->documentCompany(),
         ])->setPaper('a4', 'portrait');
 
         $filename = 'Proposal-' . str($this->proposal->title)->slug() . '.pdf';

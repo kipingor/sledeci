@@ -4,20 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Invoice {{ $invoice->number }}</title>
+@include('pdf.partials.theme')
 <style>
   body { margin: 0; padding: 0; background: #f4f4f5; font-family: Arial, Helvetica, sans-serif; }
   .wrapper { max-width: 580px; margin: 32px auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-  .header  { background: #111827; padding: 28px 32px; }
-  .header h1 { margin: 0; color: #F59E0B; font-size: 20px; font-weight: bold; }
-  .header p  { margin: 4px 0 0; color: #9ca3af; font-size: 13px; }
-  .accent  { height: 4px; background: #F59E0B; }
+  .header  { background: {{ $brandDark }}; padding: 28px 32px; }
+  .header h1 { margin: 0; color: {{ $brandOnDark }}; font-size: 20px; font-weight: bold; }
+  .header p  { margin: 4px 0 0; color: {{ $brandOnDarkMuted }}; font-size: 13px; }
+  .accent  { height: 4px; background: {{ $brandColor }}; }
   .body    { padding: 28px 32px; color: #374151; font-size: 14px; line-height: 1.6; }
   .summary { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px 20px; margin: 20px 0; }
   .summary table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .summary td { padding: 4px 0; }
   .summary td:last-child { text-align: right; font-weight: 600; }
   .summary .total td { font-size: 15px; font-weight: bold; border-top: 1px solid #e5e7eb; padding-top: 8px; margin-top: 4px; }
-  .btn { display: inline-block; margin-top: 20px; padding: 12px 28px; background: #F59E0B; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; }
+  .btn { display: inline-block; margin-top: 20px; padding: 12px 28px; background: {{ $brandColor }}; color: {{ $brandOnPrimary }}; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; }
   .footer  { background: #f9fafb; border-top: 1px solid #e5e7eb; padding: 18px 32px; font-size: 12px; color: #9ca3af; }
   .footer a { color: #6b7280; }
 </style>
@@ -26,6 +27,9 @@
 <div class="wrapper">
 
   <div class="header">
+    @if(!empty($brandLogoUrl))
+    <img src="{{ url($brandLogoUrl) }}" alt="{{ $company['name'] ?? '' }}" style="display:block;max-height:36px;max-width:140px;margin:0 0 10px;">
+    @endif
     <h1>{{ $company['name'] }}</h1>
     <p>{{ $company['tagline'] ?? '' }}</p>
   </div>
@@ -97,7 +101,7 @@
     <p style="margin-top:20px;font-size:13px;color:#6b7280">
       The full invoice with payment details is attached as a PDF. If you have any questions,
       please don't hesitate to contact us at
-      <a href="mailto:{{ $company['email'] }}" style="color:#F59E0B">{{ $company['email'] }}</a>.
+      <a href="mailto:{{ $company['email'] }}" style="color:{{ $brandSoftText }}">{{ $company['email'] }}</a>.
     </p>
 
     <p>Thank you for your business.</p>

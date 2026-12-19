@@ -401,7 +401,7 @@ class InvoiceController extends Controller
         $invoice->load('client:id,name,email,company,address,phone', 'project:id,name', 'payments');
         $pdf = Pdf::loadView('pdf.invoice', [
             'invoice' => $invoice,
-            'company' => config('company'),
+            'company' => CompanySetting::current()->documentCompany(),
         ])->setPaper('a4', 'portrait');
 
         return $pdf->download("{$invoice->number}.pdf");

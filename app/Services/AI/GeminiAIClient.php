@@ -21,7 +21,7 @@ class GeminiAIClient implements AiClientInterface
     protected string $baseUrl = 'https://generativelanguage.googleapis.com/v1beta';
 
     /** Default chat model — Flash is the free-tier workhorse. */
-    protected string $defaultModel = 'gemini-2.0-flash';
+    protected string $defaultModel = 'gemini-3.8-flash';
 
     protected string $defaultEmbeddingModel = 'text-embedding-004';
 
