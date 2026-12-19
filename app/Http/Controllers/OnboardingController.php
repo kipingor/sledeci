@@ -36,7 +36,7 @@ class OnboardingController extends Controller
         $profile = BusinessProfile::current();
 
         return Inertia::render('onboarding/index', [
-            'profile'   => $this->present($profile),
+            'profile' => $this->present($profile),
             'completed' => $profile->isOnboarded(),
             'ai_available' => ! ($this->resolver->resolve() instanceof NullOpenAIClient),
         ]);
@@ -52,8 +52,8 @@ class OnboardingController extends Controller
         $this->authorizeAdmin($request);
 
         $data = $request->validate([
-            'messages'           => ['present', 'array', 'max:60'],
-            'messages.*.role'    => ['required', 'in:user,assistant'],
+            'messages' => ['present', 'array', 'max:60'],
+            'messages.*.role' => ['required', 'in:user,assistant'],
             'messages.*.content' => ['required', 'string', 'max:4000'],
         ]);
 
@@ -82,7 +82,7 @@ class OnboardingController extends Controller
         }
 
         return response()->json([
-            'reply'   => $reply,
+            'reply' => $reply,
             'profile' => $this->present($profile->fresh()),
             'missing' => $profile->fresh()->missingForOnboarding(),
         ]);
@@ -137,7 +137,7 @@ class OnboardingController extends Controller
 
         $profile->forceFill([
             'onboarding_completed_at' => now(),
-            'completed_by'            => $request->user()->id,
+            'completed_by' => $request->user()->id,
         ])->save();
 
         return redirect()->route('web.dashboard')->with('success', 'Your business profile is saved. Agents can now use it.');
@@ -220,43 +220,43 @@ class OnboardingController extends Controller
 
         return match ($step) {
             'business' => [
-                'business_name'   => $text(true, 255),
-                'description'     => $text(true),
-                'services'        => $text(true),
+                'business_name' => $text(true, 255),
+                'description' => $text(true),
+                'services' => $text(true),
                 'differentiators' => $text(),
             ],
             'clients' => [
-                'ideal_client'      => $text(true),
+                'ideal_client' => $text(true),
                 'target_industries' => $text(),
-                'target_regions'    => $text(true),
-                'buying_signals'    => $text(),
+                'target_regions' => $text(true),
+                'buying_signals' => $text(),
             ],
             'offer' => [
-                'pricing_currency'     => ['required', 'string', 'size:3'],
-                'pricing_min'          => ['nullable', 'numeric', 'min:0'],
-                'pricing_max'          => array_merge(
+                'pricing_currency' => ['required', 'string', 'size:3'],
+                'pricing_min' => ['nullable', 'numeric', 'min:0'],
+                'pricing_max' => array_merge(
                     ['nullable', 'numeric', 'min:0'],
                     $request->filled('pricing_min') ? ['gte:pricing_min'] : []
                 ),
                 'typical_project_size' => $text(),
             ],
             'voice' => [
-                'tone_of_voice'   => $text(true),
+                'tone_of_voice' => $text(true),
                 'email_signature' => $text(true, 1000),
-                'sending_domain'  => ['nullable', 'string', 'max:255'],
-                'do_not_contact'  => $text(),
-                'competitors'     => $text(),
+                'sending_domain' => ['nullable', 'string', 'max:255'],
+                'do_not_contact' => $text(),
+                'competitors' => $text(),
             ],
             'tenders' => [
-                'tenders_enabled'  => ['required', 'boolean'],
-                'tender_sources'   => $text(),
-                'certifications'   => $text(),
+                'tenders_enabled' => ['required', 'boolean'],
+                'tender_sources' => $text(),
+                'certifications' => $text(),
                 'tender_min_value' => ['nullable', 'numeric', 'min:0'],
                 'tender_max_value' => array_merge(
                     ['nullable', 'numeric', 'min:0'],
                     $request->filled('tender_min_value') ? ['gte:tender_min_value'] : []
                 ),
-                'bid_notes'        => $text(),
+                'bid_notes' => $text(),
             ],
         };
     }
@@ -292,8 +292,8 @@ class OnboardingController extends Controller
 
             $out[$key] = match (true) {
                 in_array($key, self::LIST_FIELDS, true) => implode("\n", $value ?? []),
-                $key === 'tenders_enabled'              => (bool) $value,
-                default                                  => $value === null ? '' : (string) $value,
+                $key === 'tenders_enabled' => (bool) $value,
+                default => $value === null ? '' : (string) $value,
             };
         }
 

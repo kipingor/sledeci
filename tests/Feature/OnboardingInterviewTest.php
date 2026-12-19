@@ -21,8 +21,8 @@ class OnboardingInterviewTest extends TestCase
         parent::setUp();
 
         config([
-            'services.gemini.api_key'    => null,
-            'services.openai.api_key'    => null,
+            'services.gemini.api_key' => null,
+            'services.openai.api_key' => null,
             'services.anthropic.api_key' => null,
         ]);
 
@@ -51,12 +51,12 @@ class OnboardingInterviewTest extends TestCase
         config(['services.gemini.api_key' => 'test-key']);
 
         $turn = json_encode([
-            'reply'   => 'Thanks! Which regions do you serve?',
+            'reply' => 'Thanks! Which regions do you serve?',
             'updates' => [
-                'business_name'    => 'Acme Web',
-                'services'         => ['Websites', 'SEO'],
+                'business_name' => 'Acme Web',
+                'services' => ['Websites', 'SEO'],
                 'pricing_currency' => 'SHILLINGS',
-                'completed_by'     => 999,
+                'completed_by' => 999,
             ],
         ]);
 
