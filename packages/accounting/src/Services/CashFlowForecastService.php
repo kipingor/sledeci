@@ -24,6 +24,9 @@ use Illuminate\Support\Facades\DB;
  */
 class CashFlowForecastService
 {
+    /** Purchase orders committed to a supplier but not yet fully delivered. */
+    private const OPEN_PO_STATUSES = ['sent', 'confirmed', 'partially_delivered'];
+
     public function __construct(private ForexService $forex) {}
 
     /**
@@ -52,8 +55,8 @@ class CashFlowForecastService
 
         // ── Overdue (excluded from forecast, shown as alert) ──────────────────
         $overdueReceivables = Invoice::where('status', 'overdue')->sum('total');
-        $overduePayables    = PurchaseOrder::where('status', 'approved')
-            ->whereDate('expected_delivery', '<', $today)
+        $overduePayables    = PurchaseOrder::whereIn('status', self::OPEN_PO_STATUSES)
+            ->whereDate('expected_delivery_date', '<', $today)
             ->sum('total');
 
         // ── Build three periods ───────────────────────────────────────────────
@@ -81,8 +84,8 @@ class CashFlowForecastService
             $inflows = round($inflows * $collectRate, 2);
 
             // Outflows: POs expected in this window + recurring expenses
-            $poOutflows = PurchaseOrder::where('status', 'approved')
-                ->whereBetween('expected_delivery', [$start, $end])
+            $poOutflows = PurchaseOrder::whereIn('status', self::OPEN_PO_STATUSES)
+                ->whereBetween('expected_delivery_date', [$start, $end])
                 ->sum('total');
 
             // Recurring expenses: average monthly × months in window
