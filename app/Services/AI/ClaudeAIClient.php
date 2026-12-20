@@ -12,7 +12,7 @@ class ClaudeAIClient implements AiClientInterface
 
     protected string $baseUrl = 'https://api.anthropic.com/v1';
 
-    protected string $defaultModel = 'claude-sonnet-4-20250514';
+    protected string $defaultModel = 'claude-sonnet-4-6'; // accepts temperature/top_p, which callers pass
 
     protected string $apiVersion = '2023-06-01';
 
@@ -237,9 +237,9 @@ class ClaudeAIClient implements AiClientInterface
     public function listModels(): array
     {
         return [
-            'claude-opus-4-5',
-            'claude-sonnet-4-20250514',
-            'claude-haiku-4-5-20251001',
+            'claude-sonnet-4-6',
+            'claude-opus-4-6',
+            'claude-haiku-4-5',
         ];
     }
 
