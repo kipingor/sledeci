@@ -62,6 +62,8 @@ Route::post('/tenders/{tender}/request-approval', [TenderController::class, 'req
 Route::post('/tenders/{tender}/approve', [TenderController::class, 'approveRequest'])->name('tenders.approve');
 Route::post('/tenders/{tender}/reject', [TenderController::class, 'rejectRequest'])->name('tenders.reject');
 Route::post('/tenders/{tender}/reanalyze', [TenderController::class, 'reanalyze'])->name('tenders.reanalyze');
+Route::post('/tenders/{tender}/pursue', [TenderController::class, 'pursue'])->name('tenders.pursue');
+Route::post('/tenders/{tender}/dismiss', [TenderController::class, 'dismiss'])->name('tenders.dismiss');
 Route::post('/tenders/{tender}/submit', [TenderController::class, 'submit'])->name('tenders.submit');
 Route::post('/tenders/{tender}/won', [TenderController::class, 'markWon'])->name('tenders.won');
 Route::post('/tenders/{tender}/lost', [TenderController::class, 'markLost'])->name('tenders.lost');
