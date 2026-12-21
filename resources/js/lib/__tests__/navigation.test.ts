@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { findActive, navGroups, visibleNavGroups } from '@/lib/navigation';
 
 const titles = (access: Record<string, boolean>) =>
@@ -25,6 +25,18 @@ describe('navigation', () => {
         expect(findActive(all, '/hr/staff/5')?.page.title).toBe('Staff');
         expect(findActive(all, '/projects/at-risk')?.page.title).toBe('At risk');
         expect(findActive(all, '/projects/12')?.page.title).toBe('All projects');
+    });
+
+    it('hides modules the business turned off', () => {
+        const all = { '*': true, '@admin': true };
+        const groups = visibleNavGroups(all, ['payroll', 'stock']);
+        const shown = groups.flatMap((group) => group.items.map((item) => item.title));
+
+        expect(shown).not.toContain('Payroll');
+        expect(shown).not.toContain('Inventory');
+        expect(shown).toContain('Point of sale');
+        expect(shown).toContain('Dashboard');
+        expect(visibleNavGroups(all, ['stock', 'pos']).map((group) => group.label)).not.toContain('Stock');
     });
 
     it('keeps the sidebar short', () => {

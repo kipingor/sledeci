@@ -44,6 +44,8 @@ export interface NavItem {
     title: string;
     icon: LucideIcon;
     pages: NavPage[];
+    /** Business module it belongs to (see moduleAreas); items without one are always shown. */
+    area?: ModuleArea;
 }
 
 export interface NavGroup {
@@ -52,6 +54,22 @@ export interface NavGroup {
 }
 
 export type NavAccess = Record<string, boolean>;
+
+/** Modules a business can turn off. Keys must match ModulesController::MODULES. */
+export const moduleAreas = [
+    { key: 'sales', label: 'Sales & CRM', description: 'Leads, deals, clients and follow-ups' },
+    { key: 'tenders', label: 'Tenders', description: 'Tenders, RFPs and trade documents' },
+    { key: 'projects', label: 'Projects', description: 'Projects, milestones and time logs' },
+    { key: 'field', label: 'Field team', description: 'Field agents, visits and territories' },
+    { key: 'finance', label: 'Money', description: 'Invoices, payments, expenses, accounting and reports' },
+    { key: 'sacco', label: 'SACCO', description: 'Member savings and loans' },
+    { key: 'stock', label: 'Stock', description: 'Products, inventory, suppliers and purchase orders' },
+    { key: 'pos', label: 'Point of sale', description: 'Selling at the counter' },
+    { key: 'hr', label: 'HR', description: 'Employees, leave and hiring' },
+    { key: 'payroll', label: 'Payroll', description: 'Payroll runs and statutory deductions' },
+] as const;
+
+export type ModuleArea = (typeof moduleAreas)[number]['key'];
 
 const page = (title: string, href: string, module: string): NavPage => ({ title, href, module });
 
@@ -69,14 +87,14 @@ export const navGroups: NavGroup[] = [
                 ],
             },
             { title: 'Approvals', icon: ClipboardCheck, pages: [page('Approvals', web.approvals.index().url, 'approvals')] },
-            { title: 'Follow-ups', icon: CalendarDays, pages: [page('Follow-ups', web.followUps.index().url, 'follow-ups')] },
+            { title: 'Follow-ups', area: 'sales', icon: CalendarDays, pages: [page('Follow-ups', web.followUps.index().url, 'follow-ups')] },
         ],
     },
     {
         label: 'Sales',
         items: [
             {
-                title: 'Leads',
+                title: 'Leads', area: 'sales',
                 icon: Target,
                 pages: [
                     page('Leads', web.leads.index().url, 'leads'),
@@ -85,7 +103,7 @@ export const navGroups: NavGroup[] = [
                 ],
             },
             {
-                title: 'Deals',
+                title: 'Deals', area: 'sales',
                 icon: Handshake,
                 pages: [
                     page('Opportunities', web.opportunities.index().url, 'opportunities'),
@@ -94,7 +112,7 @@ export const navGroups: NavGroup[] = [
                 ],
             },
             {
-                title: 'Clients',
+                title: 'Clients', area: 'sales',
                 icon: Building2,
                 pages: [
                     page('Clients', web.clients.index().url, 'clients'),
@@ -102,9 +120,9 @@ export const navGroups: NavGroup[] = [
                     page('Client reports', web.clientReports.index().url, 'client-reports'),
                 ],
             },
-            { title: 'Activities', icon: Activity, pages: [page('Activities', web.activities.index().url, 'activities')] },
+            { title: 'Activities', area: 'sales', icon: Activity, pages: [page('Activities', web.activities.index().url, 'activities')] },
             {
-                title: 'Tenders',
+                title: 'Tenders', area: 'tenders',
                 icon: ScrollText,
                 pages: [
                     page('Tenders', web.tenders.index().url, 'tenders'),
@@ -118,7 +136,7 @@ export const navGroups: NavGroup[] = [
         label: 'Work',
         items: [
             {
-                title: 'Projects',
+                title: 'Projects', area: 'projects',
                 icon: Folder,
                 pages: [
                     page('All projects', web.projects.index().url, 'projects'),
@@ -126,9 +144,9 @@ export const navGroups: NavGroup[] = [
                     page('Milestones', web.milestones.index().url, 'milestones'),
                 ],
             },
-            { title: 'Time', icon: Clock, pages: [page('Time logs', web.timeLogs.index().url, 'time-logs')] },
+            { title: 'Time', area: 'projects', icon: Clock, pages: [page('Time logs', web.timeLogs.index().url, 'time-logs')] },
             {
-                title: 'Field team',
+                title: 'Field team', area: 'field',
                 icon: MapPin,
                 pages: [
                     page('Agents', web.fieldAgents.index().url, 'field-agents'),
@@ -142,11 +160,11 @@ export const navGroups: NavGroup[] = [
     {
         label: 'Money',
         items: [
-            { title: 'Invoices', icon: Receipt, pages: [page('Invoices', web.invoices.index().url, 'invoices')] },
-            { title: 'Payments', icon: Banknote, pages: [page('Payments', web.payments.index().url, 'payments')] },
-            { title: 'Expenses', icon: Wallet, pages: [page('Expenses', web.expenses.index().url, 'expenses')] },
+            { title: 'Invoices', area: 'finance', icon: Receipt, pages: [page('Invoices', web.invoices.index().url, 'invoices')] },
+            { title: 'Payments', area: 'finance', icon: Banknote, pages: [page('Payments', web.payments.index().url, 'payments')] },
+            { title: 'Expenses', area: 'finance', icon: Wallet, pages: [page('Expenses', web.expenses.index().url, 'expenses')] },
             {
-                title: 'Accounting',
+                title: 'Accounting', area: 'finance',
                 icon: Landmark,
                 pages: [
                     page('Overview', web.accounting.index().url, 'accounting'),
@@ -159,7 +177,7 @@ export const navGroups: NavGroup[] = [
                 ],
             },
             {
-                title: 'Reports',
+                title: 'Reports', area: 'finance',
                 icon: FileBarChart,
                 pages: [
                     page('Overview', web.reports.index().url, 'reports'),
@@ -170,15 +188,15 @@ export const navGroups: NavGroup[] = [
                     page('Financing', web.financing.report().url, 'financing'),
                 ],
             },
-            { title: 'SACCO', icon: PiggyBank, pages: [page('SACCO', web.sacco.index().url, 'sacco')] },
+            { title: 'SACCO', area: 'sacco', icon: PiggyBank, pages: [page('SACCO', web.sacco.index().url, 'sacco')] },
         ],
     },
     {
         label: 'Stock',
         items: [
-            { title: 'Products', icon: Package, pages: [page('Products', web.products.index().url, 'products')] },
+            { title: 'Products', area: 'stock', icon: Package, pages: [page('Products', web.products.index().url, 'products')] },
             {
-                title: 'Inventory',
+                title: 'Inventory', area: 'stock',
                 icon: Boxes,
                 pages: [
                     page('Stock', web.inventory.index().url, 'inventory'),
@@ -187,7 +205,7 @@ export const navGroups: NavGroup[] = [
                 ],
             },
             {
-                title: 'Purchasing',
+                title: 'Purchasing', area: 'stock',
                 icon: ShoppingCart,
                 pages: [
                     page('Purchase orders', web.purchaseOrders.index().url, 'purchase-orders'),
@@ -196,7 +214,7 @@ export const navGroups: NavGroup[] = [
                 ],
             },
             {
-                title: 'Point of sale',
+                title: 'Point of sale', area: 'pos',
                 icon: Store,
                 pages: [
                     page('Sell', web.pos.index().url, 'pos'),
@@ -209,16 +227,16 @@ export const navGroups: NavGroup[] = [
         label: 'People',
         items: [
             {
-                title: 'Employees',
+                title: 'Employees', area: 'hr',
                 icon: Users,
                 pages: [
                     page('Overview', web.hr.index().url, 'hr'),
                     page('Staff', web.hr.staff.index().url, 'hr'),
                 ],
             },
-            { title: 'Leave', icon: CalendarDays, pages: [page('Leave', web.hr.leave.index().url, 'hr')] },
+            { title: 'Leave', area: 'hr', icon: CalendarDays, pages: [page('Leave', web.hr.leave.index().url, 'hr')] },
             {
-                title: 'Payroll',
+                title: 'Payroll', area: 'payroll',
                 icon: Briefcase,
                 pages: [
                     page('Payroll runs', web.payroll.index().url, 'payroll'),
@@ -226,7 +244,7 @@ export const navGroups: NavGroup[] = [
                 ],
             },
             {
-                title: 'Hiring',
+                title: 'Hiring', area: 'hr',
                 icon: Megaphone,
                 pages: [
                     page('Job postings', web.hr.jobs.index().url, 'hr'),
@@ -250,12 +268,13 @@ export function canOpen(access: NavAccess, module: string): boolean {
     return access[module] ?? access['*'] ?? false;
 }
 
-/** The groups with every page the user would be refused removed, and empty items/groups dropped. */
-export function visibleNavGroups(access: NavAccess, groups: NavGroup[] = navGroups): NavGroup[] {
+/** The groups without turned-off modules or pages the user would be refused, and empty items/groups dropped. */
+export function visibleNavGroups(access: NavAccess, disabled: string[] = [], groups: NavGroup[] = navGroups): NavGroup[] {
     return groups
         .map((group) => ({
             ...group,
             items: group.items
+                .filter((item) => !item.area || !disabled.includes(item.area))
                 .map((item) => ({ ...item, pages: item.pages.filter((p) => canOpen(access, p.module)) }))
                 .filter((item) => item.pages.length > 0),
         }))

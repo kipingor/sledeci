@@ -16,19 +16,19 @@ import { canOpen, type NavAccess, type NavGroup } from '@/lib/navigation';
 import web from '@/routes/web';
 
 const createActions = [
-    { title: 'New lead', href: web.leads.create().url, module: 'leads' },
-    { title: 'New client', href: web.clients.create().url, module: 'clients' },
-    { title: 'New contact', href: web.contacts.create().url, module: 'contacts' },
-    { title: 'New opportunity', href: web.opportunities.create().url, module: 'opportunities' },
-    { title: 'New project', href: web.projects.create().url, module: 'projects' },
-    { title: 'New invoice', href: web.invoices.create().url, module: 'invoices' },
-    { title: 'New expense', href: web.expenses.create().url, module: 'expenses' },
+    { title: 'New lead', href: web.leads.create().url, module: 'leads', area: 'sales' },
+    { title: 'New client', href: web.clients.create().url, module: 'clients', area: 'sales' },
+    { title: 'New contact', href: web.contacts.create().url, module: 'contacts', area: 'sales' },
+    { title: 'New opportunity', href: web.opportunities.create().url, module: 'opportunities', area: 'sales' },
+    { title: 'New project', href: web.projects.create().url, module: 'projects', area: 'projects' },
+    { title: 'New invoice', href: web.invoices.create().url, module: 'invoices', area: 'finance' },
+    { title: 'New expense', href: web.expenses.create().url, module: 'expenses', area: 'finance' },
 ];
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** Ctrl/⌘+K palette: jump to any page you can open, start a new record, or pin a page to the sidebar. */
-export function CommandMenu({ groups, access }: { groups: NavGroup[]; access: NavAccess }) {
+export function CommandMenu({ groups, access, disabled }: { groups: NavGroup[]; access: NavAccess; disabled: string[] }) {
     const [open, setOpen] = useState(false);
     const { isFavourite, toggle } = useNavFavourites();
 
@@ -50,7 +50,7 @@ export function CommandMenu({ groups, access }: { groups: NavGroup[]; access: Na
         router.visit(href);
     };
 
-    const creatable = createActions.filter((action) => canOpen(access, action.module));
+    const creatable = createActions.filter((action) => canOpen(access, action.module) && !disabled.includes(action.area));
 
     return (
         <>

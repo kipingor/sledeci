@@ -12,8 +12,9 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
 import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
+import ModulesCard from '@/components/onboarding/modules-card';
 import {
-    Building2, Shield, Zap, GitBranch, Bell, Palette,
+    Building2, Shield, Zap, GitBranch, Bell, Palette, LayoutGrid,
     CheckCircle2, XCircle, Loader2, ChevronRight,
 } from 'lucide-react';
 
@@ -60,11 +61,12 @@ interface CompanySettings {
 
 interface Props { settings: CompanySettings; branding: Branding }
 
-type Tab = 'identity' | 'branding' | 'tax' | 'etims' | 'workflow' | 'notifications';
+type Tab = 'identity' | 'branding' | 'modules' | 'tax' | 'etims' | 'workflow' | 'notifications';
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
     { id: 'identity',      label: 'Company',       icon: Building2  },
     { id: 'branding',      label: 'Branding',      icon: Palette    },
+    { id: 'modules',       label: 'Modules',       icon: LayoutGrid },
     { id: 'tax',           label: 'Tax & KRA',     icon: Shield     },
     { id: 'etims',         label: 'eTIMS',         icon: Zap        },
     { id: 'workflow',      label: 'Maker-Checker', icon: GitBranch  },
@@ -124,7 +126,10 @@ function Section({ title, description, children }: { title: string; description?
 }
 
 export default function CompanySettings({ settings, branding }: Props) {
-    const [tab, setTab]         = useState<Tab>('identity');
+    const [tab, setTab]         = useState<Tab>(() => {
+        const requested = new URLSearchParams(window.location.search).get('tab');
+        return TABS.some(t => t.id === requested) ? (requested as Tab) : 'identity';
+    });
     const [form, setForm]       = useState<CompanySettings>(settings);
     const [saving, setSaving]   = useState(false);
     const [errors, setErrors]   = useState<Record<string, string>>({});
@@ -230,6 +235,14 @@ export default function CompanySettings({ settings, branding }: Props) {
                         <Section title="Homepage" description="The public page visitors see at your web address. Pick a template and preview it before saving.">
                             <HomepageSettings saved={settings} />
                         </Section>
+                    )}
+
+                    {/* ── Modules ── */}
+                    {tab === 'modules' && (
+                        <ModulesCard
+                            heading="Modules"
+                            intro="Turn off the parts of the app your business doesn't use, so the menu stays short. Nothing is deleted, and changes apply straight away without Save Changes."
+                        />
                     )}
 
                     {/* ── Tax & KRA ── */}

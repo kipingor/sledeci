@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
 import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
+import ModulesCard from '@/components/onboarding/modules-card';
 import { useBrandTheme } from '@/hooks/use-brand-theme';
 
 type Profile = {
@@ -226,6 +227,7 @@ export default function Onboarding({
                 </section>
 
                 <BrandingCard branding={branding} />
+                <ModulesCard />
 
                 {errors.complete && <p className="mt-4 text-sm text-destructive">{errors.complete}</p>}
 

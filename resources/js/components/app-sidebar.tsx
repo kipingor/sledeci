@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronDown, Star } from 'lucide-react';
+import { ChevronDown, Plus, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { CommandMenu } from '@/components/command-menu';
@@ -35,12 +35,15 @@ import web from '@/routes/web';
 
 interface SidebarPageProps extends Record<string, unknown> {
     auth?: { access?: NavAccess };
+    disabledModules?: string[];
 }
 
 export function useVisibleNav() {
     const { props } = usePage<SidebarPageProps>();
+    const access = props.auth?.access ?? {};
+    const disabled = props.disabledModules ?? [];
 
-    return { groups: visibleNavGroups(props.auth?.access ?? {}), access: props.auth?.access ?? {} };
+    return { groups: visibleNavGroups(access, disabled), access, disabled };
 }
 
 function NavLink({
@@ -185,7 +188,7 @@ function SidebarLogo() {
 
 export function AppSidebar() {
     const { url } = usePage();
-    const { groups, access } = useVisibleNav();
+    const { groups, access, disabled } = useVisibleNav();
     const { favourites, isFavourite, toggle } = useNavFavourites();
     const activeItem = findActive(groups, url)?.item ?? null;
     const allItems = groups.flatMap((group) => group.items);
@@ -206,7 +209,7 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem className="mt-2">
-                        <CommandMenu groups={groups} access={access} />
+                        <CommandMenu groups={groups} access={access} disabled={disabled} />
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
@@ -221,6 +224,23 @@ export function AppSidebar() {
                         toggle={toggle}
                     />
                 ))}
+
+                {access['@admin'] && disabled.length > 0 && (
+                    <SidebarMenu className="mt-4 px-2">
+                        <SidebarMenuItem>
+                            <SidebarMenuButton
+                                asChild
+                                tooltip="Turn on more modules"
+                                className="h-8 gap-2.5 rounded-md border border-dashed border-sidebar-border px-3 text-[13px] text-sidebar-foreground/60"
+                            >
+                                <Link href="/settings/company?tab=modules">
+                                    <Plus className="h-[15px] w-[15px] shrink-0" />
+                                    <span>Turn on more modules</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                )}
             </SidebarContent>
 
             <SidebarFooter className="border-t border-sidebar-border/50 pt-2">
