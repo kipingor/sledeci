@@ -7,6 +7,7 @@ use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
 use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\AiSettingsController;
+use App\Http\Controllers\Settings\TenderAgentSettingsController;
 use App\Http\Controllers\Web\ApprovalController;
 use Sledeci\KenyaTax\Http\Controllers\EtimsController;
 use App\Http\Controllers\Web\RfpController;
@@ -77,6 +78,12 @@ Route::middleware(['auth', 'onboarding.complete'])->group(function () {
         ->name('settings.ai.cancel');
     Route::get('settings/ai/checkout/success', [AiSettingsController::class, 'checkoutSuccess'])
         ->name('settings.ai.checkout-success');
+    Route::get('settings/tender-agent', [TenderAgentSettingsController::class, 'edit'])
+        ->name('settings.tender-agent')
+        ->middleware('role:super-admin|admin');
+    Route::patch('settings/tender-agent', [TenderAgentSettingsController::class, 'update'])
+        ->name('settings.tender-agent.update')
+        ->middleware('role:super-admin|admin');
     Route::get('settings/company/test-etims', [CompanySettingsController::class, 'testEtims'])
         ->name('settings.company.test-etims')
         ->middleware('role:super-admin|admin');

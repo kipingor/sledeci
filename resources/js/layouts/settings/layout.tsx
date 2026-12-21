@@ -36,6 +36,11 @@ const sidebarNavItems: NavItem[] = [
         href: '/settings/ai',
         icon: null,
     },
+    {
+        title: 'Tender agent',
+        href: '/settings/tender-agent',
+        icon: null,
+    },
 ];
 
 export default function SettingsLayout({ children }: PropsWithChildren) {

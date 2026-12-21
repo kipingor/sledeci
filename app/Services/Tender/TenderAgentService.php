@@ -7,6 +7,7 @@ use App\Models\Opportunity;
 use App\Models\Project;
 use App\Models\Tender;
 use App\Services\AI\AiClientInterface;
+use App\Services\AI\NullOpenAIClient;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -23,6 +24,14 @@ class TenderAgentService
      */
     public function analyze(Tender $tender): Tender
     {
+        // Without a provider every prompt returns a stock sentence; saving that as analysis would look real.
+        if ($this->ai instanceof NullOpenAIClient) {
+            Log::warning('TenderAgentService: no AI provider configured, analysis skipped', ['tender_id' => $tender->id]);
+            $tender->update(['analysis_status' => 'failed']);
+
+            return $tender->refresh();
+        }
+
         $tender->update(['analysis_status' => 'processing']);
 
         $docText = $this->readDocument($tender);
