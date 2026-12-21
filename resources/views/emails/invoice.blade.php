@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Invoice {{ $invoice->number }}</title>
-@include('pdf.partials.theme')
 <style>
   body { margin: 0; padding: 0; background: #f4f4f5; font-family: Arial, Helvetica, sans-serif; }
   .wrapper { max-width: 580px; margin: 32px auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
@@ -38,8 +37,8 @@
   <div class="body">
     <p>Dear {{ $invoice->client->name ?? 'Valued Client' }},</p>
 
-    @if(!empty($message))
-    <p>{{ $message }}</p>
+    @if(!empty($customMessage))
+    <p>{{ $customMessage }}</p>
     @else
     <p>
       Please find attached your invoice <strong>{{ $invoice->number }}</strong>
@@ -85,18 +84,13 @@
       </table>
     </div>
 
-    @if(!empty($company['mpesa_paybill']))
-    <p style="font-size:13px;color:#374151">
-      <strong>M-Pesa Paybill:</strong> {{ $company['mpesa_paybill'] }} &nbsp;|&nbsp;
-      <strong>Account:</strong> {{ $invoice->number }}
-    </p>
+    @php $payUrl = \App\Support\InvoicePayLink::for($invoice, $company); @endphp
+    @if($payUrl)
+    <p style="text-align:center"><a href="{{ $payUrl }}" class="btn">Pay online</a></p>
+    <p style="text-align:center;font-size:12px;color:#6b7280;margin-top:6px">Card, M-Pesa or Airtel Money, secured by Paystack</p>
     @endif
-    @if(!empty($company['bank_account_no']))
-    <p style="font-size:13px;color:#374151">
-      <strong>Bank:</strong> {{ $company['bank_name'] ?? '' }} &nbsp;|&nbsp;
-      <strong>Account:</strong> {{ $company['bank_account_no'] }}
-    </p>
-    @endif
+
+    @include('emails.partials.payment-details', ['company' => $company, 'reference' => $invoice->number])
 
     <p style="margin-top:20px;font-size:13px;color:#6b7280">
       The full invoice with payment details is attached as a PDF. If you have any questions,

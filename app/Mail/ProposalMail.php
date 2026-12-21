@@ -20,6 +20,7 @@ class ProposalMail extends Mailable implements ShouldQueue
     public function __construct(
         public readonly Proposal $proposal,
         public readonly string   $message = '',
+        public readonly ?string  $subjectLine = null,
     ) {
     }
 
@@ -27,7 +28,7 @@ class ProposalMail extends Mailable implements ShouldQueue
     {
         $company = CompanySetting::current()->documentCompany();
         $name = $company['name'] ?? config('app.name');
-        $subject = "Proposal: {$this->proposal->title} — {$name}";
+        $subject = $this->subjectLine ?: 'Proposal'.($this->proposal->title ? ": {$this->proposal->title}" : '')." — {$name}";
 
         return new Envelope(
             subject: $subject,
@@ -42,7 +43,7 @@ class ProposalMail extends Mailable implements ShouldQueue
             with: [
                 'proposal' => $this->proposal,
                 'company'  => CompanySetting::current()->documentCompany(),
-                'message'  => $this->message,
+                'customMessage'  => $this->message, // "$message" is reserved for the mail Message in views
             ],
         );
     }
@@ -54,7 +55,7 @@ class ProposalMail extends Mailable implements ShouldQueue
             'company'  => CompanySetting::current()->documentCompany(),
         ])->setPaper('a4', 'portrait');
 
-        $filename = 'Proposal-' . str($this->proposal->title)->slug() . '.pdf';
+        $filename = 'Proposal-' . (str($this->proposal->title)->slug()->value() ?: $this->proposal->id) . '.pdf';
 
         return [
             Attachment::fromData(

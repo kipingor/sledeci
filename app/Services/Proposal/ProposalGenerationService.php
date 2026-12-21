@@ -298,14 +298,8 @@ class ProposalGenerationService
     public function send(Proposal $proposal, string $email, ?string $subject = null, ?string $message = null): void
     {
         DB::transaction(function () use ($proposal, $email, $subject, $message) {
-            // Send email (implement actual mail sending based on your mail setup)
-            Mail::send('emails.proposal', [
-                'proposal' => $proposal,
-                'message' => $message,
-            ], function ($mail) use ($email, $subject, $proposal) {
-                $mail->to($email)
-                    ->subject($subject ?? "Proposal: {$proposal->title}");
-            });
+            // ProposalMail brings the company branding, payment details and the PDF.
+            Mail::to($email)->send(new \App\Mail\ProposalMail($proposal, (string) $message, $subject));
 
             // Update proposal
             $proposal->update([

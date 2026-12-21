@@ -23,6 +23,8 @@ class CompanySettingsController extends Controller
         return Inertia::render('settings/company', [
             'settings' => array_merge($settings->toArray(), [
                 'logo_url' => $settings->logoUrl(),
+                'has_paystack_secret' => filled($settings->paystack_secret_key),
+                'paystack_webhook_url' => route('webhooks.paystack'),
             ]),
         ]);
     }
@@ -61,6 +63,21 @@ class CompanySettingsController extends Controller
             'etims_auto_submit'     => 'boolean',
             'etims_invoice_prefix'  => 'nullable|string|max:10',
  
+            // Payment details
+            'bank_name'         => 'nullable|string|max:100',
+            'bank_branch'       => 'nullable|string|max:100',
+            'bank_account_name' => 'nullable|string|max:150',
+            'bank_account_no'   => 'nullable|string|max:50',
+            'bank_swift'        => 'nullable|string|max:20',
+            'mpesa_paybill'     => 'nullable|string|max:20',
+            'mpesa_account'     => 'nullable|string|max:50',
+            'mpesa_till'        => 'nullable|string|max:20',
+
+            // Paystack
+            'paystack_enabled'    => 'boolean',
+            'paystack_public_key' => ['nullable', 'string', 'max:255', 'regex:/^pk_(test|live)_/'],
+            'paystack_secret_key' => ['nullable', 'string', 'max:255', 'regex:/^sk_(test|live)_/'],
+
             // Financial
             'default_currency'  => 'nullable|string|size:3',
             'fiscal_year_start' => 'nullable|string|regex:/^\d{2}-\d{2}$/',
@@ -82,6 +99,11 @@ class CompanySettingsController extends Controller
         ]);
  
         $settings = CompanySetting::current();
+
+        // The secret key is write-only: an empty field keeps the saved one.
+        if (blank($data['paystack_secret_key'] ?? null)) {
+            unset($data['paystack_secret_key']);
+        }
 
         $wasAutoTheme = (bool) $settings->theme_from_logo;
         $wantsAutoTheme = array_key_exists('theme_from_logo', $data)

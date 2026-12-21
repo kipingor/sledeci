@@ -41,7 +41,7 @@ class InvoiceMail extends Mailable implements ShouldQueue
             with: [
                 'invoice' => $this->invoice,
                 'company' => CompanySetting::current()->documentCompany(),
-                'message' => $this->message,
+                'customMessage' => $this->message, // "$message" is reserved for the mail Message in views
             ],
         );
     }

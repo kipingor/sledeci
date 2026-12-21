@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Proposal: {{ $proposal->title }}</title>
-@include('pdf.partials.theme')
 <style>
   body { margin: 0; padding: 0; background: #f4f4f5; font-family: Arial, Helvetica, sans-serif; }
   .wrapper { max-width: 580px; margin: 32px auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
@@ -32,8 +31,8 @@
   <div class="body">
     <p>Dear {{ $proposal->lead?->title ?? $proposal->opportunity?->title ?? 'Valued Client' }},</p>
 
-    @if(!empty($message))
-    <p>{{ $message }}</p>
+    @if(!empty($customMessage))
+    <p>{{ $customMessage }}</p>
     @else
     <p>
       Please find attached our proposal: <strong>{{ $proposal->title }}</strong>.
@@ -49,6 +48,8 @@
       @endif
       <p><span>Prepared by</span> {{ $company['name'] }}</p>
     </div>
+
+    @include('emails.partials.payment-details', ['company' => $company, 'reference' => null])
 
     <p style="font-size:13px;color:#6b7280">
       The full proposal is attached as a PDF. Please review it at your convenience.

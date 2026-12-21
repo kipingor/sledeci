@@ -136,6 +136,12 @@ return [
     ],
 
 
+    // Online invoice payments (cards + M-Pesa). Keys can also be saved in Company settings.
+    'paystack' => [
+        'secret_key' => env('PAYSTACK_SECRET_KEY'),
+        'public_key' => env('PAYSTACK_PUBLIC_KEY'),
+    ],
+
     'stripe' => [
         'key' => env('STRIPE_KEY'),
         'secret' => env('STRIPE_SECRET'),

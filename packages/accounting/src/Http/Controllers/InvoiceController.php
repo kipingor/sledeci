@@ -165,6 +165,10 @@ class InvoiceController extends Controller
             'amount_paid'  => $invoice->amountPaid(),
             'amount_due'   => $invoice->amountDue(),
             'etims_enabled'=> \App\Models\CompanySetting::current()->etims_enabled ?? false,
+            // Host helper (Paystack routes live in kenya-payments); accounting works without it.
+            'pay_url'      => class_exists(\App\Support\InvoicePayLink::class)
+                ? \App\Support\InvoicePayLink::for($invoice, \App\Models\CompanySetting::current()->documentCompany())
+                : null,
         ]);
     }
 
