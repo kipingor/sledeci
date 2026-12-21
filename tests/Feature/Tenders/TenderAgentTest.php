@@ -9,12 +9,14 @@ use App\Notifications\TenderAgentNotification;
 use App\Services\AI\AiClientInterface;
 use App\Services\AI\NullOpenAIClient;
 use App\Services\MakerCheckerService;
+use App\Services\Tender\PpipTenderSource;
 use App\Services\Tender\TenderAgentService;
 use App\Services\Tender\TenderScout;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 
 function ppipRecord(array $overrides = []): array
 {
@@ -213,4 +215,18 @@ test('admins can change the tender agent settings', function () {
         ->and($profile->tender_daily_limit)->toBe(5)
         ->and($profile->tender_sources)->not->toBeEmpty()
         ->and($profile->readyFor('tender'))->toBeTrue();
+});
+
+test('the portal reader pages through results and waits out the rate limit', function () {
+    Sleep::fake();
+    Http::fakeSequence('tenders.go.ke/api/active-tenders*')
+        ->push(['message' => 'Too Many Attempts.'], 429, ['Retry-After' => '5'])
+        ->push(['data' => [ppipRecord()], 'last_page' => 2])
+        ->push(['data' => [ppipRecord(['id' => 102, 'ocid' => 'ocds-1-102'])], 'last_page' => 2]);
+
+    $tenders = app(PpipTenderSource::class)->openTenders();
+
+    expect(array_column($tenders, 'external_ref'))->toBe(['ppip:ocds-1-101', 'ppip:ocds-1-102'])
+        ->and($tenders[0]['document_url'])->toBe('https://tenders.go.ke/storage/Documents/moh-001.pdf');
+    Sleep::assertSlept(fn ($duration) => (int) $duration->totalMilliseconds === 5000, 1);
 });

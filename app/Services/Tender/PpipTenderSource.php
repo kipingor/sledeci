@@ -2,8 +2,11 @@
 
 namespace App\Services\Tender;
 
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use RuntimeException;
+use Throwable;
 
 /**
  * Open tenders from Kenya's Public Procurement Information Portal (tenders.go.ke).
@@ -27,7 +30,15 @@ class PpipTenderSource
         $tenders = [];
 
         for ($page = 1; $page <= $maxPages; $page++) {
-            $response = Http::timeout(30)->retry(2, 1000, throw: false)->acceptJson()
+            // The portal allows 60 requests a minute and has no page-size option (~80 pages).
+            if ($page > 1) {
+                Sleep::for(1100)->milliseconds();
+            }
+
+            $response = Http::timeout(30)->acceptJson()
+                ->retry(3, fn (int $attempt, Throwable $e) => $e instanceof RequestException && $e->response->status() === 429
+                    ? 1000 * max(1, (int) ($e->response->header('Retry-After') ?: 60))
+                    : 2000, throw: false)
                 ->get(self::BASE_URL.'/api/active-tenders', ['page' => $page]);
 
             $rows = $response->json('data');
