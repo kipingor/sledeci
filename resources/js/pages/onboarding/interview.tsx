@@ -3,6 +3,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef } from 'react';
 
 import AiKeySetup from '@/components/onboarding/ai-key-setup';
 import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
+import ModulesCard from '@/components/onboarding/modules-card';
 import { useBrandTheme } from '@/hooks/use-brand-theme';
 
 type Message = { role: 'user' | 'assistant'; content: string };
@@ -149,6 +150,7 @@ export default function Interview({ messages, missing, labels, ready, branding, 
                 )}
 
                 <BrandingCard branding={branding} />
+                <ModulesCard />
 
                 <section className="mt-8 rounded-md border border-border p-4">
                     {ready ? (
