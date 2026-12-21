@@ -99,6 +99,11 @@ class InventoryController extends Controller
      */
     public function lookup(Request $request)
     {
+        // The sidebar opens this as a page; POS and Products scanners call it with ?q= for JSON.
+        if (! $request->has('q')) {
+            return Inertia::render('inventory/lookup');
+        }
+
         $q = trim($request->get('q', ''));
 
         if (strlen($q) < 1) {

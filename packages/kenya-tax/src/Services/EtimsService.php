@@ -14,13 +14,14 @@ use Illuminate\Support\Str;
  * Supports both OSCU (Online Sales Control Unit) and VSCU (Virtual SCU).
  *
  * KRA eTIMS API Docs: https://www.kra.go.ke/etims
- * Sandbox base URL:   https://etims-sbx.kra.go.ke/etims-api
- * Production base URL: https://etims.kra.go.ke/etims-api
+ * Base URLs and paths follow the KRA OSCU Specification v2.0, section 1.2:
+ * Sandbox base URL:   https://etims-api-sbx.kra.go.ke/etims-api
+ * Production base URL: https://etims-api.kra.go.ke/etims-api
  */
 class EtimsService
 {
-    private const SANDBOX_URL    = 'https://etims-sbx.kra.go.ke/etims-api';
-    private const PRODUCTION_URL = 'https://etims.kra.go.ke/etims-api';
+    private const SANDBOX_URL    = 'https://etims-api-sbx.kra.go.ke/etims-api';
+    private const PRODUCTION_URL = 'https://etims-api.kra.go.ke/etims-api';
 
     /** @var object */
     private $settings;
@@ -50,7 +51,7 @@ class EtimsService
         $payload = $this->buildInvoicePayload($invoice);
 
         try {
-            $response = $this->post('/trnsSalesSaveWr', $payload);
+            $response = $this->post('/saveTrnsSalesOsdc', $payload);
 
             if ($response['resultCd'] !== '000') {
                 throw new \RuntimeException(
@@ -101,7 +102,7 @@ class EtimsService
      */
     public function initializeDevice(): array
     {
-        return $this->post('/initializer/selectInitOsdc', [
+        return $this->post('/selectInitOsdcInfo', [
             'tin'    => $this->settings->etims_taxpayer_pin,
             'dvcSrlNo' => $this->settings->etims_device_serial,
             'bhfId'  => $this->settings->etims_branch_id ?? '00',
@@ -114,7 +115,7 @@ class EtimsService
      */
     public function fetchStandardCodes(?string $lastReqDt = null): array
     {
-        return $this->post('/code/selectCodeList', [
+        return $this->post('/selectCodeList', [
             'lastReqDt' => $lastReqDt ?? '20000101000000',
         ]);
     }
@@ -124,7 +125,7 @@ class EtimsService
      */
     public function fetchItemClassifications(?string $lastReqDt = null): array
     {
-        return $this->post('/itemClass/selectItemsClass', [
+        return $this->post('/selectItemClsList', [
             'lastReqDt' => $lastReqDt ?? '20000101000000',
         ]);
     }
@@ -260,9 +261,9 @@ class EtimsService
         ->post($this->baseUrl . $path, $data);
 
         if ($response->failed()) {
-            throw new \RuntimeException(
-                "eTIMS HTTP error {$response->status()}: " . $response->body()
-            );
+            // KRA answers errors with an HTML page: keep only its text.
+            $text = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($response->body()))), 200);
+            throw new \RuntimeException("KRA eTIMS returned HTTP {$response->status()} for {$path}: {$text}");
         }
 
         return $response->json();

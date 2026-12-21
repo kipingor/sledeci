@@ -7,6 +7,8 @@ use Sledeci\Accounting\Models\Invoice;
 use Sledeci\KenyaTax\Services\EtimsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class EtimsController extends Controller
 {
@@ -94,28 +96,36 @@ class EtimsController extends Controller
     }
 
     /**
-     * Fetch standard codes from eTIMS (for item classification dropdowns).
+     * eTIMS standard codes page (sidebar: Accounting → eTIMS codes).
      */
-    public function standardCodes()
+    public function standardCodes(): InertiaResponse
     {
-        try {
-            $codes = $this->etims->fetchStandardCodes();
-            return response()->json($codes);
-        } catch (\Throwable $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
-        }
+        return $this->statusPage('eTIMS standard codes', fn () => $this->etims->fetchStandardCodes());
     }
 
     /**
-     * Test eTIMS connectivity.
+     * eTIMS connection check page (sidebar: Accounting → eTIMS connection).
      */
-    public function testConnection()
+    public function testConnection(): InertiaResponse
     {
-        try {
-            $result = $this->etims->testConnection();
-            return response()->json($result);
-        } catch (\Throwable $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        return $this->statusPage('eTIMS connection', fn () => $this->etims->testConnection());
+    }
+
+    /** Calls KRA only when eTIMS is switched on, and shows the answer or the error on one page. */
+    private function statusPage(string $title, \Closure $call): InertiaResponse
+    {
+        $enabled = (bool) config('kenya-tax.company_setting_model')::current()->etims_enabled;
+        $result = null;
+        $error = $enabled ? null : 'eTIMS is switched off. Turn it on in Company settings and enter your KRA PIN, branch ID and device serial number.';
+
+        if ($enabled) {
+            try {
+                $result = $call();
+            } catch (\Throwable $e) {
+                $error = $e->getMessage();
+            }
         }
+
+        return Inertia::render('etims/status', compact('title', 'result', 'error'));
     }
 }
