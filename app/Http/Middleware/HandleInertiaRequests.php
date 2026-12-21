@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user()?->loadMissing('roles'),
+                'access' => fn () => EnforceModuleAccess::navigationAccess($request->user()),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
