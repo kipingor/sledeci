@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-@include('pdf.partials.theme')
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.5pt; color: #1a1a2e; background: #fff; }

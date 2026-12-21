@@ -35,6 +35,13 @@ class CompanySetting extends Model
         'etims_auto_submit', 'etims_invoice_prefix',
         'etims_last_invoice_sequence', 'etims_last_sync_at', 'etims_metadata',
 
+        // Payment details shown on invoices / proposals
+        'bank_name', 'bank_branch', 'bank_account_name', 'bank_account_no', 'bank_swift',
+        'mpesa_paybill', 'mpesa_account', 'mpesa_till',
+
+        // Paystack online payments
+        'paystack_enabled', 'paystack_public_key', 'paystack_secret_key',
+
         // Financial defaults
         'default_currency', 'fiscal_year_start', 'date_format',
 
@@ -74,6 +81,13 @@ class CompanySetting extends Model
         'ai_gemini_key'                => 'encrypted',
         'ai_openai_key'                => 'encrypted',
         'ai_anthropic_key'             => 'encrypted',
+        'paystack_enabled'             => 'boolean',
+        'paystack_secret_key'          => 'encrypted',
+    ];
+
+    /** Secrets never go to the browser via toArray()/JSON. */
+    protected $hidden = [
+        'ai_gemini_key', 'ai_openai_key', 'ai_anthropic_key', 'paystack_secret_key',
     ];
 
     private const CACHE_KEY = 'company_settings';
@@ -126,6 +140,17 @@ class CompanySetting extends Model
     {
         $this->increment('etims_last_invoice_sequence');
         return $this->etims_last_invoice_sequence;
+    }
+
+    /** Paystack is switched on and has a secret key (from settings or PAYSTACK_SECRET_KEY). */
+    public function paystackReady(): bool
+    {
+        return (bool) $this->paystack_enabled && filled($this->paystackSecretKey());
+    }
+
+    public function paystackSecretKey(): ?string
+    {
+        return $this->paystack_secret_key ?: config('services.paystack.secret_key');
     }
 
     public function logoUrl(): ?string
@@ -203,7 +228,16 @@ class CompanySetting extends Model
             'country' => $this->company_country,
             'kra_pin' => $this->kra_pin,
             'vat_number' => $this->vat_number,
+            'bank_name' => $this->bank_name,
+            'bank_branch' => $this->bank_branch,
+            'bank_account_name' => $this->bank_account_name,
+            'bank_account_no' => $this->bank_account_no,
+            'bank_swift' => $this->bank_swift,
+            'mpesa_paybill' => $this->mpesa_paybill,
+            'mpesa_account' => $this->mpesa_account,
+            'mpesa_till' => $this->mpesa_till,
         ], fn ($v) => filled($v)), [
+            'paystack_enabled' => $this->paystackReady(),
             'vat_registered' => $this->vat_registered ?? ($base['vat_registered'] ?? false),
             'default_vat_rate' => $this->default_vat_rate ?? ($base['default_vat_rate'] ?? 16),
             'brand_color' => $primary,

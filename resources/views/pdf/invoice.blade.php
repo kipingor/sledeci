@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-@include('pdf.partials.theme')
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -318,7 +317,8 @@ table.lines tbody tr:last-child td { border-bottom: none; }
     @endif
 
     {{-- ── Payment details ── --}}
-    @if(!empty($company['bank_account_no']) || !empty($company['mpesa_paybill']))
+    @php $payUrl = \App\Support\InvoicePayLink::for($invoice, $company); @endphp
+    @if(!empty($company['bank_account_no']) || !empty($company['mpesa_paybill']) || !empty($company['mpesa_till']) || $payUrl)
     <div class="pay-box">
         <div class="pay-box-title">Payment Details</div>
         <div class="pay-grid">
@@ -352,6 +352,9 @@ table.lines tbody tr:last-child td { border-bottom: none; }
             </div>
             @endif
         </div>
+        @if($payUrl)
+        <div class="pay-field" style="margin-top:8px"><span>Pay online (card, M-Pesa, Airtel Money)</span><span><a href="{{ $payUrl }}" style="color:{{ $brandSoftText }}">Pay invoice {{ $invoice->number }} online</a></span></div>
+        @endif
     </div>
     @endif
 
