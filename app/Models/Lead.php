@@ -160,6 +160,12 @@ class Lead extends Model
 
     // ── Scopes ────────────────────────────────────────────────────────────────
 
+    /** Base query for lead lists: eager-loads the owner to avoid N+1 queries. */
+    public function scopeIndexQuery(Builder $query): Builder
+    {
+        return $query->with('owner');
+    }
+
     public function scopeStatus(Builder $query, LeadStatus $status): Builder
     {
         return $query->where('status', $status);
