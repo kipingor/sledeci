@@ -2,356 +2,152 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\LeadStatus;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Carbon\Carbon;
 use App\Models\Lead;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
 
+/**
+ * Lead analytics and team performance pages (sidebar: Leads → Lead analytics,
+ * Deals → Performance). Every figure comes from the leads table; nothing is
+ * estimated or hard-coded.
+ */
 class LeadAnalyticsController extends Controller
 {
-    /**
-     * Get analytics data for the dashboard
-     * 
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function getLeadAnalytics(Request $request)
+    public function getLeadAnalytics(Request $request): Response
     {
-        $request->validate([
-            'period' => 'sometimes|in:week,month,quarter,year',
-            'start_date' => 'sometimes|date',
-            'end_date' => 'sometimes|date|after:start_date',
-        ]);
-
-        $period = $request->input('period', 'month');
-        
-        // Calculate date range
-        $dateRange = $this->getDateRange($period, $request);
-        
-        $analytics = [
-            'totalLeads' => $this->getTotalLeads($request->user()),
-            'newLeadsThisMonth' => $this->getNewLeads($dateRange, $request->user()),
-            'conversionRate' => $this->getConversionRate($dateRange, $request->user()),
-            'averageLeadValue' => $this->getAverageLeadValue($request->user()),
-            'leadsByStatus' => $this->getLeadsByStatus($request->user()),
-            'leadsBySource' => $this->getLeadsBySource($request->user()),
-            'trendsData' => $this->getTrendsData($period, $request->user()),
-        ];
-
-        return response()->json($analytics);
-    }
-
-    /**
-     * Get total leads count
-     */
-    private function getTotalLeads($user)
-    {
-        $query = Lead::query();
-
-        if (!$user->isAdmin()) {
-            $query->where('owner_id', $user->id);
-        }
-
-        return $query->count();
-    }
-
-    /**
-     * Get new leads for the period
-     */
-    private function getNewLeads($dateRange, $user)
-    {
-        $query = Lead::whereBetween('created_at', [$dateRange['start'], $dateRange['end']]);
-
-        if (!$user->isAdmin()) {
-            $query->where('owner_id', $user->id);
-        }
-
-        return $query->count();
-    }
-
-    /**
-     * Calculate conversion rate
-     */
-    private function getConversionRate($dateRange, $user)
-    {
-        $query = Lead::whereBetween('created_at', [$dateRange['start'], $dateRange['end']]);
-
-        if (!$user->isAdmin()) {
-            $query->where('owner_id', $user->id);
-        }
-
-        $total = $query->count();
-        
-        if ($total === 0) {
-            return 0;
-        }
-
-        $converted = (clone $query)->where('status', 'won')->count();
-
-        return ($converted / $total) * 100;
-    }
-
-    /**
-     * Get average lead value
-     */
-    private function getAverageLeadValue($user)
-    {
-        $query = Lead::query();
-
-        if (!$user->isAdmin()) {
-            $query->where('owner_id', $user->id);
-        }
-
-        // Assuming you have an estimated_value field
-        // Adjust based on your actual schema
-        return $query->whereNotNull('estimated_value')
-            ->average('estimated_value') ?? 0;
-    }
-
-    /**
-     * Get leads grouped by status
-     */
-    private function getLeadsByStatus($user)
-    {
-        $query = Lead::query();
-
-        if (!$user->isAdmin()) {
-            $query->where('owner_id', $user->id);
-        }
-
-        $results = $query->select('status', DB::raw('count(*) as count'))
-            ->groupBy('status')
-            ->get();
-
-        $leadsByStatus = [];
-        foreach ($results as $result) {
-            $leadsByStatus[$result->status] = $result->count;
-        }
-
-        return $leadsByStatus;
-    }
-
-    /**
-     * Get leads grouped by source
-     */
-    private function getLeadsBySource($user)
-    {
-        $query = Lead::query();
-
-        if (!$user->isAdmin()) {
-            $query->where('owner_id', $user->id);
-        }
-
-        // Assuming you have a source field
-        // Adjust based on your actual schema
-        $results = $query->select('source', DB::raw('count(*) as count'))
-            ->groupBy('source')
-            ->get();
-
-        $leadsBySource = [];
-        foreach ($results as $result) {
-            $leadsBySource[$result->source ?? 'unknown'] = $result->count;
-        }
-
-        return $leadsBySource;
-    }
-
-    /**
-     * Get trends data over time
-     */
-    private function getTrendsData($period, $user)
-    {
-        $months = $this->getMonthsForPeriod($period);
-        $trendsData = [];
-
-        foreach ($months as $month) {
-            $start = Carbon::parse($month['start']);
-            $end = Carbon::parse($month['end']);
-
-            $query = Lead::whereBetween('created_at', [$start, $end]);
-
-            if (!$user->isAdmin()) {
-                $query->where('owner_id', $user->id);
-            }
-
-            $leads = $query->count();
-            $conversions = (clone $query)->where('status', 'won')->count();
-
-            $trendsData[] = [
-                'month' => $month['label'],
-                'leads' => $leads,
-                'conversions' => $conversions,
-            ];
-        }
-
-        return $trendsData;
-    }
-
-    /**
-     * Get date range based on period
-     */
-    private function getDateRange($period, $request)
-    {
-        if ($request->has('start_date') && $request->has('end_date')) {
-            return [
-                'start' => Carbon::parse($request->input('start_date')),
-                'end' => Carbon::parse($request->input('end_date')),
-            ];
-        }
-
-        $end = Carbon::now();
-        
-        switch ($period) {
-            case 'week':
-                $start = Carbon::now()->subWeek();
-                break;
-            case 'quarter':
-                $start = Carbon::now()->subQuarter();
-                break;
-            case 'year':
-                $start = Carbon::now()->subYear();
-                break;
-            case 'month':
-            default:
-                $start = Carbon::now()->subMonth();
-                break;
-        }
-
-        return [
-            'start' => $start,
-            'end' => $end,
-        ];
-    }
-
-    /**
-     * Get months for trend data
-     */
-    private function getMonthsForPeriod($period)
-    {
-        $months = [];
-        $count = match($period) {
-            'week' => 7,
-            'quarter' => 3,
-            'year' => 12,
-            default => 6, // month shows last 6 months
-        };
-
-        for ($i = $count - 1; $i >= 0; $i--) {
-            $date = Carbon::now()->subMonths($i);
-            $months[] = [
-                'start' => $date->copy()->startOfMonth(),
-                'end' => $date->copy()->endOfMonth(),
-                'label' => $date->format('M'),
-            ];
-        }
-
-        return $months;
-    }
-
-    /**
-     * Get detailed performance metrics
-     */
-    public function getPerformanceMetrics(Request $request)
-    {
+        [$period, $range] = $this->period($request);
         $user = $request->user();
-        $period = $request->input('period', 'month');
-        $dateRange = $this->getDateRange($period, $request);
 
-        return response()->json([
-            'responseTime' => $this->getAverageResponseTime($dateRange, $user),
-            'conversionTime' => $this->getAverageConversionTime($dateRange, $user),
-            'leadQuality' => $this->getLeadQualityScore($dateRange, $user),
-            'topPerformers' => $this->getTopPerformers($dateRange),
+        $total = $this->leads($user)->count();
+        $inRange = $this->leads($user)->whereBetween('created_at', $range);
+        $newCount = (clone $inRange)->count();
+        $wonCount = (clone $inRange)->where('status', LeadStatus::WON->value)->count();
+
+        return Inertia::render('analytics/leads', [
+            'period' => $period,
+            'analytics' => [
+                'totalLeads' => $total,
+                'newLeads' => $newCount,
+                'conversionRate' => $newCount ? round($wonCount / $newCount * 100, 1) : 0,
+                'averageLeadValue' => round((float) $this->leads($user)->whereNotNull('estimated_value')->avg('estimated_value'), 2),
+                'leadsByStatus' => $this->countBy($user, 'status', fn ($v) => LeadStatus::tryFrom((string) $v)?->label() ?? (string) $v),
+                // Leads have no "source" column: `type` (document / conversation) is where they came from.
+                'leadsBySource' => $this->countBy($user, 'type', fn ($v) => $v ? ucfirst((string) $v) : 'Unknown'),
+                'trendsData' => $this->trends($user),
+            ],
         ]);
     }
 
-    /**
-     * Get average response time (time to first contact)
-     */
-    private function getAverageResponseTime($dateRange, $user)
+    public function getPerformanceMetrics(Request $request): Response
     {
-        // This would require tracking of first contact timestamp
-        // Placeholder implementation
-        return [
-            'hours' => 4.2,
-            'improved' => true,
-            'change' => -12.5, // Negative = faster response
-        ];
-    }
+        [$period, $range] = $this->period($request);
+        $user = $request->user();
 
-    /**
-     * Get average time to convert lead
-     */
-    private function getAverageConversionTime($dateRange, $user)
-    {
-        $query = Lead::whereBetween('created_at', [$dateRange['start'], $dateRange['end']])
-            ->where('status', 'won')
-            ->whereNotNull('converted_at');
-
-        if (!$user->isAdmin()) {
-            $query->where('owner_id', $user->id);
-        }
-
-        $averageDays = $query->selectRaw('AVG(DATEDIFF(converted_at, created_at)) as avg_days')
-            ->value('avg_days');
-
-        return [
-            'days' => round($averageDays ?? 0, 1),
-            'improved' => true,
-            'change' => -8.3,
-        ];
-    }
-
-    /**
-     * Calculate lead quality score
-     */
-    private function getLeadQualityScore($dateRange, $user)
-    {
-        // Quality score based on conversion rate, engagement, etc.
-        $conversionRate = $this->getConversionRate($dateRange, $user);
-        
-        // Simplified quality score (0-100)
+        $inRange = $this->leads($user)->whereBetween('created_at', $range);
+        $newCount = (clone $inRange)->count();
+        $won = (clone $inRange)->where('status', LeadStatus::WON->value)->whereNotNull('won_at')->toBase()->get(['created_at', 'won_at']);
+        $contacted = (clone $inRange)->whereNotNull('contacted_at')->toBase()->get(['created_at', 'contacted_at']);
+        $wonCount = (clone $inRange)->where('status', LeadStatus::WON->value)->count();
+        $conversionRate = $newCount ? $wonCount / $newCount * 100 : 0;
         $qualityScore = min(100, $conversionRate * 3);
 
-        return [
-            'score' => round($qualityScore, 1),
-            'grade' => $this->getQualityGrade($qualityScore),
-            'improved' => true,
-            'change' => 5.2,
-        ];
+        return Inertia::render('analytics/performance', [
+            'period' => $period,
+            'metrics' => [
+                'responseHours' => $this->averageGap($contacted, 'contacted_at', 3600),
+                'conversionDays' => $this->averageGap($won, 'won_at', 86400),
+                'leadQuality' => ['score' => round($qualityScore, 1), 'grade' => $this->grade($qualityScore)],
+                'topPerformers' => $user->isAdmin() ? $this->topPerformers($range) : [],
+            ],
+        ]);
     }
 
-    /**
-     * Get quality grade from score
-     */
-    private function getQualityGrade($score)
+    private function leads(User $user): Builder
     {
-        if ($score >= 90) return 'A+';
-        if ($score >= 80) return 'A';
-        if ($score >= 70) return 'B';
-        if ($score >= 60) return 'C';
-        if ($score >= 50) return 'D';
-        return 'F';
+        return Lead::query()->when(! $user->isAdmin(), fn ($q) => $q->where('owner_id', $user->id));
     }
 
-    /**
-     * Get top performing team members
-     */
-    private function getTopPerformers($dateRange)
+    /** @return array{0: string, 1: array{0: Carbon, 1: Carbon}} */
+    private function period(Request $request): array
     {
-        return Lead::whereBetween('created_at', [$dateRange['start'], $dateRange['end']])
-            ->select('owner_id', DB::raw('count(*) as leads_count'))
-            ->with('owner:id,name')
-            ->groupBy('owner_id')
+        $period = $request->validate(['period' => 'sometimes|in:week,month,quarter,year'])['period'] ?? 'month';
+        $start = match ($period) {
+            'week' => now()->subWeek(),
+            'quarter' => now()->subQuarter(),
+            'year' => now()->subYear(),
+            default => now()->subMonth(),
+        };
+
+        return [$period, [$start, now()]];
+    }
+
+    /** Counts per raw column value, read without model casts (status is an enum cast). */
+    private function countBy(User $user, string $column, callable $label): array
+    {
+        return $this->leads($user)->toBase()
+            ->select($column, DB::raw('count(*) as total'))
+            ->groupBy($column)
+            ->get()
+            ->mapWithKeys(fn ($row) => [$label($row->{$column}) => (int) $row->total])
+            ->all();
+    }
+
+    private function trends(User $user): array
+    {
+        return collect(range(5, 0))->map(function (int $ago) use ($user) {
+            $month = now()->subMonthsNoOverflow($ago);
+            $q = $this->leads($user)->whereBetween('created_at', [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()]);
+
+            return [
+                'month' => $month->format('M'),
+                'leads' => (clone $q)->count(),
+                'conversions' => (clone $q)->where('status', LeadStatus::WON->value)->count(),
+            ];
+        })->all();
+    }
+
+    /** Average time from created_at to $column, in units of $seconds; null when there is no data. */
+    private function averageGap($rows, string $column, int $seconds): ?float
+    {
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        $avg = $rows->avg(fn ($r) => max(0, Carbon::parse($r->{$column})->getTimestamp() - Carbon::parse($r->created_at)->getTimestamp()));
+
+        return round($avg / $seconds, 1);
+    }
+
+    private function topPerformers(array $range): array
+    {
+        return Lead::query()->toBase()
+            ->leftJoin('users', 'users.id', '=', 'leads.owner_id')
+            ->whereBetween('leads.created_at', $range)
+            ->groupBy('leads.owner_id', 'users.name')
+            ->select('users.name', DB::raw('count(*) as leads_count'), DB::raw("sum(case when leads.status = 'won' then 1 else 0 end) as won_count"))
             ->orderByDesc('leads_count')
             ->limit(5)
             ->get()
-            ->map(function ($item): array {
-                return [
-                    'name' => $item->owner->name,
-                    'leads' => $item->leads_count,
-                ];
-            });
+            ->map(fn ($r) => ['name' => $r->name ?? 'Unassigned', 'leads' => (int) $r->leads_count, 'won' => (int) $r->won_count])
+            ->all();
+    }
+
+    private function grade(float $score): string
+    {
+        return match (true) {
+            $score >= 90 => 'A+',
+            $score >= 80 => 'A',
+            $score >= 70 => 'B',
+            $score >= 60 => 'C',
+            $score >= 50 => 'D',
+            default => 'F',
+        };
     }
 }
