@@ -72,7 +72,7 @@ class ProcessLeadDocument implements ShouldQueue
 
         try {
             $prompt = "Summarize the following document into a concise summary (3-6 bullet points) and extract any clear requirements or action items.\n\nDocument:\n" . mb_substr($text, 0, 30000);
-            $summary = $client->chat($prompt, ['max_tokens' => 500, 'temperature' => 0.2]);
+            $summary = $client->chat($prompt, ['max_tokens' => 500, 'temperature' => 0.2, 'tier' => 'fast']);
 
             $document->ai_summary = [
                 'summary' => trim($summary),
