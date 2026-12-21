@@ -128,6 +128,8 @@ export const navGroups: NavGroup[] = [
                     page('Tenders', web.tenders.index().url, 'tenders'),
                     page('RFPs', web.rfps.index().url, 'rfps'),
                     page('Trade documents', web.tradeDocuments.index().url, 'trade-documents'),
+                    // Admin-only by route middleware, like Company settings.
+                    page('Agent settings', '/settings/tender-agent', '@admin'),
                 ],
             },
         ],
