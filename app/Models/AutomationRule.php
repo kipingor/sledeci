@@ -6,7 +6,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Mail\WorkflowEmail;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class AutomationRule extends Model
 {
@@ -180,20 +183,107 @@ class AutomationRule extends Model
 
     /**
      * Send email action.
+     *
+     * @return array<string, mixed>
      */
-    protected function sendEmailAction($triggerable): array
+    protected function sendEmailAction(Lead|Opportunity $triggerable): array
     {
-        // TODO: Implement email sending
-        return ['email_sent' => true];
+        $email = $this->emailParams($triggerable);
+
+        Mail::to($email['to'])->send(new WorkflowEmail(
+            $email['subject'],
+            $email['body'],
+            $triggerable instanceof Lead ? $triggerable : $triggerable->lead,
+        ));
+
+        return ['email_sent' => true, 'to' => $email['to'], 'subject' => $email['subject']];
     }
 
     /**
      * Create task action.
+     *
+     * @return array<string, mixed>
      */
-    protected function createTaskAction($triggerable): array
+    protected function createTaskAction(Lead|Opportunity $triggerable): array
     {
-        // TODO: Implement task creation
-        return ['task_created' => true];
+        $task = Task::create($this->taskAttributes($triggerable));
+
+        return ['task_id' => $task->id, 'task_title' => $task->title, 'project_id' => $task->project_id];
+    }
+
+    /**
+     * Resolve recipient, subject and body for the send_email action.
+     *
+     * @return array{to: string, subject: string, body: string}
+     */
+    protected function emailParams(Lead|Opportunity $triggerable): array
+    {
+        $config = $this->action_config;
+
+        $to = isset($config['to'])
+            ? $this->replaceVariables($config['to'], $triggerable)
+            : (($triggerable instanceof Opportunity ? $triggerable->contact_email : null) ?? $triggerable->owner?->email);
+
+        if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            throw new \InvalidArgumentException('send_email: no valid recipient address (got "'.($to ?? '').'")');
+        }
+
+        return [
+            'to' => $to,
+            'subject' => $this->replaceVariables($config['subject'] ?? $this->name, $triggerable),
+            'body' => $this->replaceVariables($config['body'] ?? '', $triggerable),
+        ];
+    }
+
+    /**
+     * Resolve the attributes of the task the create_task action makes.
+     *
+     * @return array<string, mixed>
+     */
+    protected function taskAttributes(Lead|Opportunity $triggerable): array
+    {
+        $config = $this->action_config;
+
+        // Tasks always belong to a project, so the rule must name one.
+        if (empty($config['project_id']) || ! Project::whereKey($config['project_id'])->exists()) {
+            throw new \InvalidArgumentException('create_task: action_config.project_id must name an existing project');
+        }
+
+        $priority = $config['priority'] ?? 'medium';
+        $priority = $priority === 'critical' ? 'high' : $priority;
+
+        return [
+            'project_id' => $config['project_id'],
+            'title' => $this->replaceVariables($config['title'] ?? $this->name, $triggerable),
+            'description' => isset($config['description'])
+                ? $this->replaceVariables($config['description'], $triggerable)
+                : null,
+            'priority' => in_array($priority, ['low', 'medium', 'high'], true) ? $priority : 'medium',
+            'status' => 'todo',
+            'assigned_to' => $config['assigned_to'] ?? $triggerable->owner_id,
+            'due_date' => isset($config['due_in_days']) ? now()->addDays((int) $config['due_in_days']) : null,
+        ];
+    }
+
+    /**
+     * Describe what the action would do for this triggerable, without doing it.
+     *
+     * @return array<string, mixed>
+     */
+    public function preview(Lead|Opportunity $triggerable): array
+    {
+        $config = $this->action_config;
+
+        return match ($this->action_type) {
+            'create_project' => [
+                'name' => $this->replaceVariables($config['name_template'] ?? '{lead.title} - Project', $triggerable),
+                'description' => $this->replaceVariables($config['description_template'] ?? 'Project for {lead.title}', $triggerable),
+                'template_id' => $config['template_id'] ?? null,
+            ],
+            'send_email' => $this->emailParams($triggerable),
+            'create_task' => $this->taskAttributes($triggerable),
+            default => throw new \InvalidArgumentException("Unknown action type: {$this->action_type}"),
+        };
     }
 
     /**
@@ -206,12 +296,14 @@ class AutomationRule extends Model
             $modelName = $matches[1];
             $field = $matches[2];
 
-            // Get the actual model value
-            if ($modelName === 'lead' && $model instanceof Lead) {
-                return $model->{$field} ?? $matches[0];
+            // {lead.x} on a Lead, {opportunity.x} on an Opportunity
+            if ($modelName !== Str::snake(class_basename($model))) {
+                return $matches[0];
             }
 
-            return $matches[0];
+            $value = $model->{$field};
+
+            return (string) ($value instanceof \BackedEnum ? $value->value : ($value ?? $matches[0]));
         }, $text);
     }
 }

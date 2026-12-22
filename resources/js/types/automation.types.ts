@@ -164,10 +164,12 @@ export type ActionConfig = {
         body: string;
     };
     create_task: {
+        project_id: number;
         title: string;
         description?: string;
         priority?: string;
         assigned_to?: number;
+        due_in_days?: number;
     };
     send_notification: {
         user_id: number;
