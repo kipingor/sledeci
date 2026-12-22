@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DeliveryController;
 use App\Http\Controllers\Web\MailgunWebhookController;
@@ -13,6 +14,9 @@ Route::post('/webhooks/mailgun/inbound', [MailgunWebhookController::class, 'inbo
     ->name('webhooks.mailgun.inbound')
     ->withoutMiddleware(['web', 'auth', 'verified']);
 
+
+// ── Public company logo (for app, emails, and auth pages) ──────────────────
+Route::get('/brand/logo', [CompanySettingsController::class, 'logo'])->name('brand.logo');
 
 // ── Public website: home, about, solutions, terms, contact, careers ─────────
 require __DIR__.'/site.php';

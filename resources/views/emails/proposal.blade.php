@@ -7,10 +7,10 @@
 <style>
   body { margin: 0; padding: 0; background: #f4f4f5; font-family: Arial, Helvetica, sans-serif; }
   .wrapper { max-width: 580px; margin: 32px auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-  .header  { background: #111827; padding: 28px 32px; }
-  .header h1 { margin: 0; color: #F59E0B; font-size: 20px; font-weight: bold; }
-  .header p  { margin: 4px 0 0; color: #9ca3af; font-size: 13px; }
-  .accent  { height: 4px; background: #F59E0B; }
+  .header  { background: {{ $brandDark }}; padding: 28px 32px; }
+  .header h1 { margin: 0; color: {{ $brandOnDark }}; font-size: 20px; font-weight: bold; }
+  .header p  { margin: 4px 0 0; color: {{ $brandOnDarkMuted }}; font-size: 13px; }
+  .accent  { height: 4px; background: {{ $brandColor }}; }
   .body    { padding: 28px 32px; color: #374151; font-size: 14px; line-height: 1.6; }
   .meta    { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 14px 18px; margin: 18px 0; font-size: 13px; }
   .meta p  { margin: 3px 0; }
@@ -21,6 +21,9 @@
 <body>
 <div class="wrapper">
   <div class="header">
+    @if(!empty($brandLogoUrl))
+    <img src="{{ url($brandLogoUrl) }}" alt="{{ $company['name'] ?? '' }}" style="display:block;max-height:36px;max-width:140px;margin:0 0 10px;">
+    @endif
     <h1>{{ $company['name'] }}</h1>
     <p>Proposal Submission</p>
   </div>
@@ -28,8 +31,8 @@
   <div class="body">
     <p>Dear {{ $proposal->lead?->title ?? $proposal->opportunity?->title ?? 'Valued Client' }},</p>
 
-    @if(!empty($message))
-    <p>{{ $message }}</p>
+    @if(!empty($customMessage))
+    <p>{{ $customMessage }}</p>
     @else
     <p>
       Please find attached our proposal: <strong>{{ $proposal->title }}</strong>.
@@ -46,10 +49,12 @@
       <p><span>Prepared by</span> {{ $company['name'] }}</p>
     </div>
 
+    @include('emails.partials.payment-details', ['company' => $company, 'reference' => null])
+
     <p style="font-size:13px;color:#6b7280">
       The full proposal is attached as a PDF. Please review it at your convenience.
       If you have any questions, contact us at
-      <a href="mailto:{{ $company['email'] }}" style="color:#F59E0B">{{ $company['email'] }}</a>.
+      <a href="mailto:{{ $company['email'] }}" style="color:{{ $brandSoftText }}">{{ $company['email'] }}</a>.
     </p>
 
     <p>Kind regards,<br><strong>{{ $company['name'] }}</strong></p>

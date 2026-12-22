@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user()?->loadMissing('roles'),
+                'access' => fn () => EnforceModuleAccess::navigationAccess($request->user()),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
@@ -49,6 +50,13 @@ class HandleInertiaRequests extends Middleware
                 'bulkResult' => fn () => $request->session()->get('bulkResult'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'disabledModules' => function () {
+                try {
+                    return CompanySetting::current()->disabled_modules ?? [];
+                } catch (\Throwable) {
+                    return [];
+                }
+            },
             'brand' => function () {
                 try {
                     return CompanySetting::current()->brandPalette();
@@ -59,6 +67,8 @@ class HandleInertiaRequests extends Middleware
                         'accent' => null,
                         'logo_url' => null,
                         'theme_from_logo' => true,
+                        'company_name' => config('company.name'),
+                        'on_website' => false,
                     ];
                 }
             },

@@ -19,6 +19,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
+use App\Support\DocumentTheme;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -44,6 +46,11 @@ class AppServiceProvider extends ServiceProvider
 
         Lead::observe(LeadObserver::class);
         LeadDocument::observe(LeadDocumentObserver::class);
+
+        View::composer(DocumentTheme::VIEWS, function ($view) {
+            $company = $view->getData()['company'] ?? [];
+            $view->with(DocumentTheme::vars(is_array($company) ? $company : []));
+        });
     }
 
     protected function configureRateLimiting(): void

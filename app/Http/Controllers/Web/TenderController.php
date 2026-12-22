@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Web;
 use App\Support\SqlOrder;
 use App\Http\Controllers\Controller;
 use App\Jobs\AnalyzeTenderJob;
+use App\Jobs\DraftTenderBidJob;
 use App\Models\CompanySetting;
 use App\Models\Tender;
+use App\Services\ActivityService;
 use App\Services\MakerCheckerService;
 use App\Services\Tender\TenderAgentService;
 use App\Support\AiProviderTimeout;
@@ -32,6 +34,8 @@ class TenderController extends Controller
 
         if ($status = $request->get('status')) {
             $query->where('status', $status);
+        } else {
+            $query->where('status', '!=', 'dismissed');
         }
         if ($search = $request->get('search')) {
             $query->where(
@@ -43,7 +47,7 @@ class TenderController extends Controller
         }
 
         $paginator = $query
-            ->orderByRaw(SqlOrder::byList('status', ['reviewing', 'drafting', 'submitted', 'won', 'lost', 'withdrawn']))
+            ->orderByRaw(SqlOrder::byList('status', ['found', 'reviewing', 'drafting', 'submitted', 'won', 'lost', 'withdrawn']))
             ->orderBy('submission_deadline')
             ->paginate(20)->withQueryString();
 
@@ -61,6 +65,7 @@ class TenderController extends Controller
         ];
 
         $counts = [
+            'found'     => Tender::where('owner_id', Auth::id())->where('status', 'found')->count(),
             'reviewing' => Tender::where('owner_id', Auth::id())->where('status', 'reviewing')->count(),
             'drafting'  => Tender::where('owner_id', Auth::id())->where('status', 'drafting')->count(),
             'submitted' => Tender::where('owner_id', Auth::id())->where('status', 'submitted')->count(),
@@ -303,6 +308,30 @@ class TenderController extends Controller
     }
 
     // ── Status Transitions ─────────────────────────────────────────────────────
+
+    /** Owner approves a tender the agent found: it moves into the bid flow and the agent drafts. */
+    public function pursue(Tender $tender)
+    {
+        $this->authorize('update', $tender);
+        abort_unless($tender->status === 'found', 422, 'Only tenders found by the agent can be pursued.');
+
+        $tender->update(['status' => 'reviewing']);
+        ActivityService::log('agent_pursued', $tender);
+        DraftTenderBidJob::dispatch($tender);
+
+        return back()->with('success', 'Pursuing. The agent is drafting the bid documents.');
+    }
+
+    public function dismiss(Tender $tender)
+    {
+        $this->authorize('update', $tender);
+        abort_unless($tender->status === 'found', 422, 'Only tenders found by the agent can be dismissed.');
+
+        $tender->update(['status' => 'dismissed']);
+        ActivityService::log('agent_dismissed', $tender);
+
+        return back()->with('success', 'Dismissed.');
+    }
 
     public function submit(Tender $tender)
     {

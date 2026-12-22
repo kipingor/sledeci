@@ -100,6 +100,7 @@ class LeadAnalysisService
                 $summary = $this->client->chat($prompt, [
                     'max_tokens' => 500,
                     'temperature' => 0.2,
+                    'tier' => 'fast',
                 ]);
 
                 $doc->ai_summary = [

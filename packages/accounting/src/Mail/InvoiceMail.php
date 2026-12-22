@@ -24,12 +24,13 @@ class InvoiceMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $company = config('company.name');
-        $subject = "Invoice {$this->invoice->number} from {$company}";
+        $company = $this->documentCompany();
+        $name = $company['name'] ?? config('app.name');
+        $subject = "Invoice {$this->invoice->number} from {$name}";
 
         return new Envelope(
             subject: $subject,
-            replyTo: [config('company.email')],
+            replyTo: filled($company['email'] ?? null) ? [$company['email']] : [],
         );
     }
 
@@ -39,8 +40,8 @@ class InvoiceMail extends Mailable implements ShouldQueue
             view: 'emails.invoice',
             with: [
                 'invoice'  => $this->invoice,
-                'company'  => config('company'),
-                'message'  => $this->message,
+                'company'  => $this->documentCompany(),
+                'customMessage'  => $this->message, // "$message" is reserved for the mail Message in views
             ],
         );
     }
@@ -50,7 +51,7 @@ class InvoiceMail extends Mailable implements ShouldQueue
         // Generate the invoice PDF in memory and attach it
         $pdf = Pdf::loadView('pdf.invoice', [
             'invoice' => $this->invoice,
-            'company' => config('company'),
+            'company' => $this->documentCompany(),
         ])->setPaper('a4', 'portrait');
 
         return [
@@ -59,5 +60,13 @@ class InvoiceMail extends Mailable implements ShouldQueue
                 "{$this->invoice->number}.pdf"
             )->withMime('application/pdf'),
         ];
+    }
+
+    /** @return array<string, mixed> */
+    private function documentCompany(): array
+    {
+        return class_exists(\App\Models\CompanySetting::class)
+            ? \App\Models\CompanySetting::current()->documentCompany()
+            : config('company');
     }
 }

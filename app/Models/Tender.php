@@ -14,6 +14,7 @@ class Tender extends Model
     protected $fillable = [
         'owner_id', 'lead_id', 'opportunity_id', 'project_id',
         'title', 'reference_number', 'issuer',
+        'source', 'external_ref', 'source_url', 'fit_score', 'fit_reasons',
         'document_path', 'document_name', 'analysis_status',
         'status', 'approval_status',
         'submitted_by', 'approved_by',
@@ -38,6 +39,7 @@ class Tender extends Model
         'generated_documents'    => 'array',
         'agent_conversation'     => 'array',
         'metadata'               => 'array',
+        'fit_reasons'            => 'array',
     ];
 
     // ── Relationships ──────────────────────────────────────────────────────────

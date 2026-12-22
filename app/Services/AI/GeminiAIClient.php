@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Log;
 /**
  * Google Gemini (Generative Language API) client.
  *
- * Free-tier friendly models (as of 2026): gemini-2.0-flash, gemini-1.5-flash,
- * gemini-1.5-flash-8b. Get a key at https://aistudio.google.com/apikey
+ * Chat model comes from GEMINI_MODEL (config services.gemini.model).
+ * Get a key at https://aistudio.google.com/apikey
  *
  * Docs: https://ai.google.dev/gemini-api/docs
  */
@@ -20,10 +20,11 @@ class GeminiAIClient implements AiClientInterface
 
     protected string $baseUrl = 'https://generativelanguage.googleapis.com/v1beta';
 
-    /** Default chat model — Flash is the free-tier workhorse. */
-    protected string $defaultModel = 'gemini-2.0-flash';
+    /** Fallback chat model when GEMINI_MODEL is unset. gemini-2.0-flash was shut down on 2026-06-01. */
+    protected string $defaultModel = 'gemini-3.8-flash';
 
-    protected string $defaultEmbeddingModel = 'text-embedding-004';
+    /** Fallback embedding model. text-embedding-004 was shut down on 2026-01-14. */
+    protected string $defaultEmbeddingModel = 'gemini-embedding-2';
 
     protected int $timeout = 60;
 
@@ -34,6 +35,10 @@ class GeminiAIClient implements AiClientInterface
 
         if ($model = config('services.gemini.model')) {
             $this->defaultModel = $model;
+        }
+
+        if ($embeddingModel = config('services.gemini.embedding_model')) {
+            $this->defaultEmbeddingModel = $embeddingModel;
         }
     }
 
@@ -257,12 +262,11 @@ class GeminiAIClient implements AiClientInterface
         } catch (\Throwable $e) {
             Log::warning('Gemini listModels failed', ['error' => $e->getMessage()]);
 
-            return [
-                'gemini-2.0-flash',
-                'gemini-1.5-flash',
-                'gemini-1.5-flash-8b',
-                'gemini-1.5-pro',
-            ];
+            return array_values(array_unique([
+                $this->defaultModel,
+                'gemini-3.8-flash',
+                'gemini-3.5-flash-lite',
+            ]));
         }
     }
 

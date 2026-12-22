@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\CompanySetting;
 use Sledeci\Accounting\Models\Invoice;
 use App\Models\TradeDocument;
 use Illuminate\Http\Request;
@@ -165,16 +166,16 @@ class TradeDocumentController extends Controller
         $tradeDocument->load('invoice:id,number', 'creator:id,name');
 
         $view = match ($tradeDocument->type) {
-            'certificate_of_origin' => 'pdf.trade.certificate-of-origin',
-            'customs_declaration'   => 'pdf.trade.customs-declaration',
-            'proforma_invoice'      => 'pdf.trade.proforma-invoice',
-            'packing_list'          => 'pdf.trade.packing-list',
+            'certificate_of_origin' => 'pdf.certificate-of-origin',
+            'customs_declaration'   => 'pdf.customs-declarations',
+            'proforma_invoice'      => 'pdf.proforma-invoice',
+            'packing_list'          => 'pdf.packing-list',
         };
 
         $pdf = app('dompdf.wrapper');
         $pdf->loadView($view, [
             'document' => $tradeDocument,
-            'company'  => config('company'),
+            'company'  => CompanySetting::current()->documentCompany(),
         ]);
         $pdf->setPaper('a4', 'portrait');
 
