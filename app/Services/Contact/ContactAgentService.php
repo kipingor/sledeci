@@ -82,7 +82,7 @@ Rules:
 Return ONLY the email body.
 PROMPT;
 
-        $draft = $this->ai->chat($prompt, ['max_tokens' => 350, 'temperature' => 0.7]);
+        $draft = $this->ai->chat($prompt, ['max_tokens' => 350, 'temperature' => 0.7, 'tier' => 'fast']);
         $contact->update(['ai_email_draft' => $draft]);
         return $draft;
     }
@@ -217,7 +217,7 @@ Rules:
 Return ONLY the email body.
 PROMPT;
 
-        return $this->ai->chat($prompt, ['max_tokens' => 350, 'temperature' => 0.7]);
+        return $this->ai->chat($prompt, ['max_tokens' => 350, 'temperature' => 0.7, 'tier' => 'fast']);
     }
 
     private function buildFollowUpSchedule(Contact $contact, array $context): array

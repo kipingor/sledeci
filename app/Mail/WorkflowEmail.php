@@ -2,13 +2,13 @@
 
 namespace App\Mail;
 
+use App\Models\CompanySetting;
+use App\Models\Lead;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Lead;
 
 class WorkflowEmail extends Mailable
 {
@@ -21,7 +21,8 @@ class WorkflowEmail extends Mailable
         public string $emailSubject,
         public string $body,
         public Lead $lead
-    ) {}
+    ) {
+    }
 
     /**
      * Get the message envelope.
@@ -44,6 +45,7 @@ class WorkflowEmail extends Mailable
                 'subject' => $this->emailSubject,
                 'body' => $this->body,
                 'lead' => $this->lead,
+                'company' => CompanySetting::current()->documentCompany(),
             ],
         );
     }

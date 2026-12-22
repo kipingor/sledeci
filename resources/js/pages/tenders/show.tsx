@@ -30,6 +30,8 @@ interface ChatMessage   { role: 'user' | 'assistant'; content: string; created_a
 interface Tender {
     id: number; title: string; issuer?: string; reference_number?: string;
     status: string; approval_status: string;
+    source?: string | null; source_url?: string | null; fit_score?: number | null; fit_reasons?: string[] | null;
+    metadata?: { category?: string; method?: string; submission?: string; is_agpo?: boolean; tender_fee?: string | number } | null;
     submission_deadline?: string; submitted_at?: string;
     estimated_value?: number; currency: string; document_name?: string;
     analysis_status?: 'pending' | 'processing' | 'completed' | 'failed' | null;
@@ -59,6 +61,8 @@ interface Props {
 
 // ── Config ─────────────────────────────────────────────────────────────────────
 const STATUS: Record<string, { label: string; dot: string; pill: string }> = {
+    found:     { label: 'Found by agent', dot: 'bg-sky-500', pill: 'bg-sky-50 text-sky-700 ring-sky-200' },
+    dismissed: { label: 'Dismissed',  dot: 'bg-zinc-400',    pill: 'bg-zinc-50 text-zinc-500 ring-zinc-200' },
     reviewing: { label: 'Reviewing',  dot: 'bg-blue-500',    pill: 'bg-blue-50 text-blue-700 ring-blue-200' },
     drafting:  { label: 'Drafting',   dot: 'bg-amber-500',   pill: 'bg-amber-50 text-amber-700 ring-amber-200' },
     submitted: { label: 'Submitted',  dot: 'bg-violet-500',  pill: 'bg-violet-50 text-violet-700 ring-violet-200' },
@@ -382,6 +386,35 @@ export default function TenderShow({ tender, pendingApproval, makerCheckerActive
             <Head title={tender.title} />
             <div className="space-y-5 p-6">
 
+                {tender.source && tender.fit_score != null && (
+                    <Alert>
+                        <Sparkles className="h-4 w-4" />
+                        <AlertTitle>Found by the tender agent: fit {tender.fit_score}/100</AlertTitle>
+                        <AlertDescription>
+                            {!!tender.fit_reasons?.length && (
+                                <ul className="list-disc pl-4">{tender.fit_reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+                            )}
+                            <p className="mt-1 text-xs">
+                                {[tender.metadata?.category, tender.metadata?.method, tender.metadata?.submission && `Submission: ${tender.metadata.submission}`, tender.metadata?.is_agpo && 'AGPO reserved']
+                                    .filter(Boolean).join(' · ')}
+                                {tender.source_url && <> · <a href={tender.source_url} target="_blank" rel="noreferrer" className="underline">Tender document</a></>}
+                            </p>
+                        </AlertDescription>
+                    </Alert>
+                )}
+                {tender.analysis_status === 'failed' && (
+                    <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>The AI analysis did not run</AlertTitle>
+                        <AlertDescription>
+                            Check that an AI provider is set up in <Link href="/settings/ai" className="underline">Settings &gt; AI</Link>, then try again.
+                            <Button size="sm" variant="outline" className="mt-2 w-fit gap-1.5" onClick={() => router.post(`/tenders/${tender.id}/reanalyze`)}>
+                                <RefreshCw className="h-3.5 w-3.5" /> Re-analyse
+                            </Button>
+                        </AlertDescription>
+                    </Alert>
+                )}
+
                 {/* Record header */}
                 <div className="bg-card border border-border rounded-xl overflow-hidden">
                     <div className="px-6 py-5 flex flex-col md:flex-row md:items-start gap-4">
@@ -406,6 +439,16 @@ export default function TenderShow({ tender, pendingApproval, makerCheckerActive
                             {tender.issuer && <p className="text-sm text-muted-foreground mt-0.5">{tender.issuer}</p>}
                         </div>
                         <div className="flex flex-wrap gap-2 shrink-0">
+                            {tender.status === 'found' && (
+                                <>
+                                    <Button size="sm" onClick={() => router.post(`/tenders/${tender.id}/pursue`)} className="gap-1.5">
+                                        <ArrowRight className="h-3.5 w-3.5" /> Pursue
+                                    </Button>
+                                    <Button size="sm" variant="outline" onClick={() => router.post(`/tenders/${tender.id}/dismiss`)}>
+                                        Dismiss
+                                    </Button>
+                                </>
+                            )}
                             {tender.status === 'drafting' && (
                                 <Button size="sm" onClick={submitTender}
                                     className={cn('gap-1.5', blockedByApproval

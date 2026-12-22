@@ -73,7 +73,7 @@ class InvoiceFinancingService
         }
 
         // ── DSO (Days Sales Outstanding) — rolling 90-day ────────────────
-        $dso = $this->computeDso(90);
+        $dso = $this->computeDso($totalOutstanding, 90);
 
         // ── Collection efficiency ─────────────────────────────────────────
         $since90 = $now->copy()->subDays(90);
@@ -109,12 +109,14 @@ class InvoiceFinancingService
         $paymentBehaviour = $this->computePaymentBehaviour();
 
         // ── Financing score ───────────────────────────────────────────────
-        $score = $this->computeFinancingScore(
+        $breakdown = $this->scoreBreakdown(
             dso:                  $dso,
             collectionEfficiency: $collectionEfficiency,
-            pctCurrent:           $totalOutstanding > 0 ? ($aged['0_30']['total'] / $totalOutstanding) * 100 : 0,
+            // With nothing outstanding the whole book is current and nothing is 90+ days late.
+            pctCurrent:           $totalOutstanding > 0 ? ($aged['0_30']['total'] / $totalOutstanding) * 100 : 100,
             pct90Plus:            $totalOutstanding > 0 ? ($aged['90plus']['total'] / $totalOutstanding) * 100 : 0,
         );
+        $score = max(0, min(100, array_sum(array_column($breakdown, 'points'))));
 
         // ── Financing eligibility summary ─────────────────────────────────
         $eligibleReceivables = $aged['0_30']['total'] + $aged['31_60']['total'];
@@ -133,7 +135,10 @@ class InvoiceFinancingService
                 'score_label'          => $this->scoreLabel($score),
                 'estimated_facility'   => $estimatedFacility,
                 'advance_rate_pct'     => $advanceRate * 100,
+                // No invoices issued in 90 days: DSO and collection efficiency cannot be measured yet.
+                'has_recent_billing'   => $billed90 > 0,
             ],
+            'score_breakdown'      => $breakdown,
             'aged_receivables'     => $aged,
             'debtor_concentration' => $debtorConcentration,
             'payment_behaviour'    => $paymentBehaviour,
@@ -143,20 +148,19 @@ class InvoiceFinancingService
 
     // ── DSO Calculation ───────────────────────────────────────────────────
 
-    private function computeDso(int $days = 90): float
+    /**
+     * DSO = what customers owe you now ÷ what you bill per day (last $days days).
+     * With nothing billed in the window: 0 if nothing is owed, else capped at 999 (worst band).
+     */
+    private function computeDso(float $outstanding, int $days = 90): float
     {
-        $since       = now()->subDays($days);
-        $avgReceivables = Invoice::whereNotIn('status', ['draft', 'cancelled'])
-            ->where('issue_date', '>=', $since)
-            ->avg('total') ?? 0;
-
         $dailyRevenue = Invoice::whereNotIn('status', ['draft', 'cancelled'])
-            ->where('issue_date', '>=', $since)
+            ->where('issue_date', '>=', now()->subDays($days))
             ->sum('total') / $days;
 
-        if ($dailyRevenue <= 0) return 0;
+        if ($dailyRevenue <= 0) return $outstanding > 0 ? 999.0 : 0.0;
 
-        return round($avgReceivables / $dailyRevenue, 1);
+        return min(999.0, round($outstanding / $dailyRevenue, 1));
     }
 
     // ── Payment behaviour per client ─────────────────────────────────────
@@ -194,50 +198,75 @@ class InvoiceFinancingService
 
     // ── Financing score ───────────────────────────────────────────────────
 
-    private function computeFinancingScore(
+    /**
+     * The score is the sum of these four factors' points (capped 0–100). Each
+     * entry says how the factor is measured and what raises it, for the report page.
+     *
+     * @return list<array{factor: string, value: string, points: int, max: int, explanation: string, how_to_improve: string}>
+     */
+    private function scoreBreakdown(
         float $dso,
         float $collectionEfficiency,
         float $pctCurrent,
         float $pct90Plus
-    ): int {
-        $score = 0;
-
-        // DSO scoring (max 30 points): lower DSO = better
-        $score += match (true) {
-            $dso <= 30  => 30,
-            $dso <= 45  => 25,
-            $dso <= 60  => 18,
-            $dso <= 90  => 10,
-            default     => 3,
-        };
-
-        // Collection efficiency (max 30 points)
-        $score += match (true) {
-            $collectionEfficiency >= 95 => 30,
-            $collectionEfficiency >= 85 => 24,
-            $collectionEfficiency >= 70 => 16,
-            $collectionEfficiency >= 50 => 8,
-            default                     => 2,
-        };
-
-        // % current (0-30d) receivables (max 25 points)
-        $score += match (true) {
-            $pctCurrent >= 80 => 25,
-            $pctCurrent >= 60 => 20,
-            $pctCurrent >= 40 => 12,
-            $pctCurrent >= 20 => 6,
-            default           => 2,
-        };
-
-        // 90+ day overdue penalty (max 15 points deduction)
-        $score -= match (true) {
-            $pct90Plus <= 5  => 0,
-            $pct90Plus <= 15 => 5,
-            $pct90Plus <= 30 => 10,
-            default          => 15,
-        };
-
-        return max(0, min(100, $score));
+    ): array {
+        return [
+            [
+                'factor' => 'Days sales outstanding (DSO)',
+                'value' => $dso . ' days',
+                'points' => match (true) {
+                    $dso <= 30 => 30,
+                    $dso <= 45 => 25,
+                    $dso <= 60 => 18,
+                    $dso <= 90 => 10,
+                    default => 3,
+                },
+                'max' => 30,
+                'explanation' => 'How many days of sales are still unpaid: what customers owe you now divided by what you bill per day (last 90 days). 30 days or less earns full points.',
+                'how_to_improve' => 'Shorten payment terms, invoice as soon as work is delivered, and chase invoices the day they fall due.',
+            ],
+            [
+                'factor' => 'Collection efficiency',
+                'value' => $collectionEfficiency . '%',
+                'points' => match (true) {
+                    $collectionEfficiency >= 95 => 30,
+                    $collectionEfficiency >= 85 => 24,
+                    $collectionEfficiency >= 70 => 16,
+                    $collectionEfficiency >= 50 => 8,
+                    default => 2,
+                },
+                'max' => 30,
+                'explanation' => 'Payments received in the last 90 days as a share of what you invoiced in the same 90 days. 95% or more earns full points.',
+                'how_to_improve' => 'Record every payment against its invoice in Sledeci (unrecorded payments count as uncollected), and add M-Pesa payment links to invoices.',
+            ],
+            [
+                'factor' => 'Current receivables',
+                'value' => round($pctCurrent, 1) . '%',
+                'points' => match (true) {
+                    $pctCurrent >= 80 => 25,
+                    $pctCurrent >= 60 => 20,
+                    $pctCurrent >= 40 => 12,
+                    $pctCurrent >= 20 => 6,
+                    default => 2,
+                },
+                'max' => 25,
+                'explanation' => 'Share of the money owed to you that is not yet due or at most 30 days late. 80% or more earns full points.',
+                'how_to_improve' => 'Send reminders before invoices fall due, and follow up on anything more than 30 days late first.',
+            ],
+            [
+                'factor' => '90+ days overdue penalty',
+                'value' => round($pct90Plus, 1) . '%',
+                'points' => -match (true) {
+                    $pct90Plus <= 5 => 0,
+                    $pct90Plus <= 15 => 5,
+                    $pct90Plus <= 30 => 10,
+                    default => 15,
+                },
+                'max' => 0,
+                'explanation' => 'Share of the money owed to you that is more than 90 days late. Up to 15 points come off when it is above 5%.',
+                'how_to_improve' => 'Collect, settle or formally write off very old invoices (mark them cancelled once written off) so they stop weighing on the book.',
+            ],
+        ];
     }
 
     private function scoreLabel(int $score): string

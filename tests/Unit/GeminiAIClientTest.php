@@ -54,4 +54,23 @@ class GeminiAIClientTest extends TestCase
             && ! str_contains($request->url(), 'test-gemini-key')
             && ! str_contains($request->url(), '?key='));
     }
+
+    public function test_falls_back_to_a_current_model_when_none_is_configured(): void
+    {
+        config([
+            'services.gemini.api_key' => 'test-gemini-key',
+            'services.gemini.model' => null,
+        ]);
+        Http::fake([
+            '*' => Http::response([
+                'candidates' => [
+                    ['content' => ['parts' => [['text' => 'Hello']]]],
+                ],
+            ]),
+        ]);
+
+        (new GeminiAIClient)->chat('Say hello in one word');
+
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/models/gemini-3.8-flash:'));
+    }
 }

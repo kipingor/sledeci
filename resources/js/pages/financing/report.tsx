@@ -31,7 +31,9 @@ interface Report {
         score_label: string;
         estimated_facility: number;
         advance_rate_pct: number;
+        has_recent_billing: boolean;
     };
+    score_breakdown: Array<{ factor: string; value: string; points: number; max: number; explanation: string; how_to_improve: string }>;
     aged_receivables: Record<string, AgedBucket>;
     debtor_concentration: Array<{ client_name: string; total_due: number; pct_of_book: number; invoice_count: number }>;
     payment_behaviour: Array<{ client_name: string; invoice_count: number; avg_days_to_pay: number; total_paid: number; pays_on_time: boolean }>;
@@ -69,7 +71,7 @@ function ScoreGauge({ score, label }: { score: number; label: string }) {
 }
 
 export default function FinancingReport({ report }: Props) {
-    const { summary, aged_receivables, debtor_concentration, payment_behaviour, recommendations } = report;
+    const { summary, aged_receivables, debtor_concentration, payment_behaviour, recommendations, score_breakdown } = report;
 
     const agedBuckets = [
         { key: '0_30',   data: aged_receivables['0_30'] },
@@ -119,6 +121,37 @@ export default function FinancingReport({ report }: Props) {
                                 </div>
                                 <p className="text-xl font-bold">{card.value}</p>
                                 <p className="text-[10px] text-muted-foreground mt-0.5">{card.note}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* How the score is worked out */}
+                <div className="bg-card border border-border rounded-xl overflow-hidden">
+                    <div className="px-5 py-3.5 border-b border-border bg-muted/30">
+                        <p className="text-sm font-semibold">How your score is worked out</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                            The score adds up the points below (out of 100). Lenders use it to judge how reliably your customers pay you.
+                            80+ is Excellent, 65+ Good, 50+ Fair, 35+ Poor, below 35 High Risk. A higher score raises the share of your invoices a lender will advance.
+                        </p>
+                    </div>
+                    {!summary.has_recent_billing && (
+                        <p className="px-5 py-3 text-sm text-amber-700 bg-amber-50 dark:bg-amber-950/20 border-b border-border">
+                            No invoices were issued in the last 90 days, so DSO and collection efficiency cannot be measured yet. Issue and record your
+                            invoices and payments in Sledeci and the score will reflect your real book.
+                        </p>
+                    )}
+                    <div className="divide-y divide-border">
+                        {(score_breakdown ?? []).map(f => (
+                            <div key={f.factor} className="px-5 py-3 grid gap-1 md:grid-cols-[1fr_auto]">
+                                <div>
+                                    <p className="text-sm font-medium">{f.factor}: <span className="tabular-nums">{f.value}</span></p>
+                                    <p className="text-xs text-muted-foreground">{f.explanation}</p>
+                                    <p className="text-xs mt-1"><span className="font-medium">To improve:</span> {f.how_to_improve}</p>
+                                </div>
+                                <p className={cn('text-sm font-bold tabular-nums md:text-right', f.points < 0 ? 'text-red-600' : '')}>
+                                    {f.max > 0 ? `${f.points} / ${f.max}` : f.points === 0 ? 'No penalty' : `${f.points}`}
+                                </p>
                             </div>
                         ))}
                     </div>

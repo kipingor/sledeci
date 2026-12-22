@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\EnforceModuleAccess;
 use App\Models\BusinessProfile;
 use App\Models\Project;
 use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -120,7 +122,7 @@ class ModuleAccessTest extends TestCase
             $email = "sneaky-{$role}@example.com";
 
             $this->actingAs($hr)->post('/users', [
-                'name'  => 'Sneaky',
+                'name' => 'Sneaky',
                 'email' => $email,
                 'roles' => [$role],
             ])->assertForbidden();
@@ -134,7 +136,7 @@ class ModuleAccessTest extends TestCase
         $hr = $this->userWith('human resource');
 
         $this->actingAs($hr)->post('/users', [
-            'name'  => 'New Hire',
+            'name' => 'New Hire',
             'email' => 'hire@example.com',
             'roles' => ['project manager'], // previously the UI sent 'pm', which threw RoleDoesNotExist
         ])->assertRedirect();
@@ -167,7 +169,7 @@ class ModuleAccessTest extends TestCase
 
     public function test_every_role_referenced_in_the_access_map_is_seeded(): void
     {
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(RoleSeeder::class);
         $known = Role::pluck('name')->all();
 
         $referenced = collect(config('access.modules'))->flatten()->merge(config('access.read_only_roles'))->unique()->filter();
@@ -215,14 +217,14 @@ class ModuleAccessTest extends TestCase
 
         // Keeping the super-admin role while updating profile details is allowed.
         $this->actingAs($superAdmin)->put("/users/{$superAdmin->id}", [
-            'name'  => 'Owner Updated',
+            'name' => 'Owner Updated',
             'email' => $superAdmin->email,
             'roles' => ['super-admin'],
         ])->assertRedirect();
 
         // Demoting the sole remaining administrator is rejected.
         $this->actingAs($superAdmin)->put("/users/{$superAdmin->id}", [
-            'name'  => 'Owner Updated',
+            'name' => 'Owner Updated',
             'email' => $superAdmin->email,
             'roles' => ['sales'],
         ])->assertStatus(422);
@@ -232,7 +234,7 @@ class ModuleAccessTest extends TestCase
 
     public function test_super_admin_and_admin_can_view_any_project(): void
     {
-        $owner   = $this->userWith('project manager');
+        $owner = $this->userWith('project manager');
         $project = Project::factory()->create(['owner_id' => $owner->id]);
 
         $this->assertTrue($this->userWith('super-admin')->can('view', $project));
@@ -261,5 +263,34 @@ class ModuleAccessTest extends TestCase
 
         $this->assertTrue($superAdmin->can('manage settings'));
         $this->assertTrue($superAdmin->can('manage users'));
+    }
+
+    public function test_navigation_access_matches_what_each_role_can_open(): void
+    {
+        $sales = EnforceModuleAccess::navigationAccess($this->userWith('sales'));
+        $this->assertTrue($sales['leads']);
+        $this->assertTrue($sales['dashboard']);
+        $this->assertTrue($sales['*']);
+        $this->assertFalse($sales['payroll']);
+        $this->assertFalse($sales['invoices']);
+        $this->assertFalse($sales['@admin']);
+
+        $none = EnforceModuleAccess::navigationAccess($this->userWith(null));
+        $this->assertTrue($none['dashboard']);
+        $this->assertFalse($none['leads']);
+        $this->assertFalse($none['activities']);
+        $this->assertFalse($none['*']);
+
+        $admin = EnforceModuleAccess::navigationAccess($this->userWith('admin'));
+        $this->assertNotContains(false, $admin);
+    }
+
+    public function test_navigation_access_is_shared_with_pages(): void
+    {
+        $this->actingAs($this->userWith('sales'))
+            ->get('/dashboard')
+            ->assertInertia(fn ($page) => $page
+                ->where('auth.access.leads', true)
+                ->where('auth.access.payroll', false));
     }
 }

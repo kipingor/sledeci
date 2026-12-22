@@ -46,11 +46,12 @@ return [
     | Google Gemini (primary free-tier AI)
     |--------------------------------------------------------------------------
     | Get a free API key: https://aistudio.google.com/apikey
-    | Default model: gemini-2.0-flash (fast, free-tier friendly)
+    | Models: https://ai.google.dev/gemini-api/docs/models
     */
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY', env('GEMINI_API_KEY')),
-        'model'   => env('GEMINI_MODEL', 'gemini-3.0-flash'),
+        'model'   => env('GEMINI_MODEL', 'gemini-3.8-flash'),
+        'embedding_model' => env('GEMINI_EMBEDDING_MODEL', 'gemini-embedding-2'),
     ],
 
     'openai' => [
@@ -135,10 +136,42 @@ return [
     ],
 
 
+    // Online invoice payments (cards + M-Pesa). Keys can also be saved in Company settings.
+    'paystack' => [
+        'secret_key' => env('PAYSTACK_SECRET_KEY'),
+        'public_key' => env('PAYSTACK_PUBLIC_KEY'),
+    ],
+
     'stripe' => [
         'key' => env('STRIPE_KEY'),
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
+    /*
+    | Dashboard briefing. Weather uses Open-Meteo (free, no key; the key switches
+    | to its commercial plan) for the company city, falling back to weather_city.
+    | news_feeds is a comma-separated list of RSS 2.0 feed URLs.
+    */
+    'dashboard' => [
+        'weather_city' => env('DASHBOARD_WEATHER_CITY', 'Nairobi'),
+        'open_meteo_key' => env('OPEN_METEO_API_KEY'),
+        'news_feeds' => env('DASHBOARD_NEWS_FEEDS', 'https://news.google.com/rss/search?q=Kenya+business+economy&hl=en-KE&gl=KE&ceid=KE:en'),
+    ],
+
+    /*
+    | Zoho Mail inbox summary on the dashboard (read-only). Create a "Self Client"
+    | at api-console.zoho.com with scopes ZohoMail.messages.READ,ZohoMail.accounts.READ,
+    | swap the code for a refresh token, and take account_id from GET /api/accounts.
+    | Outside the US data centre use your region's hosts (e.g. accounts.zoho.eu, mail.zoho.eu).
+    */
+    'zoho_mail' => [
+        'client_id' => env('ZOHO_MAIL_CLIENT_ID'),
+        'client_secret' => env('ZOHO_MAIL_CLIENT_SECRET'),
+        'refresh_token' => env('ZOHO_MAIL_REFRESH_TOKEN'),
+        'account_id' => env('ZOHO_MAIL_ACCOUNT_ID'),
+        'accounts_url' => env('ZOHO_ACCOUNTS_URL', 'https://accounts.zoho.com'),
+        'api_url' => env('ZOHO_MAIL_API_URL', 'https://mail.zoho.com'),
     ],
 
 ];

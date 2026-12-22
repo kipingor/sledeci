@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Sledeci\Core\Contracts\PaymentGateway;
 use Sledeci\Core\Modules\Module;
 use Sledeci\Core\Support\ModuleServiceProvider;
+use Sledeci\KenyaPayments\Http\Controllers\PaystackController;
 use Sledeci\KenyaPayments\Http\Middleware\VerifyWebhookToken;
 use Sledeci\KenyaPayments\Models\MobileMoneyRequest;
 use Sledeci\KenyaPayments\Policies\MobileMoneyRequestPolicy;
@@ -48,6 +49,26 @@ class KenyaPaymentsServiceProvider extends ModuleServiceProvider
         $this->app['router']->aliasMiddleware('webhook.token', VerifyWebhookToken::class);
 
         $this->registerWebhooks();
+        $this->registerPaystack();
+    }
+
+    /**
+     * Paystack: a signed public pay link, the return page, and a webhook checked by its
+     * HMAC signature (Paystack cannot send our shared webhook token).
+     */
+    private function registerPaystack(): void
+    {
+        if ($this->app->routesAreCached()) {
+            return;
+        }
+
+        Route::middleware('web')->group(function () {
+            Route::get('pay/invoices/{invoice}', [PaystackController::class, 'pay'])
+                ->middleware(['signed', 'throttle:20,1'])->name('pay.invoice');
+            Route::get('pay/paystack/callback', [PaystackController::class, 'callback'])
+                ->middleware('throttle:20,1')->name('pay.paystack.callback');
+            Route::post('webhooks/paystack', [PaystackController::class, 'webhook'])->name('webhooks.paystack');
+        });
     }
 
     /**

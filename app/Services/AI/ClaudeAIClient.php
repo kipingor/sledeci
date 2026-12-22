@@ -12,7 +12,16 @@ class ClaudeAIClient implements AiClientInterface
 
     protected string $baseUrl = 'https://api.anthropic.com/v1';
 
-    protected string $defaultModel = 'claude-sonnet-4-20250514';
+    /** Agent work and complex tasks (tender analysis, forecasts). */
+    public const MODEL = 'claude-sonnet-5-5';
+
+    /** Simple jobs (summaries, short drafts), picked with ['tier' => 'fast']. */
+    public const FAST_MODEL = 'claude-haiku-5-5';
+
+    protected string $defaultModel = self::MODEL;
+
+    // Both models think before answering, and thinking counts against max_tokens.
+    protected const MIN_MAX_TOKENS = 4096;
 
     protected string $apiVersion = '2023-06-01';
 
@@ -29,23 +38,8 @@ class ClaudeAIClient implements AiClientInterface
     {
         [$system, $normalised] = $this->normaliseMessages($messages);
 
-        $payload = [
-            'model'      => $options['model'] ?? $this->defaultModel,
-            'max_tokens' => $options['max_tokens'] ?? 1024,
-            'messages'   => $normalised,
-        ];
-
-        if ($system) {
-            $payload['system'] = $system;
-        }
-
-        if (isset($options['temperature'])) {
-            $payload['temperature'] = $options['temperature'];
-        }
-
-        if (isset($options['top_p'])) {
-            $payload['top_p'] = $options['top_p'];
-        }
+        // temperature/top_p are ignored: the 5.5 models reject non-default sampling values.
+        $payload = $this->basePayload($normalised, $system, $options);
 
         if (isset($options['stop'])) {
             $payload['stop_sequences'] = (array) $options['stop'];
@@ -54,11 +48,13 @@ class ClaudeAIClient implements AiClientInterface
         try {
             $response = $this->makeRequest('POST', '/messages', $payload);
 
-            if (empty($response['content'][0]['text'])) {
-                throw new \Exception('Empty response from Claude API');
+            $text = collect($response['content'] ?? [])->firstWhere('type', 'text')['text'] ?? '';
+
+            if (trim($text) === '') {
+                throw new \Exception('Empty response from Claude API (stop_reason: ' . ($response['stop_reason'] ?? 'unknown') . ')');
             }
 
-            return trim($response['content'][0]['text']);
+            return trim($text);
 
         } catch (\Exception $e) {
             Log::error('Claude chat request failed', [
@@ -76,16 +72,7 @@ class ClaudeAIClient implements AiClientInterface
     {
         [$system, $normalised] = $this->normaliseMessages($messages);
 
-        $payload = [
-            'model'      => $options['model'] ?? $this->defaultModel,
-            'max_tokens' => $options['max_tokens'] ?? 1024,
-            'messages'   => $normalised,
-            'stream'     => true,
-        ];
-
-        if ($system) {
-            $payload['system'] = $system;
-        }
+        $payload = $this->basePayload($normalised, $system, $options) + ['stream' => true];
 
         try {
             $response = Http::timeout($this->timeout)
@@ -142,7 +129,7 @@ class ClaudeAIClient implements AiClientInterface
         try {
             $result = $this->chat([
                 ['role' => 'user', 'content' => "Is the following content safe and appropriate? Reply with JSON only: {\"flagged\": true|false, \"reason\": \"...\"}.\n\nContent: " . $content],
-            ], ['max_tokens' => 100, 'temperature' => 0]);
+            ], ['max_tokens' => 100, 'tier' => 'fast']);
 
             $json = json_decode($result, true);
 
@@ -179,16 +166,7 @@ class ClaudeAIClient implements AiClientInterface
             'input_schema' => $fn['parameters'] ?? ['type' => 'object', 'properties' => []],
         ], $functions);
 
-        $payload = [
-            'model'      => $options['model'] ?? $this->defaultModel,
-            'max_tokens' => $options['max_tokens'] ?? 1024,
-            'messages'   => $normalised,
-            'tools'      => $tools,
-        ];
-
-        if ($system) {
-            $payload['system'] = $system;
-        }
+        $payload = $this->basePayload($normalised, $system, $options) + ['tools' => $tools];
 
         try {
             $response = $this->makeRequest('POST', '/messages', $payload);
@@ -237,9 +215,8 @@ class ClaudeAIClient implements AiClientInterface
     public function listModels(): array
     {
         return [
-            'claude-opus-4-5',
-            'claude-sonnet-4-20250514',
-            'claude-haiku-4-5-20251001',
+            self::MODEL,
+            self::FAST_MODEL,
         ];
     }
 
@@ -279,8 +256,37 @@ class ClaudeAIClient implements AiClientInterface
         return [
             'x-api-key'         => $this->apiKey,
             'anthropic-version' => $this->apiVersion,
+            'anthropic-beta'    => 'server-side-fallback-2026-07-01',
             'content-type'      => 'application/json',
         ];
+    }
+
+    /**
+     * Model, token budget and effort shared by every request.
+     * ['tier' => 'fast'] picks Haiku for simple jobs; an explicit 'model' wins.
+     */
+    protected function basePayload(array $messages, ?string $system, array $options): array
+    {
+        $fast  = ($options['tier'] ?? null) === 'fast';
+        $model = $options['model'] ?? ($fast ? self::FAST_MODEL : $this->defaultModel);
+
+        $payload = [
+            'model'         => $model,
+            'max_tokens'    => max((int) ($options['max_tokens'] ?? 1024), self::MIN_MAX_TOKENS),
+            'messages'      => $messages,
+            'output_config' => ['effort' => $fast ? 'low' : 'medium'],
+        ];
+
+        if ($system) {
+            $payload['system'] = $system;
+        }
+
+        // If Sonnet 5.5 declines on safety grounds, Anthropic retries on a model it picks.
+        if ($model === self::MODEL) {
+            $payload['fallbacks'] = 'default';
+        }
+
+        return $payload;
     }
 
     protected function makeRequest(string $method, string $endpoint, array $data = []): array

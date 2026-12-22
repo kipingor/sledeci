@@ -71,7 +71,7 @@ class AiController extends Controller
         }
 
         try {
-            $content = $client->chat($prompt, ['max_tokens' => 800, 'temperature' => 0.6]);
+            $content = $client->chat($prompt, ['max_tokens' => 800, 'temperature' => 0.6, 'tier' => 'fast']);
         } catch (ConnectionException $e) {
             return AiProviderTimeout::response($e, 'content generation');
         }
@@ -119,7 +119,7 @@ class AiController extends Controller
         $prompt .= 'Reply with a helpful follow-up response, and if useful, one clarifying question to ask next.';
 
         try {
-            $response = trim($client->chat($prompt, ['max_tokens' => 500, 'temperature' => 0.3]));
+            $response = trim($client->chat($prompt, ['max_tokens' => 500, 'temperature' => 0.3, 'tier' => 'fast']));
         } catch (ConnectionException $e) {
             return AiProviderTimeout::response($e, 'lead follow-up generation');
         }

@@ -19,12 +19,14 @@ import { format } from 'date-fns';
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Tenders & RFPs', href: '/tenders' }];
 
 const STATUS: Record<string, { label: string; dot: string; pill: string; icon: React.ComponentType<any> }> = {
+    found:     { label: 'Found by agent', dot: 'bg-sky-500', pill: 'bg-sky-50 text-sky-700 ring-sky-200',             icon: Sparkles      },
     reviewing: { label: 'Reviewing',  dot: 'bg-blue-500',     pill: 'bg-blue-50 text-blue-700 ring-blue-200',       icon: FileText      },
     drafting:  { label: 'Drafting',   dot: 'bg-amber-500',    pill: 'bg-amber-50 text-amber-700 ring-amber-200',     icon: FileText      },
     submitted: { label: 'Submitted',  dot: 'bg-violet-500',   pill: 'bg-violet-50 text-violet-700 ring-violet-200',  icon: CheckCircle2  },
     won:       { label: 'Won',        dot: 'bg-emerald-500',  pill: 'bg-emerald-50 text-emerald-700 ring-emerald-200', icon: Trophy      },
     lost:      { label: 'Lost',       dot: 'bg-red-500',      pill: 'bg-red-50 text-red-600 ring-red-200',           icon: XCircle       },
     withdrawn: { label: 'Withdrawn',  dot: 'bg-zinc-400',     pill: 'bg-zinc-50 text-zinc-500 ring-zinc-200',        icon: XCircle       },
+    dismissed: { label: 'Dismissed',  dot: 'bg-zinc-400',     pill: 'bg-zinc-50 text-zinc-500 ring-zinc-200',        icon: XCircle       },
 };
 
 interface Tender {
@@ -32,6 +34,7 @@ interface Tender {
     status: string; submission_deadline?: string; estimated_value?: number; currency: string;
     checklist?: any[]; information_gaps?: any[];
     ai_analysis?: { opportunity_score?: number };
+    fit_score?: number | null;
     created_at: string;
 }
 
@@ -53,7 +56,7 @@ function fmtMoney(v?: number, c?: string) {
 
 export default function TendersIndex({ tenders, counts, urgentCount }: Props) {
     const [search,       setSearch]       = useState('');
-    const [activeStatus, setActiveStatus] = useState('');
+    const [activeStatus, setActiveStatus] = useState(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search).get('status') ?? '');
 
     function filterStatus(s: string) {
         const next = activeStatus === s ? '' : s;
@@ -78,7 +81,7 @@ export default function TendersIndex({ tenders, counts, urgentCount }: Props) {
 
     const statusTabs = [
         { key: '',          label: 'All' },
-        ...Object.entries(STATUS).filter(([k]) => k !== 'withdrawn').map(([k, v]) => ({ key: k, label: v.label })),
+        ...Object.entries(STATUS).filter(([k]) => !['withdrawn', 'dismissed'].includes(k)).map(([k, v]) => ({ key: k, label: v.label })),
     ];
 
     return (
@@ -210,7 +213,7 @@ export default function TendersIndex({ tenders, counts, urgentCount }: Props) {
                                     const total = tender.checklist?.length ?? 0;
                                     const done  = tender.checklist?.filter((i: any) => i.done).length ?? 0;
                                     const gaps  = tender.information_gaps?.filter((g: any) => !g.resolved).length ?? 0;
-                                    const score = tender.ai_analysis?.opportunity_score;
+                                    const score = tender.ai_analysis?.opportunity_score ?? tender.fit_score ?? undefined;
 
                                     return (
                                         <tr

@@ -44,7 +44,7 @@ class RoleSeeder extends Seeder
             Role::firstOrCreate(['name' => $name]);
         }
 
-        $this->command->info('✓ Roles created: ' . implode(', ', array_values($roleNames)));
+        $this->command?->info('✓ Roles created: ' . implode(', ', array_values($roleNames)));
 
         // ── Permissions ────────────────────────────────────────────────────────
         $permissions = [
@@ -70,7 +70,7 @@ class RoleSeeder extends Seeder
             Permission::firstOrCreate(['name' => $perm]);
         }
 
-        $this->command->info('✓ Permissions created: ' . implode(', ', array_values($permissions)));
+        $this->command?->info('✓ Permissions created: ' . implode(', ', array_values($permissions)));
 
         // ── Role → Permission mapping ──────────────────────────────────────────
 
@@ -155,6 +155,6 @@ class RoleSeeder extends Seeder
             'view invoices', 'create invoices', 'manage invoices',
         ]);
 
-        $this->command->info('✓ Roles synced with permissions');
+        $this->command?->info('✓ Roles synced with permissions');
     }
 }

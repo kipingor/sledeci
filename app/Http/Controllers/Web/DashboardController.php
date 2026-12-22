@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Services\Dashboard\DailyBriefingService;
 use App\Services\Dashboard\DashboardMetricsService;
 use App\Models\Activity;
 use App\Services\Lead\LeadService;
@@ -21,13 +22,14 @@ class DashboardController extends Controller
         protected DashboardMetricsService $metricsService,
         protected LeadService $leadService,
         protected PipelineService $pipelineService,
+        protected DailyBriefingService $briefing,
     ) {
     }
 
     /**
      * Display the dashboard.
      */
-    public function index()
+    public function index(Request $request)
     {
         try {
             // Get all metrics
@@ -87,6 +89,8 @@ class DashboardController extends Controller
                 'recentLeads' => $recentLeads,
                 'upcomingTasks' => $upcomingTasks,
                 'pipelineDistribution' => $pipelineDistribution,
+                // Weather, news and mail call outside APIs: load them after the page paints.
+                'briefing' => Inertia::defer(fn () => $this->briefing->forUser($request->user())),
             ]);
         } catch (\Throwable $e) {
             Log::error('Dashboard error', [
@@ -109,6 +113,7 @@ class DashboardController extends Controller
                 ],
                 'recent_activities' => [],
                 'error' => 'Unable to load dashboard metrics',
+                'briefing' => Inertia::defer(fn () => $this->briefing->forUser($request->user())),
             ]);
         }
     }

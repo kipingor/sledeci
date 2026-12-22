@@ -1,6 +1,10 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
+import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
+import ModulesCard from '@/components/onboarding/modules-card';
+import { useBrandTheme } from '@/hooks/use-brand-theme';
+
 type Profile = {
     business_name: string;
     description: string;
@@ -101,9 +105,19 @@ const STEPS: Step[] = [
 const inputClass =
     'w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
-export default function Onboarding({ profile, completed }: { profile: Profile; completed: boolean }) {
+export default function Onboarding({
+    profile,
+    completed,
+    branding,
+}: {
+    profile: Profile;
+    completed: boolean;
+    branding: Branding;
+}) {
+    useBrandTheme();
     const form = useForm<Profile>(profile);
     const [index, setIndex] = useState(0);
+    const [installTemplates, setInstallTemplates] = useState(true);
 
     const step = STEPS[index];
     const isLast = index === STEPS.length - 1;
@@ -123,7 +137,7 @@ export default function Onboarding({ profile, completed }: { profile: Profile; c
 
     const finish = () =>
         saveStep(() => {
-            form.transform(() => ({}));
+            form.transform(() => ({ install_templates: !completed && installTemplates }));
             form.post('/onboarding/complete', { preserveScroll: true });
         });
 
@@ -212,6 +226,21 @@ export default function Onboarding({ profile, completed }: { profile: Profile; c
                     <p className="text-sm text-muted-foreground">{step.intro}</p>
                     {step.fields.map(renderField)}
                 </section>
+
+                {isLast && !completed && (
+                    <label htmlFor="install-templates" className="mt-6 flex items-center gap-2 text-sm">
+                        <input
+                            id="install-templates"
+                            type="checkbox"
+                            checked={installTemplates}
+                            onChange={(e) => setInstallTemplates(e.target.checked)}
+                        />
+                        Install starter project templates (you can delete them later)
+                    </label>
+                )}
+
+                <BrandingCard branding={branding} />
+                <ModulesCard />
 
                 {errors.complete && <p className="mt-4 text-sm text-destructive">{errors.complete}</p>}
 

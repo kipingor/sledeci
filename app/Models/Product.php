@@ -128,6 +128,7 @@ class Product extends Model
 
     public function scopeByBarcode($query, string $barcode)
     {
-        return $query->where('barcode', $barcode)->orWhere('sku', $barcode);
+        // Grouped so a following ->where('active', true) applies to both matches.
+        return $query->where(fn ($q) => $q->where('barcode', $barcode)->orWhere('sku', $barcode));
     }
 }

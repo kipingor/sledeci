@@ -5,14 +5,14 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.5pt; color: #1a1a2e; background: #fff; }
-.header { background: #111827; color: #fff; padding: 22px 30px; display: table; width: 100%; }
+.header { background: {{ $brandDark }}; color: {{ $brandOnDark }}; padding: 22px 30px; display: table; width: 100%; }
 .header-left  { display: table-cell; vertical-align: middle; width: 60%; }
 .header-right { display: table-cell; vertical-align: top; text-align: right; }
-.company-name { font-size: 17pt; font-weight: bold; color: #F59E0B; }
-.company-sub  { font-size: 7.5pt; color: #9ca3af; margin-top: 2px; }
-.doc-label    { font-size: 9pt; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.8px; }
-.doc-number   { font-size: 15pt; font-weight: bold; color: #fff; margin-top: 3px; font-family: monospace; }
-.accent-bar   { background: #F59E0B; height: 4px; }
+.company-name { font-size: 17pt; font-weight: bold; color: {{ $brandColor }}; }
+.company-sub  { font-size: 7.5pt; color: {{ $brandOnDarkMuted }}; margin-top: 2px; }
+.doc-label    { font-size: 9pt; color: {{ $brandOnDarkMuted }}; text-transform: uppercase; letter-spacing: 0.8px; }
+.doc-number   { font-size: 15pt; font-weight: bold; color: {{ $brandOnDark }}; margin-top: 3px; font-family: monospace; }
+.accent-bar   { background: {{ $brandColor }}; height: 4px; }
 .body         { padding: 24px 30px; }
 .section-title { font-size: 7pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.8px; color: #6b7280; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; margin: 14px 0 8px; }
 .row   { display: table; width: 100%; margin-bottom: 10px; }
@@ -23,7 +23,7 @@ body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.5pt; color: #
 .field-value { font-size: 9.5pt; font-weight: bold; }
 .field-value.mono { font-family: monospace; }
 table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 8.5pt; }
-th { background: #111827; color: #fff; font-size: 7pt; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 7px; text-align: left; }
+th { background: {{ $brandDark }}; color: {{ $brandOnDark }}; font-size: 7pt; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 7px; text-align: left; }
 td { padding: 5px 7px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
 tr:nth-child(even) td { background: #f9fafb; }
 .text-right { text-align: right; }
@@ -36,15 +36,14 @@ tr:nth-child(even) td { background: #f9fafb; }
 .sig-table { display: table; width: 100%; margin-top: 24px; }
 .sig-cell  { display: table-cell; width: 33%; vertical-align: bottom; padding-right: 16px; }
 .sig-line  { border-top: 1px solid #374151; padding-top: 6px; font-size: 8pt; }
-.footer { background: #111827; color: #6b7280; text-align: center; padding: 10px; font-size: 7.5pt; margin-top: 30px; }
+.footer { background: {{ $brandDark }}; color: {{ $brandOnDarkMuted }}; text-align: center; padding: 10px; font-size: 7.5pt; margin-top: 30px; }
 </style>
 </head>
 <body>
 
 <div class="header">
     <div class="header-left">
-        <div class="company-name">{{ $company['name'] ?? 'Company Name' }}</div>
-        <div class="company-sub">{{ $company['address'] ?? '' }}</div>
+        @include('pdf.partials.brand-identity', ['subtitle' => $company['address'] ?? ''])
     </div>
     <div class="header-right">
         <div class="doc-label">Customs Declaration</div>
@@ -185,7 +184,7 @@ tr:nth-child(even) td { background: #f9fafb; }
     @endif
 
     <!-- Signature -->
-    <div style="margin-top:16px; padding:10px; background:#fef3c7; border-radius:4px; font-size:8pt; color:#78350f;">
+    <div style="margin-top:16px; padding:10px; background:{{ $brandSoft }}; border-radius:4px; font-size:8pt; color:{{ $brandSoftText }};">
         <strong>DECLARATION:</strong> I, the undersigned, declare that the information above is true and correct and
         that the goods declared comply with all applicable customs regulations of the origin and destination countries.
         I understand that a false declaration is a criminal offence liable to prosecution.

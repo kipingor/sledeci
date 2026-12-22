@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -64,5 +65,35 @@ class EnforceModuleAccess
         }
 
         return $next($request);
+    }
+
+    /**
+     * Which modules the user may open, for hiding navigation they would be refused.
+     * Keys are the config/access.php module names; '*' covers unlisted modules and
+     * '@admin' marks admins. Mirrors handle() above for safe (GET) requests.
+     *
+     * @return array<string, bool>
+     */
+    public static function navigationAccess(?User $user): array
+    {
+        if (! $user) {
+            return [];
+        }
+
+        $isAdmin = $user->hasRole(config('access.admin_role', ['super-admin', 'admin']));
+        $userRoles = $user->getRoleNames()->all();
+        $hasRole = $userRoles !== [];
+        $access = ['*' => $isAdmin || $hasRole, '@admin' => $isAdmin];
+
+        foreach (config('access.modules', []) as $module => $allowed) {
+            $access[$module] = $isAdmin
+                || ($hasRole && ($allowed === null || array_intersect($userRoles, $allowed) !== []));
+        }
+
+        foreach (config('access.open', []) as $module) {
+            $access[$module] = true;
+        }
+
+        return $access;
     }
 }
