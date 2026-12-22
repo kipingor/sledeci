@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * ReceiptOcrService
  *
- * Uses Claude claude-sonnet-4-6 (Anthropic Vision) to extract structured data
+ * Uses Claude claude-sonnet-5-5 (Anthropic Vision) to extract structured data
  * from a receipt photo captured via expenses/create.tsx.
  *
  * Returns a normalised array of extracted fields that pre-populate the
@@ -22,8 +22,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class ReceiptOcrService
 {
-    private const MODEL     = 'claude-sonnet-4-6';
-    private const MAX_TOKENS = 512;
+    private const MODEL     = 'claude-sonnet-5-5';
+    private const MAX_TOKENS = 4096; // thinking counts against this
 
     /**
      * Extract structured expense data from a stored receipt image.
@@ -98,6 +98,7 @@ PROMPT;
             ])->timeout(30)->post('https://api.anthropic.com/v1/messages', [
                 'model'      => self::MODEL,
                 'max_tokens' => self::MAX_TOKENS,
+                'output_config' => ['effort' => 'low'],
                 'messages'   => [[
                     'role'    => 'user',
                     'content' => [
@@ -118,7 +119,8 @@ PROMPT;
                 throw new \RuntimeException('Claude API error: ' . $response->status() . ' ' . $response->body());
             }
 
-            $rawText = $response->json('content.0.text', '');
+            // The reply can open with a thinking block, so take the first text block.
+            $rawText = collect($response->json('content', []))->firstWhere('type', 'text')['text'] ?? '';
             $parsed  = json_decode($rawText, true);
 
             if (! is_array($parsed)) {

@@ -15,7 +15,7 @@ import { type BreadcrumbItem } from '@/types';
 import {
     Send, CreditCard, Edit, Trash2, CheckCircle2, X, FileText, Download,
     Mail, MessageSquare, Smartphone, RefreshCw, AlertTriangle, TrendingUp,
-    TrendingDown, Globe, Zap,
+    TrendingDown, Globe, Zap, Link2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useDeleteConfirmation, useConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -43,7 +43,7 @@ interface Invoice {
     etims_status?: string; etims_invoice_number?: string; etims_qr_url?: string;
 }
 
-interface Props { invoice: Invoice; amount_paid: number; amount_due: number; etims_enabled: boolean }
+interface Props { invoice: Invoice; amount_paid: number; amount_due: number; etims_enabled: boolean; pay_url?: string | null }
 
 // ── Config ─────────────────────────────────────────────────────────────────────
 const STATUS: Record<string, { label: string; dot: string; pill: string }> = {
@@ -83,7 +83,8 @@ function postJson(url: string, data: Record<string, unknown> = {}) {
 }
 
 // ── Component ──────────────────────────────────────────────────────────────────
-export default function InvoiceShow({ invoice, amount_paid, amount_due, etims_enabled }: Props) {
+export default function InvoiceShow({ invoice, amount_paid, amount_due, etims_enabled, pay_url }: Props) {
+    const [linkCopied, setLinkCopied] = useState(false);
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Accounting', href: '/accounting' },
         { title: 'Invoices', href: '/invoices' },
@@ -457,6 +458,12 @@ export default function InvoiceShow({ invoice, amount_paid, amount_due, etims_en
                                     onClick={() => window.open(`/invoices/${invoice.id}/pdf`, '_blank')}>
                                     <Download className="h-3.5 w-3.5" /> Download PDF
                                 </Button>
+                                {pay_url && (
+                                    <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs"
+                                        onClick={() => navigator.clipboard.writeText(pay_url).then(() => { setLinkCopied(true); setTimeout(() => setLinkCopied(false), 2000); })}>
+                                        <Link2 className="h-3.5 w-3.5" /> {linkCopied ? 'Link copied' : 'Copy payment link'}
+                                    </Button>
+                                )}
                                 {invoice.status === 'overdue' && (
                                     <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs border-amber-200 text-amber-700 hover:bg-amber-50"
                                         onClick={() => router.post(`/invoices/${invoice.id}/reminder`, {}, { preserveScroll: true })}>

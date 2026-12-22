@@ -6,13 +6,16 @@ import SettingsLayout from '@/layouts/settings/layout';
 import { Head, router, usePage } from '@inertiajs/react';
 import { type BreadcrumbItem } from '@/types';
 import { useState } from 'react';
+import { HomepageSettings } from '@/components/homepage-settings';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
+import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
+import ModulesCard from '@/components/onboarding/modules-card';
 import {
-    Building2, Shield, Zap, GitBranch, Bell,
-    CheckCircle2, XCircle, Loader2, ChevronRight,
+    Building2, Shield, Zap, GitBranch, Bell, Palette, LayoutGrid,
+    CheckCircle2, XCircle, Loader2, ChevronRight, Landmark,
 } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -50,14 +53,35 @@ interface CompanySettings {
     notify_on_approval_request: boolean;
     notify_on_approval_decision: boolean;
     notify_on_etims_failure: boolean;
+    homepage_template?: string | null;
+    homepage_match_theme?: boolean | null;
+    homepage_headline?: string | null;
+    homepage_intro?: string | null;
+    bank_name?: string | null;
+    bank_branch?: string | null;
+    bank_account_name?: string | null;
+    bank_account_no?: string | null;
+    bank_swift?: string | null;
+    mpesa_paybill?: string | null;
+    mpesa_account?: string | null;
+    mpesa_till?: string | null;
+    paystack_enabled?: boolean;
+    paystack_public_key?: string | null;
+    /** Write-only: left empty keeps the saved key. */
+    paystack_secret_key?: string;
+    has_paystack_secret?: boolean;
+    paystack_webhook_url?: string;
 }
 
-interface Props { settings: CompanySettings }
+interface Props { settings: CompanySettings; branding: Branding }
 
-type Tab = 'identity' | 'tax' | 'etims' | 'workflow' | 'notifications';
+type Tab = 'identity' | 'branding' | 'modules' | 'payments' | 'tax' | 'etims' | 'workflow' | 'notifications';
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
     { id: 'identity',      label: 'Company',       icon: Building2  },
+    { id: 'branding',      label: 'Branding',      icon: Palette    },
+    { id: 'modules',       label: 'Modules',       icon: LayoutGrid },
+    { id: 'payments',      label: 'Payments',      icon: Landmark   },
     { id: 'tax',           label: 'Tax & KRA',     icon: Shield     },
     { id: 'etims',         label: 'eTIMS',         icon: Zap        },
     { id: 'workflow',      label: 'Maker-Checker', icon: GitBranch  },
@@ -88,7 +112,7 @@ function Toggle({ checked, onChange, label, description }: {
                 <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="sr-only peer" />
                 <div className={cn(
                     'w-9 h-5 rounded-full transition-colors border',
-                    checked ? 'bg-amber-500 border-amber-500' : 'bg-muted border-border'
+                    checked ? 'bg-primary border-primary' : 'bg-muted border-border'
                 )}>
                     <div className={cn(
                         'absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform',
@@ -116,8 +140,11 @@ function Section({ title, description, children }: { title: string; description?
     );
 }
 
-export default function CompanySettings({ settings }: Props) {
-    const [tab, setTab]         = useState<Tab>('identity');
+export default function CompanySettings({ settings, branding }: Props) {
+    const [tab, setTab]         = useState<Tab>(() => {
+        const requested = new URLSearchParams(window.location.search).get('tab');
+        return TABS.some(t => t.id === requested) ? (requested as Tab) : 'identity';
+    });
     const [form, setForm]       = useState<CompanySettings>(settings);
     const [saving, setSaving]   = useState(false);
     const [errors, setErrors]   = useState<Record<string, string>>({});
@@ -127,7 +154,10 @@ export default function CompanySettings({ settings }: Props) {
 
     function handleSave() {
         setSaving(true);
-        router.patch('/settings/company', form as any, {
+        const payload: Record<string, unknown> = { ...form };
+        for (const key of ['brand_primary', 'brand_secondary', 'brand_accent', 'theme_from_logo']) delete payload[key];
+
+        router.patch('/settings/company', payload as any, {
             onSuccess: () => setSaving(false),
             onError: (e) => { setErrors(e as any); setSaving(false); },
         });
@@ -151,7 +181,7 @@ export default function CompanySettings({ settings }: Props) {
                             <p className="text-xs text-muted-foreground mt-0.5">Configure your organisation, KRA compliance, and workflow controls</p>
                         </div>
                         <Button size="sm" onClick={handleSave} disabled={saving}
-                            className="bg-amber-500 hover:bg-amber-600 text-white gap-2">
+                            className="gap-2">
                             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                             Save Changes
                         </Button>
@@ -207,6 +237,29 @@ export default function CompanySettings({ settings }: Props) {
                         </div>
                     )}
 
+                    {/* ── Branding ── */}
+                    {tab === 'branding' && (
+                        <BrandingCard
+                            branding={branding}
+                            heading="Logo and theme"
+                            optional={false}
+                            intro="Your logo and colours are used across the app, emails, and every document you send. Changes here apply straight away and do not need Save Changes."
+                        />
+                    )}
+                    {tab === 'branding' && (
+                        <Section title="Homepage" description="The public page visitors see at your web address. Pick a template and preview it before saving.">
+                            <HomepageSettings saved={settings} />
+                        </Section>
+                    )}
+
+                    {/* ── Modules ── */}
+                    {tab === 'modules' && (
+                        <ModulesCard
+                            heading="Modules"
+                            intro="Turn off the parts of the app your business doesn't use, so the menu stays short. Nothing is deleted, and changes apply straight away without Save Changes."
+                        />
+                    )}
+
                     {/* ── Tax & KRA ── */}
                     {tab === 'tax' && (
                         <div className="space-y-4">
@@ -256,7 +309,7 @@ export default function CompanySettings({ settings }: Props) {
                                                     className={cn(
                                                         'flex items-center justify-center gap-2 p-3 rounded-lg border text-sm font-medium transition-all',
                                                         form.etims_environment === env
-                                                            ? 'bg-amber-50 border-amber-400 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300'
+                                                            ? 'bg-primary/10 border-primary text-foreground'
                                                             : 'bg-background border-border text-muted-foreground hover:border-border/80'
                                                     )}>
                                                     {form.etims_environment === env && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -379,6 +432,65 @@ export default function CompanySettings({ settings }: Props) {
                         </div>
                     )}
 
+                    {/* ── Payments ── */}
+                    {tab === 'payments' && (
+                        <div className="space-y-4">
+                            <Section title="Bank Account" description="Printed on invoices and included in invoice and proposal emails so clients can pay you directly.">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <Field label="Bank Name" error={errors.bank_name}>
+                                        <Input value={form.bank_name ?? ''} onChange={e => set('bank_name', e.target.value)} placeholder="Equity Bank Kenya" />
+                                    </Field>
+                                    <Field label="Branch" error={errors.bank_branch}>
+                                        <Input value={form.bank_branch ?? ''} onChange={e => set('bank_branch', e.target.value)} placeholder="Upper Hill" />
+                                    </Field>
+                                    <Field label="Account Name" error={errors.bank_account_name}>
+                                        <Input value={form.bank_account_name ?? ''} onChange={e => set('bank_account_name', e.target.value)} placeholder="Acme Ltd" />
+                                    </Field>
+                                    <Field label="Account Number" error={errors.bank_account_no}>
+                                        <Input value={form.bank_account_no ?? ''} onChange={e => set('bank_account_no', e.target.value)} placeholder="0123456789" />
+                                    </Field>
+                                    <Field label="SWIFT / BIC" error={errors.bank_swift} hint="Only needed for payments from abroad.">
+                                        <Input value={form.bank_swift ?? ''} onChange={e => set('bank_swift', e.target.value)} placeholder="EQBLKENA" />
+                                    </Field>
+                                </div>
+                            </Section>
+
+                            <Section title="M-Pesa" description="Paybill or Buy Goods till printed on invoices.">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <Field label="Paybill Number" error={errors.mpesa_paybill}>
+                                        <Input value={form.mpesa_paybill ?? ''} onChange={e => set('mpesa_paybill', e.target.value)} placeholder="247247" />
+                                    </Field>
+                                    <Field label="Paybill Account" error={errors.mpesa_account} hint="Leave empty to use the invoice number.">
+                                        <Input value={form.mpesa_account ?? ''} onChange={e => set('mpesa_account', e.target.value)} />
+                                    </Field>
+                                    <Field label="Buy Goods Till" error={errors.mpesa_till}>
+                                        <Input value={form.mpesa_till ?? ''} onChange={e => set('mpesa_till', e.target.value)} />
+                                    </Field>
+                                </div>
+                            </Section>
+
+                            <Section title="Paystack Online Payments" description="Adds a Pay online button to invoice emails and PDFs. Clients pay by card, M-Pesa or Airtel Money, and the payment is recorded on the invoice automatically.">
+                                <Toggle checked={!!form.paystack_enabled} onChange={v => set('paystack_enabled', v)}
+                                    label="Accept online payments with Paystack" />
+                                {form.paystack_enabled && (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <Field label="Public Key" error={errors.paystack_public_key}>
+                                            <Input value={form.paystack_public_key ?? ''} onChange={e => set('paystack_public_key', e.target.value)} placeholder="pk_live_..." />
+                                        </Field>
+                                        <Field label="Secret Key" error={errors.paystack_secret_key}
+                                            hint={form.has_paystack_secret ? 'A key is saved. Leave empty to keep it.' : 'From Paystack Dashboard, Settings, API Keys & Webhooks.'}>
+                                            <Input type="password" autoComplete="off" value={form.paystack_secret_key ?? ''} onChange={e => set('paystack_secret_key', e.target.value)}
+                                                placeholder={form.has_paystack_secret ? '••••••••' : 'sk_live_...'} />
+                                        </Field>
+                                        <Field label="Webhook URL" className="md:col-span-2" hint="Paste this into the Webhook URL field in your Paystack dashboard so payments are recorded even if the client closes the page.">
+                                            <Input readOnly value={form.paystack_webhook_url ?? ''} onFocus={e => e.target.select()} />
+                                        </Field>
+                                    </div>
+                                )}
+                            </Section>
+                        </div>
+                    )}
+
                     {/* ── Notifications ── */}
                     {tab === 'notifications' && (
                         <div className="space-y-4">
@@ -401,7 +513,7 @@ export default function CompanySettings({ settings }: Props) {
                     {/* Save footer */}
                     <div className="flex justify-end pt-2">
                         <Button size="sm" onClick={handleSave} disabled={saving}
-                            className="bg-amber-500 hover:bg-amber-600 text-white gap-2">
+                            className="gap-2">
                             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                             Save Changes
                         </Button>

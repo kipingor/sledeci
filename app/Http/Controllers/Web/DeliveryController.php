@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\CompanySetting;
 use App\Models\Delivery;
 use App\Models\DeliveryDocument;
 use App\Models\PurchaseOrder;
@@ -186,13 +187,7 @@ class DeliveryController extends Controller
             'token' => $delivery->items['_confirm_token'] ?? '',
         ]);
 
-        $company = [
-            'name'    => config('app.name', 'LMA'),
-            'address' => config('company.address', 'Nairobi, Kenya'),
-            'email'   => config('company.email', ''),
-            'phone'   => config('company.phone', ''),
-            'logo'    => public_path('images/logo.png'),
-        ];
+        $company = CompanySetting::current()->documentCompany();
 
         $pdf = app('dompdf.wrapper');
         $pdf->loadView('pdf.delivery-confirmation', compact('delivery', 'company', 'confirmUrl'));

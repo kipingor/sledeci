@@ -1,0 +1,279 @@
+<?php
+
+namespace App\Services\Dashboard;
+
+use App\Models\ApprovalRequest;
+use App\Models\AutomationLog;
+use App\Models\CompanySetting;
+use App\Models\ContactFollowUp;
+use App\Models\Lead;
+use App\Models\Task;
+use App\Models\Tender;
+use App\Models\User;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * The "good morning" briefing on the dashboard: weather, news, inbox and the
+ * things waiting on the signed-in user. Every external source is optional and
+ * cached; a missing key or a failing API returns null so the card hides itself.
+ */
+class DailyBriefingService
+{
+    public function forUser(User $user): array
+    {
+        return [
+            'weather' => $this->safely('weather', fn () => $this->weather()),
+            'news' => $this->safely('news', fn () => $this->news()) ?? [],
+            'mail' => $this->safely('mail', fn () => $this->mail()),
+            'attention' => $this->safely('attention', fn () => $this->attention($user)) ?? [],
+            'agents' => $this->safely('agents', fn () => $this->agentActivity()) ?? [],
+        ];
+    }
+
+    // ── Weather (Open-Meteo: no key needed; set OPEN_METEO_API_KEY for the commercial plan) ──
+
+    public function weather(): ?array
+    {
+        $city = CompanySetting::current()->company_city ?: config('services.dashboard.weather_city');
+
+        return Cache::remember('briefing:weather:'.md5($city), now()->addMinutes(30), function () use ($city) {
+            $place = Cache::remember('briefing:geo:'.md5($city), now()->addDays(30), fn () => Http::timeout(8)
+                ->get('https://geocoding-api.open-meteo.com/v1/search', ['name' => $city, 'count' => 1])
+                ->throw()->json('results.0'));
+
+            if (! $place) {
+                return null;
+            }
+
+            $key = config('services.dashboard.open_meteo_key');
+            $data = Http::timeout(8)->get(
+                $key ? 'https://customer-api.open-meteo.com/v1/forecast' : 'https://api.open-meteo.com/v1/forecast',
+                array_filter([
+                    'latitude' => $place['latitude'],
+                    'longitude' => $place['longitude'],
+                    'current' => 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m',
+                    'daily' => 'temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+                    'forecast_days' => 1,
+                    'timezone' => 'auto',
+                    'apikey' => $key,
+                ])
+            )->throw()->json();
+
+            $code = (int) ($data['current']['weather_code'] ?? 0);
+
+            return [
+                'city' => $place['name'],
+                'temperature' => round($data['current']['temperature_2m'] ?? 0),
+                'feels_like' => round($data['current']['apparent_temperature'] ?? 0),
+                'humidity' => $data['current']['relative_humidity_2m'] ?? null,
+                'wind' => round($data['current']['wind_speed_10m'] ?? 0),
+                'high' => round($data['daily']['temperature_2m_max'][0] ?? 0),
+                'low' => round($data['daily']['temperature_2m_min'][0] ?? 0),
+                'rain_chance' => $data['daily']['precipitation_probability_max'][0] ?? null,
+                'code' => $code,
+                'condition' => self::weatherLabel($code),
+            ];
+        });
+    }
+
+    /** WMO weather interpretation codes, grouped. */
+    public static function weatherLabel(int $code): string
+    {
+        return match (true) {
+            $code === 0 => 'Clear sky',
+            $code <= 2 => 'Partly cloudy',
+            $code === 3 => 'Overcast',
+            $code <= 48 => 'Foggy',
+            $code <= 57 => 'Drizzle',
+            $code <= 67, $code >= 80 && $code <= 82 => 'Rain',
+            $code <= 77, $code <= 86 => 'Snow',
+            default => 'Thunderstorms',
+        };
+    }
+
+    // ── News (RSS: no key needed; DASHBOARD_NEWS_FEEDS takes comma-separated feed URLs) ──
+
+    public function news(): array
+    {
+        $feeds = array_filter(array_map('trim', explode(',', (string) config('services.dashboard.news_feeds'))));
+
+        return Cache::remember('briefing:news:'.md5(implode(',', $feeds)), now()->addMinutes(30), function () use ($feeds) {
+            $items = [];
+            foreach ($feeds as $url) {
+                try {
+                    $items = [...$items, ...self::parseFeed(Http::timeout(8)->get($url)->throw()->body())];
+                } catch (\Throwable $e) {
+                    Log::info('Briefing news feed failed', ['feed' => $url, 'error' => $e->getMessage()]);
+                }
+            }
+
+            usort($items, fn ($a, $b) => strcmp($b['published_at'] ?? '', $a['published_at'] ?? ''));
+
+            return array_slice($items, 0, 8);
+        });
+    }
+
+    /** Parse an RSS 2.0 feed into headline items. */
+    public static function parseFeed(string $xml): array
+    {
+        $feed = @simplexml_load_string($xml, options: LIBXML_NOCDATA | LIBXML_NONET);
+        if (! $feed || ! isset($feed->channel->item)) {
+            return [];
+        }
+
+        $items = [];
+        foreach ($feed->channel->item as $item) {
+            $link = (string) $item->link;
+            if (! str_starts_with($link, 'https://') && ! str_starts_with($link, 'http://')) {
+                continue; // only real web links go into an <a href>
+            }
+            $title = trim(html_entity_decode(strip_tags((string) $item->title)));
+            $source = trim((string) $item->source);
+            // Google News appends " - Source" to every title.
+            if ($source !== '' && str_ends_with($title, ' - '.$source)) {
+                $title = substr($title, 0, -strlen(' - '.$source));
+            }
+            $time = strtotime((string) $item->pubDate);
+            $items[] = [
+                'title' => $title,
+                'url' => $link,
+                'source' => $source ?: (string) $feed->channel->title,
+                'published_at' => $time ? date(DATE_ATOM, $time) : null,
+            ];
+        }
+
+        return $items;
+    }
+
+    // ── Zoho Mail (OAuth refresh token in env; see .env.example) ──
+
+    public function mail(): ?array
+    {
+        $cfg = config('services.zoho_mail');
+        if (empty($cfg['client_id']) || empty($cfg['client_secret']) || empty($cfg['refresh_token']) || empty($cfg['account_id'])) {
+            return null;
+        }
+
+        return Cache::remember('briefing:zoho-mail', now()->addMinutes(5), function () use ($cfg) {
+            $token = Cache::remember('briefing:zoho-token', now()->addMinutes(50), fn () => Http::asForm()->timeout(8)
+                ->post(rtrim($cfg['accounts_url'], '/').'/oauth/v2/token', [
+                    'grant_type' => 'refresh_token',
+                    'refresh_token' => $cfg['refresh_token'],
+                    'client_id' => $cfg['client_id'],
+                    'client_secret' => $cfg['client_secret'],
+                ])->throw()->json('access_token') ?: throw new \RuntimeException('Zoho returned no access token'));
+
+            $limit = 20;
+            $messages = Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$token])->timeout(8)
+                ->get(rtrim($cfg['api_url'], '/')."/api/accounts/{$cfg['account_id']}/messages/view", [
+                    'status' => 'unread',
+                    'limit' => $limit,
+                ])->throw()->json('data') ?? [];
+
+            return [
+                'unread' => count($messages),
+                'more' => count($messages) >= $limit,
+                'inbox_url' => 'https://mail.zoho.com/zm/',
+                'messages' => array_map(fn ($m) => [
+                    'subject' => $m['subject'] ?? '(no subject)',
+                    'from' => $m['sender'] ?? $m['fromAddress'] ?? 'Unknown',
+                    'summary' => mb_strimwidth(trim($m['summary'] ?? ''), 0, 140, '…'),
+                    'received_at' => isset($m['receivedTime']) ? date(DATE_ATOM, (int) ($m['receivedTime'] / 1000)) : null,
+                    'important' => in_array($m['flagid'] ?? '', ['important', 'followup'], true) || ($m['priority'] ?? '3') < 3,
+                ], array_slice($messages, 0, 5)),
+            ];
+        });
+    }
+
+    // ── What is waiting on this user (local data, never cached) ──
+
+    public function attention(User $user): array
+    {
+        $items = [];
+
+        $approvals = ApprovalRequest::where('status', 'pending')->count();
+        if ($approvals) {
+            $items[] = ['key' => 'approvals', 'tone' => 'urgent', 'count' => $approvals,
+                'label' => $approvals === 1 ? 'request waiting for your approval' : 'requests waiting for your approval',
+                'href' => route('web.approvals.index')];
+        }
+
+        $overdue = Task::where('assigned_to', $user->id)->where('status', '!=', 'done')
+            ->whereDate('due_date', '<', today())->count();
+        if ($overdue) {
+            $items[] = ['key' => 'overdue_tasks', 'tone' => 'urgent', 'count' => $overdue,
+                'label' => $overdue === 1 ? 'of your tasks is overdue' : 'of your tasks are overdue',
+                'href' => route('web.projects.index')];
+        }
+
+        $dueToday = Task::where('assigned_to', $user->id)->where('status', '!=', 'done')
+            ->whereDate('due_date', today())->count();
+        if ($dueToday) {
+            $items[] = ['key' => 'tasks_today', 'tone' => 'soon', 'count' => $dueToday,
+                'label' => $dueToday === 1 ? 'task due today' : 'tasks due today',
+                'href' => route('web.projects.index')];
+        }
+
+        $tenders = Tender::whereIn('status', ['reviewing', 'drafting'])
+            ->whereBetween('submission_deadline', [today(), today()->addDays(7)])->count();
+        if ($tenders) {
+            $items[] = ['key' => 'tender_deadlines', 'tone' => 'soon', 'count' => $tenders,
+                'label' => $tenders === 1 ? 'tender closes within 7 days' : 'tenders close within 7 days',
+                'href' => route('web.tenders.index')];
+        }
+
+        $followUps = ContactFollowUp::where('status', 'scheduled')->where('scheduled_at', '<=', now())->count();
+        if ($followUps) {
+            $items[] = ['key' => 'follow_ups', 'tone' => 'soon', 'count' => $followUps,
+                'label' => $followUps === 1 ? 'drafted follow-up email is ready to send' : 'drafted follow-up emails are ready to send',
+                'href' => route('web.contacts.index')];
+        }
+
+        if (Schema::hasTable('hr_leave_requests')) {
+            $leave = DB::table('hr_leave_requests')->where('status', 'pending')->count();
+            if ($leave) {
+                $items[] = ['key' => 'leave', 'tone' => 'soon', 'count' => $leave,
+                    'label' => $leave === 1 ? 'leave request to review' : 'leave requests to review',
+                    'href' => route('web.hr.leave.index')];
+            }
+        }
+
+        return $items;
+    }
+
+    /** What the AI and automations did in the last 24 hours. */
+    public function agentActivity(): array
+    {
+        $since = now()->subDay();
+        $runs = AutomationLog::where('created_at', '>=', $since)->selectRaw('status, count(*) as n')
+            ->groupBy('status')->pluck('n', 'status');
+
+        return array_values(array_filter([
+            ['key' => 'leads', 'label' => 'leads reviewed by AI',
+                'count' => Lead::where('ai_reviewed', true)->where('updated_at', '>=', $since)->count(),
+                'href' => route('web.leads.index')],
+            ['key' => 'tenders', 'label' => 'tender documents analysed',
+                'count' => Tender::where('analysis_status', 'completed')->where('updated_at', '>=', $since)->count(),
+                'href' => route('web.tenders.index')],
+            ['key' => 'automations', 'label' => 'automation runs completed',
+                'count' => (int) ($runs['success'] ?? 0), 'href' => route('web.workflows.index')],
+            ['key' => 'automation_failures', 'label' => 'automation runs failed', 'tone' => 'urgent',
+                'count' => (int) ($runs['failed'] ?? 0), 'href' => route('web.workflows.index')],
+        ], fn ($row) => $row['count'] > 0));
+    }
+
+    private function safely(string $part, callable $fn): mixed
+    {
+        try {
+            return $fn();
+        } catch (\Throwable $e) {
+            Log::warning("Dashboard briefing: {$part} unavailable", ['error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+}

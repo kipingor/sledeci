@@ -165,6 +165,10 @@ class InvoiceController extends Controller
             'amount_paid'  => $invoice->amountPaid(),
             'amount_due'   => $invoice->amountDue(),
             'etims_enabled'=> \App\Models\CompanySetting::current()->etims_enabled ?? false,
+            // Host helper (Paystack routes live in kenya-payments); accounting works without it.
+            'pay_url'      => class_exists(\App\Support\InvoicePayLink::class)
+                ? \App\Support\InvoicePayLink::for($invoice, \App\Models\CompanySetting::current()->documentCompany())
+                : null,
         ]);
     }
 
@@ -388,9 +392,13 @@ class InvoiceController extends Controller
     public function downloadPdf(Invoice $invoice): HttpResponse
     {
         $invoice->load('client:id,name,email,company,address,phone', 'project:id,name', 'payments');
+        $company = class_exists(\App\Models\CompanySetting::class)
+            ? \App\Models\CompanySetting::current()->documentCompany()
+            : config('company');
+
         $pdf = Pdf::loadView('pdf.invoice', [
             'invoice' => $invoice,
-            'company' => config('company'),
+            'company' => $company,
         ])->setPaper('a4', 'portrait');
         return $pdf->download("{$invoice->number}.pdf");
     }

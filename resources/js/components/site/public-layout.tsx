@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Menu, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { useBrandTheme } from '@/hooks/use-brand-theme';
 import { Button } from '@/components/ui/button';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { about, contact, home, login, register, solutions, terms } from '@/routes';
@@ -9,12 +10,20 @@ import * as careers from '@/routes/careers';
 import { dashboard } from '@/routes/web';
 import type { SharedData } from '@/types';
 
+/** Applies the brand colours; rendered only when the admin turned them on for the public site. */
+function WebsiteTheme() {
+    useBrandTheme();
+
+    return null;
+}
+
 /**
  * Chrome shared by every public page: header, navigation and footer.
  * The authenticated app uses AppLayout instead.
  */
-export default function PublicLayout({ children, canRegister = true }: { children: ReactNode; canRegister?: boolean }) {
-    const { auth, name } = usePage<SharedData>().props;
+export default function PublicLayout({ children, canRegister = true, siteName }: { children: ReactNode; canRegister?: boolean; siteName?: string }) {
+    const { auth, name: appName, brand } = usePage<SharedData & { brand?: { logo_url?: string | null; on_website?: boolean } }>().props;
+    const name = siteName ?? appName;
     const [open, setOpen] = useState(false);
     useFlashToast();
 
@@ -27,10 +36,15 @@ export default function PublicLayout({ children, canRegister = true }: { childre
 
     return (
         <div className="flex min-h-screen flex-col bg-background text-foreground">
+            {brand?.on_website && <WebsiteTheme />}
             <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
                 <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
                     <Link href={home().url} className="flex items-center gap-2 font-semibold">
-                        <AppLogoIcon className="h-7 w-7 fill-current text-primary" />
+                        {brand?.on_website && brand.logo_url ? (
+                            <img src={brand.logo_url} alt="" className="h-8 w-auto max-w-32 object-contain" />
+                        ) : (
+                            <AppLogoIcon className="h-7 w-7 fill-current text-primary" />
+                        )}
                         <span className="text-lg tracking-tight">{name}</span>
                     </Link>
 

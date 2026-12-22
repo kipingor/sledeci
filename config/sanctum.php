@@ -17,8 +17,9 @@ return [
 
     'stateful' => explode(',', env(
         'SANCTUM_STATEFUL_DOMAINS',
-        // include Vite dev server hosts and common local names
-        'localhost,localhost:8000,localhost:5173,localhost:5174,127.0.0.1,127.0.0.1:8000,127.0.0.1:5173,127.0.0.1:5174,::1,otadev.test'
+        // include Vite dev server hosts, common local names and the APP_URL host
+        // (without it the dashboard's /api calls 401 in production)
+        'localhost,localhost:8000,localhost:5173,localhost:5174,127.0.0.1,127.0.0.1:8000,127.0.0.1:5173,127.0.0.1:5174,::1,otadev.test'.Sanctum::currentApplicationUrlWithPort()
     )),
 
 

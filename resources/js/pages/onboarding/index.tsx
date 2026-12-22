@@ -1,6 +1,10 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
+import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
+import ModulesCard from '@/components/onboarding/modules-card';
+import { useBrandTheme } from '@/hooks/use-brand-theme';
+
 type Profile = {
     business_name: string;
     description: string;
@@ -101,7 +105,16 @@ const STEPS: Step[] = [
 const inputClass =
     'w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
-export default function Onboarding({ profile, completed }: { profile: Profile; completed: boolean }) {
+export default function Onboarding({
+    profile,
+    completed,
+    branding,
+}: {
+    profile: Profile;
+    completed: boolean;
+    branding: Branding;
+}) {
+    useBrandTheme();
     const form = useForm<Profile>(profile);
     const [index, setIndex] = useState(0);
     const [installTemplates, setInstallTemplates] = useState(true);
@@ -225,6 +238,9 @@ export default function Onboarding({ profile, completed }: { profile: Profile; c
                         Install starter project templates (you can delete them later)
                     </label>
                 )}
+
+                <BrandingCard branding={branding} />
+                <ModulesCard />
 
                 {errors.complete && <p className="mt-4 text-sm text-destructive">{errors.complete}</p>}
 

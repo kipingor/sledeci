@@ -7,6 +7,7 @@ use App\Models\AgentVisit;
 use App\Models\FieldAgent;
 use App\Models\Product;
 use App\Services\Inventory\InventoryService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -107,9 +108,14 @@ class FieldAgentController extends Controller
         return back()->with('success', 'Field agent updated.');
     }
 
-    public function myDashboard(): Response
+    public function myDashboard(): Response|RedirectResponse
     {
-        $agent = FieldAgent::where('user_id', Auth::id())->firstOrFail();
+        $agent = FieldAgent::where('user_id', Auth::id())->first();
+
+        if (! $agent) {
+            return redirect()->route('web.field-agents.index')
+                ->with('error', 'My visits is for field agents. Add yourself as an agent here to start logging visits.');
+        }
 
         $todayVisits = $agent->visits()
             ->whereDate('checked_in_at', today())

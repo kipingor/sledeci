@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\CompanySetting;
 use Sledeci\Accounting\Models\Invoice;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Bus\Queueable;
@@ -23,12 +24,13 @@ class InvoiceMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $company = config('company.name');
-        $subject = "Invoice {$this->invoice->number} from {$company}";
+        $company = CompanySetting::current()->documentCompany();
+        $name = $company['name'] ?? config('app.name');
+        $subject = "Invoice {$this->invoice->number} from {$name}";
 
         return new Envelope(
             subject: $subject,
-            replyTo: [config('company.email')],
+            replyTo: filled($company['email'] ?? null) ? [$company['email']] : [],
         );
     }
 
@@ -38,8 +40,8 @@ class InvoiceMail extends Mailable implements ShouldQueue
             view: 'emails.invoice',
             with: [
                 'invoice' => $this->invoice,
-                'company' => config('company'),
-                'message' => $this->message,
+                'company' => CompanySetting::current()->documentCompany(),
+                'customMessage' => $this->message, // "$message" is reserved for the mail Message in views
             ],
         );
     }
@@ -49,7 +51,7 @@ class InvoiceMail extends Mailable implements ShouldQueue
         // Generate the invoice PDF in memory and attach it
         $pdf = Pdf::loadView('pdf.invoice', [
             'invoice' => $this->invoice,
-            'company' => config('company'),
+            'company' => CompanySetting::current()->documentCompany(),
         ])->setPaper('a4', 'portrait');
 
         return [
