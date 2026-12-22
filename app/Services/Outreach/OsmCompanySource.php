@@ -6,6 +6,7 @@ use App\Models\BusinessProfile;
 use App\Services\AI\AiClientInterface;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
 /** Companies with a website on OpenStreetMap, in the owner's regions and target industries. */
 class OsmCompanySource
@@ -39,11 +40,17 @@ class OsmCompanySource
             }
         }
 
-        $elements = Http::asForm()->timeout(90)
+        $result = Http::asForm()->timeout(90)
             ->withUserAgent('Sledeci-Outreach/1.0')
             ->post(config('services.overpass.url'), [
                 'data' => "[out:json][timeout:60];({$areas})->.a;({$wanted});out tags 1000;",
-            ])->throw()->json('elements') ?? [];
+            ])->throw()->json();
+
+        // Overpass reports its own failures with status 200: an HTML page, or a "remark" beside partial results.
+        $elements = $result['elements'] ?? null;
+        if (! is_array($elements) || ($elements === [] && isset($result['remark']))) {
+            throw new RuntimeException('The company search server failed: '.($result['remark'] ?? 'no results in its answer'));
+        }
 
         return collect($elements)
             ->map(fn ($e) => self::company($e['tags']['name'] ?? '', $e['tags']['website'] ?? $e['tags']['contact:website'] ?? ''))

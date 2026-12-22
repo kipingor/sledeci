@@ -141,6 +141,17 @@ test('poor fits, unreadable sites and blocked companies are dismissed', function
     expect(Prospect::sole()->fit_reasons)->toBe(['On your do-not-contact list.']);
 });
 
+test('a broken company search is reported, not taken for an empty one', function (mixed $answer) {
+    outreachAi();
+    fakeWeb(['overpass.private.coffee/*' => Http::response($answer)]);
+
+    expect(app(ProspectScout::class)->run())->toBe(['status' => 'source_failed']);
+    Notification::assertSentTo($this->owner, OutreachAgentNotification::class, fn ($n) => $n->kind === 'failed');
+})->with([
+    'html error page' => ['<html>runtime error: open64</html>'],
+    'timed out query' => [['elements' => [], 'remark' => 'runtime error: Query timed out']],
+]);
+
 test('the agent does not run while switched off', function () {
     Http::fake();
     BusinessProfile::current()->update(['outreach_enabled' => false]);
