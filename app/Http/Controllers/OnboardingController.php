@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\InstallSeedData;
 use App\Models\BusinessProfile;
 use App\Models\CompanySetting;
 use App\Services\AI\AiProviderResolver;
@@ -30,11 +31,16 @@ class OnboardingController extends Controller
 
     public function __construct(private AiProviderResolver $resolver) {}
 
-    public function show(Request $request): Response
+    public function show(Request $request, InstallSeedData $install): Response
     {
         $this->authorizeAdmin($request);
 
         $profile = BusinessProfile::current();
+
+        // A fresh install may never have run db:seed. Idempotent, so only skipped once onboarded.
+        if (! $profile->isOnboarded()) {
+            $install->essentials();
+        }
 
         // First-time setup is the chat interview. Add ?form=1 to use the form instead,
         // and once onboarding is complete this page is the editable form.
@@ -137,9 +143,10 @@ class OnboardingController extends Controller
         return back();
     }
 
-    public function complete(Request $request): RedirectResponse
+    public function complete(Request $request, InstallSeedData $install): RedirectResponse
     {
         $this->authorizeAdmin($request);
+        $request->validate(['install_templates' => ['nullable', 'boolean']]);
 
         $profile = BusinessProfile::current();
         $missing = $profile->missingForOnboarding();
@@ -156,6 +163,10 @@ class OnboardingController extends Controller
         ])->save();
 
         $request->session()->forget(self::CHAT_KEY);
+
+        if ($request->boolean('install_templates')) {
+            $install->handle();
+        }
 
         return redirect()->route('web.dashboard')->with('success', 'Your business profile is saved. Agents can now use it.');
     }

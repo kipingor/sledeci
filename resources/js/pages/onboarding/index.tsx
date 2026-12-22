@@ -117,6 +117,7 @@ export default function Onboarding({
     useBrandTheme();
     const form = useForm<Profile>(profile);
     const [index, setIndex] = useState(0);
+    const [installTemplates, setInstallTemplates] = useState(true);
 
     const step = STEPS[index];
     const isLast = index === STEPS.length - 1;
@@ -136,7 +137,7 @@ export default function Onboarding({
 
     const finish = () =>
         saveStep(() => {
-            form.transform(() => ({}));
+            form.transform(() => ({ install_templates: !completed && installTemplates }));
             form.post('/onboarding/complete', { preserveScroll: true });
         });
 
@@ -225,6 +226,18 @@ export default function Onboarding({
                     <p className="text-sm text-muted-foreground">{step.intro}</p>
                     {step.fields.map(renderField)}
                 </section>
+
+                {isLast && !completed && (
+                    <label htmlFor="install-templates" className="mt-6 flex items-center gap-2 text-sm">
+                        <input
+                            id="install-templates"
+                            type="checkbox"
+                            checked={installTemplates}
+                            onChange={(e) => setInstallTemplates(e.target.checked)}
+                        />
+                        Install starter project templates (you can delete them later)
+                    </label>
+                )}
 
                 <BrandingCard branding={branding} />
                 <ModulesCard />

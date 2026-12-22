@@ -23,7 +23,7 @@ const inputClass =
 export default function Interview({ messages, missing, labels, ready, branding, ai_available }: Props) {
     useBrandTheme();
     const chat = useForm({ message: '' });
-    const finishForm = useForm({});
+    const finishForm = useForm({ install_templates: true });
     const bottomRef = useRef<HTMLDivElement>(null);
     const started = useRef(false);
 
@@ -160,6 +160,15 @@ export default function Interview({ messages, missing, labels, ready, branding, 
                                 You can keep chatting to add more detail, or finish setup now. You can change any of this
                                 later.
                             </p>
+                            <label htmlFor="install-templates" className="mt-3 flex items-center gap-2 text-sm">
+                                <input
+                                    id="install-templates"
+                                    type="checkbox"
+                                    checked={finishForm.data.install_templates}
+                                    onChange={(e) => finishForm.setData('install_templates', e.target.checked)}
+                                />
+                                Install starter project templates (you can delete them later)
+                            </label>
                             {errors.complete && <p className="mt-2 text-sm text-destructive">{errors.complete}</p>}
                             <button
                                 type="button"
