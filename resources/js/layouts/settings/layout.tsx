@@ -37,6 +37,11 @@ const sidebarNavItems: NavItem[] = [
         icon: null,
     },
     {
+        title: 'Outreach agent',
+        href: '/settings/outreach-agent',
+        icon: null,
+    },
+    {
         title: 'Tender agent',
         href: '/settings/tender-agent',
         icon: null,

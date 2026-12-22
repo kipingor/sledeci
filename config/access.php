@@ -39,6 +39,7 @@ return [
         'pipelines'        => $crm,
         'opportunities'    => $crm,
         'contacts'         => $crm,
+        'prospects'        => [],   // admins only: emails go out from the owner's mailbox
         'follow-ups'       => $crm,
         'client-reports'   => $crm,
         'client-report-metrics' => $crm,

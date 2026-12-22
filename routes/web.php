@@ -4,6 +4,7 @@ use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\DeliveryController;
 use App\Http\Controllers\Web\MailgunWebhookController;
+use App\Http\Controllers\OutreachOptOutController;
 use Illuminate\Support\Facades\Route;
 
 // Payment-provider callbacks (M-Pesa, Airtel Money, MTN) are registered by the
@@ -37,6 +38,12 @@ Route::middleware(['auth', 'verified', 'onboarding.complete', 'module.access'])
 // auth group. Names keep the "web." prefix used by emails and the frontend.
 Route::get('/delivery-confirm/{token}', [DeliveryController::class, 'confirmPage'])->name('web.deliveries.confirm-page');
 Route::post('/delivery-confirm/{token}', [DeliveryController::class, 'confirmByToken'])->name('web.deliveries.confirm-by-token');
+
+// ── Public opt-out from outreach emails (no auth, signed link) ────────────────
+Route::middleware('signed')->group(function () {
+    Route::get('/opt-out/{prospect}', [OutreachOptOutController::class, 'show'])->name('outreach.opt-out');
+    Route::post('/opt-out/{prospect}', [OutreachOptOutController::class, 'store'])->name('outreach.opt-out.store');
+});
 
 require __DIR__.'/onboarding.php';
 require __DIR__.'/settings.php';

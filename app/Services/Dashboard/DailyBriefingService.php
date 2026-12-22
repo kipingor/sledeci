@@ -9,7 +9,9 @@ use App\Models\ContactFollowUp;
 use App\Models\Lead;
 use App\Models\Task;
 use App\Models\Tender;
+use App\Models\ProspectEmail;
 use App\Models\User;
+use App\Services\Zoho\ZohoMailClient;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -153,26 +155,14 @@ class DailyBriefingService
 
     public function mail(): ?array
     {
-        $cfg = config('services.zoho_mail');
-        if (empty($cfg['client_id']) || empty($cfg['client_secret']) || empty($cfg['refresh_token']) || empty($cfg['account_id'])) {
+        $zoho = app(ZohoMailClient::class);
+        if (! $zoho->configured()) {
             return null;
         }
 
-        return Cache::remember('briefing:zoho-mail', now()->addMinutes(5), function () use ($cfg) {
-            $token = Cache::remember('briefing:zoho-token', now()->addMinutes(50), fn () => Http::asForm()->timeout(8)
-                ->post(rtrim($cfg['accounts_url'], '/').'/oauth/v2/token', [
-                    'grant_type' => 'refresh_token',
-                    'refresh_token' => $cfg['refresh_token'],
-                    'client_id' => $cfg['client_id'],
-                    'client_secret' => $cfg['client_secret'],
-                ])->throw()->json('access_token') ?: throw new \RuntimeException('Zoho returned no access token'));
-
+        return Cache::remember('briefing:zoho-mail', now()->addMinutes(5), function () use ($zoho) {
             $limit = 20;
-            $messages = Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$token])->timeout(8)
-                ->get(rtrim($cfg['api_url'], '/')."/api/accounts/{$cfg['account_id']}/messages/view", [
-                    'status' => 'unread',
-                    'limit' => $limit,
-                ])->throw()->json('data') ?? [];
+            $messages = $zoho->messages(['status' => 'unread', 'limit' => $limit]);
 
             return [
                 'unread' => count($messages),
@@ -231,6 +221,15 @@ class DailyBriefingService
             $items[] = ['key' => 'follow_ups', 'tone' => 'soon', 'count' => $followUps,
                 'label' => $followUps === 1 ? 'drafted follow-up email is ready to send' : 'drafted follow-up emails are ready to send',
                 'href' => route('web.contacts.index')];
+        }
+
+        if ($user->hasRole(config('access.admin_role'))) {
+            $outreach = ProspectEmail::readyToSend()->count();
+            if ($outreach) {
+                $items[] = ['key' => 'outreach', 'tone' => 'soon', 'count' => $outreach,
+                    'label' => $outreach === 1 ? 'outreach email is ready to send' : 'outreach emails are ready to send',
+                    'href' => route('web.prospects.index')];
+            }
         }
 
         if (Schema::hasTable('hr_leave_requests')) {

@@ -18,6 +18,7 @@ import {
     Megaphone,
     Package,
     PiggyBank,
+    Radar,
     Receipt,
     ScrollText,
     Settings,
@@ -100,6 +101,14 @@ export const navGroups: NavGroup[] = [
                     page('Leads', web.leads.index().url, 'leads'),
                     page('Lead analytics', web.analytics.leads().url, 'analytics'),
                     page('Pipeline health', web.ai.pipelineHealth().url, 'ai'),
+                ],
+            },
+            {
+                title: 'Prospects', area: 'sales',
+                icon: Radar,
+                pages: [
+                    page('Prospects', web.prospects.index().url, 'prospects'),
+                    page('Outreach settings', '/settings/outreach-agent', '@admin'),
                 ],
             },
             {
