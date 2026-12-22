@@ -24,7 +24,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'New Invoice', href: '/invoices/create' },
 ];
 
-interface LineItem { description: string; quantity: string; unit_price: string }
+type LineItem = { description: string; quantity: string; unit_price: string };
 const emptyLine = (): LineItem => ({ description: '', quantity: '1', unit_price: '' });
 
 interface Client { id: number; name: string; email: string; phone?: string }
@@ -97,14 +97,7 @@ export default function InvoiceCreate({ clients, projects, currencies, forex_rat
 
     function submit() {
         setSaving(true);
-        const linesData = lines.reduce((acc, line, i) => {
-            acc[`lines[${i}][description]`] = line.description;
-            acc[`lines[${i}][quantity]`]    = line.quantity;
-            acc[`lines[${i}][unit_price]`]  = line.unit_price;
-            return acc;
-        }, {} as Record<string, string>);
-
-        router.post('/invoices', { ...form, ...linesData }, {
+        router.post('/invoices', { ...form, lines }, {
             onError:   e => { setErrors(e as any); setSaving(false); },
             onSuccess: () => setSaving(false),
         });
@@ -140,6 +133,15 @@ export default function InvoiceCreate({ clients, projects, currencies, forex_rat
             </div>
 
             <div className="p-6 max-w-3xl mx-auto space-y-5">
+
+                {Object.keys(errors).length > 0 && (
+                    <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+                        <p className="font-semibold">The invoice was not created. Please fix:</p>
+                        <ul className="mt-1 list-disc pl-5">
+                            {[...new Set(Object.values(errors))].map(message => <li key={message}>{message}</li>)}
+                        </ul>
+                    </div>
+                )}
 
                 {/* Client & Project */}
                 <Section title="Invoice Details">
