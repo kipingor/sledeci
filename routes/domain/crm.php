@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\ActivityController;
 use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\OpportunityController;
 use App\Http\Controllers\Web\PipelineController;
+use App\Http\Controllers\Web\ProspectController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,5 +22,13 @@ Route::post('contacts/{contact}/mark-initial-sent', [ContactController::class, '
 Route::post('contacts/{contact}/convert-to-lead', [ContactController::class, 'convertToLead'])->name('contacts.convert-to-lead');
 Route::post('contacts/{contact}/follow-ups/{followUp}/send', [ContactController::class, 'sendFollowUp'])->name('contacts.follow-ups.send');
 Route::patch('contacts/{contact}/follow-ups/{followUp}', [ContactController::class, 'updateFollowUp'])->name('contacts.follow-ups.update');
+
+Route::get('prospects', [ProspectController::class, 'index'])->name('prospects.index');
+Route::post('prospects', [ProspectController::class, 'store'])->name('prospects.store');
+Route::patch('prospects/{prospect}', [ProspectController::class, 'update'])->name('prospects.update');
+Route::post('prospects/{prospect}/convert', [ProspectController::class, 'convert'])->name('prospects.convert');
+Route::patch('prospect-emails/{email}', [ProspectController::class, 'updateEmail'])->name('prospects.emails.update');
+Route::post('prospect-emails/{email}/send', [ProspectController::class, 'send'])->name('prospects.emails.send');
+Route::post('prospect-emails/{email}/confirm', [ProspectController::class, 'confirm'])->name('prospects.emails.confirm');
 
 Route::resource('activities', ActivityController::class);

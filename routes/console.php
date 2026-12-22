@@ -1,6 +1,9 @@
 <?php
 
+use App\Jobs\RunOutreachAgentJob;
 use App\Jobs\RunTenderAgentJob;
+use App\Services\Outreach\OutreachSender;
+use App\Services\Outreach\ProspectScout;
 use App\Services\Tender\TenderScout;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -21,3 +24,10 @@ Schedule::job(new RunTenderAgentJob)->dailyAt('06:00')->timezone('Africa/Nairobi
 Artisan::command('tenders:scout', function (TenderScout $scout) {
     $this->info(json_encode($scout->run()));
 })->purpose('Run the tender agent now');
+
+// Outreach agent: find companies and draft emails on working days. Sending is always a person's click.
+Schedule::job(new RunOutreachAgentJob)->weekdays()->dailyAt('06:30')->timezone('Africa/Nairobi');
+Schedule::call(fn (OutreachSender $sender) => $sender->checkInbox())->hourly()->name('outreach-replies')->withoutOverlapping();
+Artisan::command('outreach:scout', function (ProspectScout $scout) {
+    $this->info(json_encode($scout->run()));
+})->purpose('Run the outreach agent now');

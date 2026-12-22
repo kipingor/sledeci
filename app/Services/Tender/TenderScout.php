@@ -39,7 +39,7 @@ class TenderScout
             return ['status' => 'not_ready'];
         }
 
-        $owner = $this->owner($profile);
+        $owner = $profile->agentOwner();
         if (! $owner) {
             return ['status' => 'no_owner'];
         }
@@ -239,10 +239,5 @@ class TenderScout
         $haystack = strtolower($listing['title'].' '.($listing['category'] ?? ''));
 
         return count(array_filter($keywords, fn ($k) => preg_match('/\b'.preg_quote($k, '/').'/', $haystack)));
-    }
-
-    private function owner(BusinessProfile $profile): ?User
-    {
-        return User::find($profile->completed_by) ?? User::query()->orderBy('id')->first();
     }
 }

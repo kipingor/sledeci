@@ -137,7 +137,7 @@ PROMPT;
             'title'      => 'Follow-up: ' . $contact->name . ($contact->company ? " ({$contact->company})" : ''),
             'description' => trim(implode("\n\n", array_filter([$summary, $contact->notes]))),
             'status'     => 'new',
-            'type'       => 'manual',
+            'type'       => 'conversation',
             'created_by' => Auth::id(),
             'owner_id'   => $contact->owner_id,
             'metadata'   => [

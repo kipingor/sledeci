@@ -11,6 +11,10 @@ class TenderAgentNotification extends Notification
 {
     use Queueable;
 
+    protected const AGENT = 'tender';
+
+    protected const ACTION = 'Open tenders';
+
     /** @param list<string> $lines */
     public function __construct(
         public string $kind,
@@ -31,13 +35,13 @@ class TenderAgentNotification extends Notification
             $mail->line($line);
         }
 
-        return $mail->action('Open tenders', url($this->url));
+        return $mail->action(static::ACTION, url($this->url));
     }
 
     public function toArray(object $notifiable): array
     {
         return [
-            'type' => 'tender_agent_'.$this->kind,
+            'type' => static::AGENT.'_agent_'.$this->kind,
             'title' => $this->subject,
             'message' => implode("\n", $this->lines),
             'url' => $this->url,

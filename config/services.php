@@ -160,8 +160,9 @@ return [
     ],
 
     /*
-    | Zoho Mail inbox summary on the dashboard (read-only). Create a "Self Client"
-    | at api-console.zoho.com with scopes ZohoMail.messages.READ,ZohoMail.accounts.READ,
+    | Zoho Mail: inbox summary on the dashboard, and outreach emails. Create a "Self Client"
+    | at api-console.zoho.com with scopes
+    | ZohoMail.messages.READ,ZohoMail.messages.CREATE,ZohoMail.accounts.READ (CREATE sends),
     | swap the code for a refresh token, and take account_id from GET /api/accounts.
     | Outside the US data centre use your region's hosts (e.g. accounts.zoho.eu, mail.zoho.eu).
     */
@@ -172,6 +173,14 @@ return [
         'account_id' => env('ZOHO_MAIL_ACCOUNT_ID'),
         'accounts_url' => env('ZOHO_ACCOUNTS_URL', 'https://accounts.zoho.com'),
         'api_url' => env('ZOHO_MAIL_API_URL', 'https://mail.zoho.com'),
+    ],
+
+    /*
+    | OpenStreetMap company search for the outreach agent. overpass-api.de forbids
+    | commercial use, so keep a server that allows it (or your own).
+    */
+    'overpass' => [
+        'url' => env('OVERPASS_URL', 'https://overpass.private.coffee/api/interpreter'),
     ],
 
 ];

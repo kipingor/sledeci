@@ -44,6 +44,7 @@ class BusinessProfile extends Model
             'tender_sources'          => 'array',
             'certifications'          => 'array',
             'tenders_enabled'         => 'boolean',
+            'outreach_enabled'        => 'boolean',
             'pricing_min'             => 'decimal:2',
             'pricing_max'             => 'decimal:2',
             'tender_min_value'        => 'decimal:2',
@@ -88,12 +89,22 @@ class BusinessProfile extends Model
             return ['tenders_enabled'];
         }
 
+        if (in_array($agent, ['prospector', 'outreach'], true) && ! $this->outreach_enabled) {
+            return ['outreach_enabled'];
+        }
+
         return $this->emptyAmong(self::AGENT_REQUIREMENTS[$agent] ?? []);
     }
 
     public function readyFor(string $agent): bool
     {
         return $this->missingFor($agent) === [];
+    }
+
+    /** Who the agents work for and report to. */
+    public function agentOwner(): ?User
+    {
+        return User::find($this->completed_by) ?? User::query()->orderBy('id')->first();
     }
 
     private function emptyAmong(array $fields): array

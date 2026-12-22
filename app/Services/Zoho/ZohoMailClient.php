@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Services\Zoho;
+
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+/** Zoho Mail over its REST API (OAuth refresh token in env; see .env.example). */
+class ZohoMailClient
+{
+    public function configured(): bool
+    {
+        $cfg = config('services.zoho_mail');
+
+        return ! empty($cfg['client_id']) && ! empty($cfg['client_secret']) && ! empty($cfg['refresh_token']) && ! empty($cfg['account_id']);
+    }
+
+    /** @return list<array<string, mixed>> newest first */
+    public function messages(array $query): array
+    {
+        return $this->request()->get($this->accountUrl('/messages/view'), $query)->throw()->json('data') ?? [];
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function messagesFrom(string $sender): array
+    {
+        return $this->request()->get($this->accountUrl('/messages/search'), [
+            'searchKey' => "sender:{$sender}",
+            'receivedTime' => now()->getTimestampMs(), // Zoho's default skips the last 2 minutes
+            'limit' => 50,
+        ])->throw()->json('data') ?? [];
+    }
+
+    /** The mailbox's own address, which Zoho requires as the sender. */
+    public function address(): string
+    {
+        return Cache::remember('zoho-mail:address:'.$this->key(), now()->addDay(), function () {
+            $accounts = $this->request()->get(rtrim(config('services.zoho_mail.api_url'), '/').'/api/accounts')->throw()->json('data') ?? [];
+            $account = collect($accounts)->first(fn ($a) => (string) ($a['accountId'] ?? '') === (string) config('services.zoho_mail.account_id'));
+
+            return $account['primaryEmailAddress'] ?? $account['mailboxAddress']
+                ?? throw new RuntimeException('Zoho did not return an address for the account in ZOHO_MAIL_ACCOUNT_ID.');
+        });
+    }
+
+    /** Asks Zoho to send. The caller decides what each kind of failure means. */
+    public function send(string $to, string $subject, string $text): Response
+    {
+        return $this->request(20)->post($this->accountUrl('/messages'), [
+            'fromAddress' => $this->address(),
+            'toAddress' => $to,
+            'subject' => $subject,
+            'content' => $text,
+            'mailFormat' => 'plaintext',
+            'encoding' => 'UTF-8',
+        ]);
+    }
+
+    private function request(int $timeout = 8): PendingRequest
+    {
+        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$this->token()])->timeout($timeout);
+    }
+
+    private function token(): string
+    {
+        $cfg = config('services.zoho_mail');
+
+        return Cache::remember('zoho-mail:token:'.$this->key(), now()->addMinutes(50), fn () => Http::asForm()->timeout(8)
+            ->post(rtrim($cfg['accounts_url'], '/').'/oauth/v2/token', [
+                'grant_type' => 'refresh_token',
+                'refresh_token' => $cfg['refresh_token'],
+                'client_id' => $cfg['client_id'],
+                'client_secret' => $cfg['client_secret'],
+            ])->throw()->json('access_token') ?: throw new RuntimeException('Zoho returned no access token'));
+    }
+
+    private function accountUrl(string $path): string
+    {
+        return rtrim(config('services.zoho_mail.api_url'), '/').'/api/accounts/'.config('services.zoho_mail.account_id').$path;
+    }
+
+    /** Changes with the refresh token, so new permissions take effect at once. */
+    private function key(): string
+    {
+        return md5(config('services.zoho_mail.refresh_token').config('services.zoho_mail.account_id'));
+    }
+}

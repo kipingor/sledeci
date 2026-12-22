@@ -7,6 +7,7 @@ use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
 use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Settings\AiSettingsController;
+use App\Http\Controllers\Settings\OutreachAgentSettingsController;
 use App\Http\Controllers\Settings\TenderAgentSettingsController;
 use App\Http\Controllers\Web\ApprovalController;
 use Sledeci\KenyaTax\Http\Controllers\EtimsController;
@@ -84,6 +85,11 @@ Route::middleware(['auth', 'onboarding.complete'])->group(function () {
     Route::patch('settings/tender-agent', [TenderAgentSettingsController::class, 'update'])
         ->name('settings.tender-agent.update')
         ->middleware('role:super-admin|admin');
+    Route::middleware('role:super-admin|admin')->group(function () {
+        Route::get('settings/outreach-agent', [OutreachAgentSettingsController::class, 'edit'])->name('settings.outreach-agent');
+        Route::patch('settings/outreach-agent', [OutreachAgentSettingsController::class, 'update'])->name('settings.outreach-agent.update');
+        Route::post('settings/outreach-agent/test', [OutreachAgentSettingsController::class, 'test'])->middleware('throttle:5,1')->name('settings.outreach-agent.test');
+    });
     Route::get('settings/company/test-etims', [CompanySettingsController::class, 'testEtims'])
         ->name('settings.company.test-etims')
         ->middleware('role:super-admin|admin');
