@@ -3,11 +3,15 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** Everything the tender agent tells the owner: daily digest, reminders, pauses and failures. */
-class TenderAgentNotification extends Notification
+/**
+ * Everything the tender agent tells the owner: daily digest, reminders, pauses and failures.
+ * Queued so each channel is its own job: a broken mail server must not stop the agent or hide the in-app alert.
+ */
+class TenderAgentNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
