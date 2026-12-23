@@ -8,10 +8,12 @@ use App\Models\User;
 use App\Notifications\TenderAgentNotification;
 use App\Services\AI\AiClientInterface;
 use App\Services\AI\NullOpenAIClient;
+use App\Services\Dashboard\DailyBriefingService;
 use App\Services\MakerCheckerService;
 use App\Services\Tender\TenderAgentService;
 use App\Services\Tender\TenderScout;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
@@ -233,4 +235,83 @@ test('admins can change the tender agent settings', function () {
         ->and($profile->tender_daily_limit)->toBe(5)
         ->and($profile->tender_sources)->not->toBeEmpty()
         ->and($profile->readyFor('tender'))->toBeTrue();
+});
+
+function tenderNote(User $user): ?array
+{
+    return app(DailyBriefingService::class)->tenderSearch($user);
+}
+
+test('the dashboard says no tenders matched only after a search finished today', function () {
+    $this->travelTo(Carbon::parse('2026-12-23 05:00', 'Africa/Nairobi'));
+    expect(tenderNote($this->owner)['tone'])->toBe('info');
+
+    $this->travelTo(Carbon::parse('2026-12-23 07:00', 'Africa/Nairobi'));
+    expect(tenderNote($this->owner))->tone->toBe('problem')->text->toContain('has not run today');
+
+    fakeAi();
+    fakePpip([ppipRecord(['title' => 'Supply of office furniture and network cabling'])]);
+    app(TenderScout::class)->run();
+    expect(tenderNote($this->owner))->tone->toBe('none')
+        ->text->toBe('No tenders matched your criteria today. The search finished at 07:00; 1 was looked at closely and scored too low.')
+        ->href->toContain('status=dismissed');
+
+    // Yesterday's result is not today's.
+    $this->travelTo(Carbon::parse('2026-12-24 07:00', 'Africa/Nairobi'));
+    expect(tenderNote($this->owner)['tone'])->toBe('problem');
+});
+
+test('the dashboard keeps today\'s matches after a second run finds nothing new', function () {
+    $this->travelTo(Carbon::parse('2026-12-23 07:00', 'Africa/Nairobi'));
+    fakeAi();
+    fakePpip([ppipRecord()]);
+    app(TenderScout::class)->run();
+    app(TenderScout::class)->run();
+
+    expect(tenderNote($this->owner))->tone->toBe('found')->text->toBe('1 new tender matches your criteria today.');
+});
+
+test('a tender search that went wrong is never shown as no matches', function (Closure $break, string $expected) {
+    $this->travelTo(Carbon::parse('2026-12-23 07:00', 'Africa/Nairobi'));
+    fakeAi();
+    $break();
+    try {
+        app(TenderScout::class)->run();
+    } catch (RuntimeException) {
+        // The crash case: the error still reaches the queue.
+    }
+
+    expect(tenderNote($this->owner))->tone->toBe('problem')->text->toContain($expected);
+})->with([
+    'portal down' => [fn () => Http::fake(['tenders.go.ke/*' => Http::response('', 500)]), 'could not be read'],
+    'portal empty' => [fn () => fakePpip([]), 'empty list'],
+    'no AI key' => [fn () => app()->instance(AiClientInterface::class, new NullOpenAIClient), 'no AI key'],
+    'AI not answering' => [function () {
+        fakePpip([ppipRecord()]);
+        $ai = Mockery::mock(AiClientInterface::class);
+        $ai->shouldReceive('chat')->andThrow(new RuntimeException('down'));
+        app()->instance(AiClientInterface::class, $ai);
+    }, 'could not score 1 of'],
+    'crash' => [function () {
+        fakePpip([ppipRecord()]);
+        Tender::creating(fn () => throw new RuntimeException('database gone'));
+    }, 'stopped with an error'],
+]);
+
+test('a search killed half way stops reading as running', function () {
+    $this->travelTo(Carbon::parse('2026-12-23 06:00', 'Africa/Nairobi'));
+    BusinessProfile::current()->update(['tender_last_run' => ['status' => 'running', 'at' => now()->toIso8601String()]]);
+
+    expect(tenderNote($this->owner)['tone'])->toBe('info');
+    $this->travel(31)->minutes();
+    expect(tenderNote($this->owner)['text'])->toContain('stopped with an error');
+});
+
+test('the tender note is hidden when the agent is off and from staff who do not run it', function () {
+    $sales = User::factory()->create();
+    $sales->assignRole('sales');
+    expect(tenderNote($sales))->toBeNull();
+
+    BusinessProfile::current()->update(['tenders_enabled' => false]);
+    expect(tenderNote($this->owner))->toBeNull();
 });

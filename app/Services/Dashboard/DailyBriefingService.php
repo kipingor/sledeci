@@ -4,6 +4,7 @@ namespace App\Services\Dashboard;
 
 use App\Models\ApprovalRequest;
 use App\Models\AutomationLog;
+use App\Models\BusinessProfile;
 use App\Models\CompanySetting;
 use App\Models\ContactFollowUp;
 use App\Models\Lead;
@@ -11,7 +12,9 @@ use App\Models\Task;
 use App\Models\Tender;
 use App\Models\ProspectEmail;
 use App\Models\User;
+use App\Services\Tender\TenderScout;
 use App\Services\Zoho\ZohoMailClient;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -32,6 +35,7 @@ class DailyBriefingService
             'news' => $this->safely('news', fn () => $this->news()) ?? [],
             'mail' => $this->safely('mail', fn () => $this->mail()),
             'attention' => $this->safely('attention', fn () => $this->attention($user)) ?? [],
+            'tenders' => $this->safely('tenders', fn () => $this->tenderSearch($user)),
             'agents' => $this->safely('agents', fn () => $this->agentActivity()) ?? [],
         ];
     }
@@ -242,6 +246,80 @@ class DailyBriefingService
         }
 
         return $items;
+    }
+
+    /**
+     * How today's tender search went, for the agent's owner and admins. Null while the agent is switched off.
+     * "No matches" is only said when a search finished today: every other outcome says what went wrong.
+     *
+     * @return array{tone: string, text: string, href: ?string}|null
+     */
+    public function tenderSearch(User $user): ?array
+    {
+        $profile = BusinessProfile::current();
+        $isOwner = $profile->agentOwner()?->is($user) ?? false;
+        $missing = $profile->missingFor('tender');
+
+        if ($missing === ['tenders_enabled'] || ! ($isOwner || $user->hasRole(config('access.admin_role')))) {
+            return null;
+        }
+
+        $note = fn (string $tone, string $text, ?string $href = null) => compact('tone', 'text', 'href');
+        if ($missing !== []) {
+            return $note('problem', 'The tender search cannot run: your business profile is incomplete.', '/settings/tender-agent');
+        }
+
+        $now = now('Africa/Nairobi');
+        $today = $now->copy()->startOfDay();
+        $run = $profile->tender_last_run;
+        $at = isset($run['at']) ? Carbon::parse($run['at'])->timezone('Africa/Nairobi') : null;
+
+        if (! $at || $at->lt($today)) {
+            // The search is scheduled for 06:00 in routes/console.php; allow the queue a few minutes.
+            return $now->lt($today->copy()->setTime(6, 15))
+                ? $note('info', "Today's tender search runs at 06:00.")
+                : $note('problem', 'The tender search has not run today, so new tenders have not been checked.');
+        }
+
+        // Counted from the tenders themselves, so a second run the same day does not hide what the first one found.
+        $stored = Tender::withTrashed()->where('source', 'ppip')->where('created_at', '>=', $today->copy()->utc())->get(['fit_score', 'fit_reasons']);
+        $found = $stored->where('fit_score', '>=', TenderScout::FIT_THRESHOLD)->count();
+        $unscored = $stored->filter(fn ($t) => $t->fit_reasons === [TenderScout::UNSCORED])->count();
+        $time = $at->format('H:i');
+        $list = fn (string $status) => $isOwner ? route('web.tenders.index', ['status' => $status]) : null;
+
+        if ($run['status'] === 'running' && $at->gt($now->copy()->subMinutes(30))) {
+            return $note('info', "The tender search is running now (started {$time}).");
+        }
+
+        $problem = match ($run['status']) {
+            'ok' => ($run['checked'] ?? null) === 0 ? "The tenders portal returned an empty list at {$time}, so no tenders were checked." : null,
+            'no_ai' => 'The tender search did not run today: no AI key is set up.',
+            'source_failed' => "The tender search failed at {$time}: the tenders portal (tenders.go.ke) could not be read.",
+            default => "The tender search stopped with an error (started or failed at {$time}), so today's results are incomplete.",
+        };
+        if (! $problem && $unscored > 0) {
+            $problem = "The AI could not score {$unscored} of today's {$stored->count()} shortlisted tenders, so a match may have been missed.";
+        }
+
+        $matched = $found === 1 ? '1 new tender matches your criteria today.' : "{$found} new tenders match your criteria today.";
+        if ($problem) {
+            return $note('problem', $found ? "{$matched} {$problem}" : $problem, match (true) {
+                $run['status'] === 'no_ai' => '/settings/ai',
+                $found > 0 => $list('found'),
+                $unscored > 0 => $list('dismissed'),
+                default => null,
+            });
+        }
+        if ($found) {
+            return $note('found', $matched, $list('found'));
+        }
+
+        $scored = $stored->count();
+
+        return $note('none', 'No tenders matched your criteria today. '.($scored
+            ? "The search finished at {$time}; {$scored} ".($scored === 1 ? 'was' : 'were').' looked at closely and scored too low.'
+            : "The search finished at {$time} and nothing new fitted your services."), $scored ? $list('dismissed') : null);
     }
 
     /** What the AI and automations did in the last 24 hours. */
