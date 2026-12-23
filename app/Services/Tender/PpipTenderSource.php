@@ -2,6 +2,7 @@
 
 namespace App\Services\Tender;
 
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -27,7 +28,8 @@ class PpipTenderSource
         $tenders = [];
 
         for ($page = 1; $page <= $maxPages; $page++) {
-            $response = Http::timeout(30)->retry(2, 1000, throw: false)->acceptJson()
+            // The portal allows 60 requests a minute and lists 80+ pages, so a full read has to wait when told to.
+            $response = Http::timeout(30)->retry(5, fn (int $attempt, $e) => $this->waitMs($e), throw: false)->acceptJson()
                 ->get(self::BASE_URL.'/api/active-tenders', ['page' => $page]);
 
             $rows = $response->json('data');
@@ -47,6 +49,16 @@ class PpipTenderSource
         }
 
         return $tenders;
+    }
+
+    /** How long to pause before asking again: what a 429 says (at most 90 s), else one second. */
+    private function waitMs(\Throwable $e): int
+    {
+        if ($e instanceof RequestException && $e->response->status() === 429) {
+            return 1000 * min(90, max(1, (int) ($e->response->header('Retry-After') ?: 60)) + 1);
+        }
+
+        return 1000;
     }
 
     /** @return array<string, mixed>|null */

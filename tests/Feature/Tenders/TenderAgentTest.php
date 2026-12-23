@@ -11,10 +11,12 @@ use App\Services\AI\NullOpenAIClient;
 use App\Services\MakerCheckerService;
 use App\Services\Tender\TenderAgentService;
 use App\Services\Tender\TenderScout;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 
 function ppipRecord(array $overrides = []): array
 {
@@ -133,6 +135,24 @@ test('a portal failure alerts the owner instead of failing silently', function (
     expect(app(TenderScout::class)->run()['status'])->toBe('source_failed');
 
     Notification::assertSentTo($this->owner, TenderAgentNotification::class, fn ($n) => $n->kind === 'failed');
+});
+
+test('the agent waits out the portal rate limit instead of giving up', function () {
+    Sleep::fake();
+    fakeAi();
+    Http::fake(['tenders.go.ke/api/*' => Http::sequence()
+        ->push(['data' => [ppipRecord()], 'last_page' => 2])
+        ->push('Too Many Attempts.', 429, ['Retry-After' => '18'])
+        ->push(['data' => [ppipRecord(['id' => 102, 'ocid' => 'ocds-1-102'])], 'last_page' => 2]),
+        'tenders.go.ke/storage/*' => Http::response('%PDF-1.4 tender text'),
+    ]);
+
+    expect(app(TenderScout::class)->run())->toMatchArray(['status' => 'ok', 'scored' => 2]);
+    Sleep::assertSlept(fn ($duration) => (int) $duration->totalSeconds === 19);
+});
+
+test('agent alerts are queued so a mail failure cannot stop the agent', function () {
+    expect(new TenderAgentNotification('digest', 'x', []))->toBeInstanceOf(ShouldQueue::class);
 });
 
 test('the agent does nothing while tenders are switched off', function () {
