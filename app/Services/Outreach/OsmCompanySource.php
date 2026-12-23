@@ -6,7 +6,9 @@ use App\Models\BusinessProfile;
 use App\Services\AI\AiClientInterface;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 /** Companies with a website on OpenStreetMap, in the owner's regions and target industries. */
 class OsmCompanySource
@@ -27,24 +29,70 @@ class OsmCompanySource
             return [];
         }
 
-        $areas = '';
+        $named = '';
         foreach ($regions as $region) {
             foreach ([$region, "{$region} County"] as $name) {
-                $areas .= "area[\"name\"=\"{$name}\"][\"boundary\"=\"administrative\"];";
+                $named .= "rel[\"name\"=\"{$name}\"][\"boundary\"=\"administrative\"];";
             }
         }
+        // Each region is searched as a box, so it takes in some of its neighbours: Overpass's
+        // exact "area" search nearly always timed out on free servers.
         $wanted = '';
-        foreach ($tags as [$key, $value]) {
-            foreach (['website', 'contact:website'] as $site) {
-                $wanted .= "nwr[\"{$key}\"=\"{$value}\"][\"name\"][\"{$site}\"](area.a);";
+        foreach ($this->elements("[out:json][timeout:40];({$named});out tags bb;") as $region) {
+            $b = $region['bounds'];
+            foreach ($tags as [$key, $value]) {
+                foreach (['website', 'contact:website'] as $site) {
+                    $wanted .= "nwr[\"{$key}\"=\"{$value}\"][\"name\"][\"{$site}\"]({$b['minlat']},{$b['minlon']},{$b['maxlat']},{$b['maxlon']});";
+                }
             }
+        }
+        if ($wanted === '') {
+            return [];
         }
 
-        $result = Http::asForm()->timeout(90)
+        return collect($this->elements("[out:json][timeout:40];({$wanted});out tags 1000;"))
+            ->map(fn ($e) => self::company($e['tags']['name'] ?? '', $e['tags']['website'] ?? $e['tags']['contact:website'] ?? ''))
+            ->filter()->unique('domain')->values()->all();
+    }
+
+    /**
+     * Free map servers are often overloaded and this data changes slowly, so one good
+     * answer is used for two weeks, and for longer while the server keeps failing.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function elements(string $query): array
+    {
+        $key = 'outreach:osm:'.md5($query);
+        $saved = Cache::get($key);
+        if ($saved && now()->subDays(14)->timestamp < $saved['at']) {
+            return $saved['elements'];
+        }
+
+        try {
+            $elements = retry(8, fn () => $this->ask($query), 30_000);
+        } catch (Throwable $e) {
+            if (! $saved) {
+                throw $e;
+            }
+            Log::warning('OsmCompanySource: search failed, using the last answer', ['error' => $e->getMessage()]);
+
+            return $saved['elements'];
+        }
+        if ($elements !== []) {
+            Cache::put($key, ['at' => now()->timestamp, 'elements' => $elements], now()->addDays(90));
+        }
+
+        return $elements;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function ask(string $query): array
+    {
+        $result = Http::asForm()->timeout(45)
             ->withUserAgent('Sledeci-Outreach/1.0')
-            ->post(config('services.overpass.url'), [
-                'data' => "[out:json][timeout:60];({$areas})->.a;({$wanted});out tags 1000;",
-            ])->throw()->json();
+            ->post(config('services.overpass.url'), ['data' => $query])
+            ->throw()->json();
 
         // Overpass reports its own failures with status 200: an HTML page, or a "remark" beside partial results.
         $elements = $result['elements'] ?? null;
@@ -52,9 +100,7 @@ class OsmCompanySource
             throw new RuntimeException('The company search server failed: '.($result['remark'] ?? 'no results in its answer'));
         }
 
-        return collect($elements)
-            ->map(fn ($e) => self::company($e['tags']['name'] ?? '', $e['tags']['website'] ?? $e['tags']['contact:website'] ?? ''))
-            ->filter()->unique('domain')->values()->all();
+        return $elements;
     }
 
     /** @return array{company: string, website: string, domain: string}|null */
