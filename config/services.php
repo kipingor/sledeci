@@ -180,7 +180,7 @@ return [
     | commercial use, so keep a server that allows it (or your own).
     */
     'overpass' => [
-        'url' => env('OVERPASS_URL', 'https://overpass.private.coffee/api/interpreter'),
+        'url' => env('OVERPASS_URL', 'https://maps.vk.com/osm/tools/overpass/api/interpreter'),
     ],
 
 ];

@@ -19,7 +19,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Sleep;
 use Spatie\Permission\Models\Role;
+
+const NAIROBI = ['tags' => ['name' => 'Nairobi'], 'bounds' => ['minlat' => -1.44, 'minlon' => 36.66, 'maxlat' => -1.16, 'maxlon' => 37.1]];
 
 /** No real DNS in tests; hosts resolve to a public address unless listed. */
 class FakeDnsReader extends WebsiteReader
@@ -54,7 +57,7 @@ function outreachAi(int $score = 85): void
 function fakeWeb(array $more = []): void
 {
     Http::fake($more + [
-        'overpass.private.coffee/*' => Http::response(['elements' => [
+        'maps.vk.com/*' => fn ($r) => Http::response(['elements' => str_contains($r['data'], 'out tags bb') ? [NAIROBI] : [
             ['tags' => ['name' => 'Acme Hotel', 'website' => 'https://www.acme.co.ke/']],
             ['tags' => ['name' => 'Acme Hotel Annex', 'contact:website' => 'acme.co.ke']],
             ['tags' => ['name' => 'Page only', 'website' => 'https://facebook.com/pageonly']],
@@ -90,6 +93,7 @@ beforeEach(function () {
     Notification::fake();
     Queue::fake();
     Cache::flush();
+    Sleep::fake();
     FakeDnsReader::$hosts = [];
     app()->bind(WebsiteReader::class, FakeDnsReader::class);
     app()->bind(ProspectScout::class, FakeDnsScout::class);
@@ -122,7 +126,7 @@ test('the daily run finds a company, drafts three emails and sends none', functi
         ->and(sentCount())->toBe(0);
     Notification::assertSentTo($this->owner, OutreachAgentNotification::class, fn ($n) => $n->kind === 'digest' && $n->toArray($this->owner)['type'] === 'outreach_agent_digest');
     // Only plain map tags reach the search query.
-    Http::assertSent(fn ($r) => str_contains($r->url(), 'overpass') && str_contains($r['data'], '"tourism"="hotel"') && ! str_contains($r['data'], 'evil') && ! str_contains($r['data'], 'shop'));
+    Http::assertSent(fn ($r) => str_contains($r->url(), 'overpass') && str_contains($r['data'], '"tourism"="hotel"]["name"]["website"](-1.44,36.66,-1.16,37.1)') && ! str_contains($r['data'], 'evil') && ! str_contains($r['data'], 'shop'));
 
     // The next run does not research the same company again.
     expect(app(ProspectScout::class)->run()['checked'])->toBe(0);
@@ -143,7 +147,7 @@ test('poor fits, unreadable sites and blocked companies are dismissed', function
 
 test('a broken company search is reported, not taken for an empty one', function (mixed $answer) {
     outreachAi();
-    fakeWeb(['overpass.private.coffee/*' => Http::response($answer)]);
+    fakeWeb(['maps.vk.com/*' => Http::response($answer)]);
 
     expect(app(ProspectScout::class)->run())->toBe(['status' => 'source_failed']);
     Notification::assertSentTo($this->owner, OutreachAgentNotification::class, fn ($n) => $n->kind === 'failed');
@@ -151,6 +155,25 @@ test('a broken company search is reported, not taken for an empty one', function
     'html error page' => ['<html>runtime error: open64</html>'],
     'timed out query' => [['elements' => [], 'remark' => 'runtime error: Query timed out']],
 ]);
+
+test('a busy map server is tried again and its last good list is kept', function () {
+    outreachAi();
+    $answers = [Http::response('busy', 504), Http::response(['elements' => [NAIROBI]]), Http::response(['elements' => [['tags' => ['name' => 'Acme Hotel', 'website' => 'https://www.acme.co.ke/']]]])];
+    fakeWeb(['maps.vk.com/*' => function () use (&$answers) {
+        return array_shift($answers) ?? Http::response('busy', 504);
+    }]);
+    $searches = fn () => Http::recorded(fn ($r) => str_contains($r->url(), 'maps.vk.com'))->count();
+    $search = fn () => app(OsmCompanySource::class)->companies(BusinessProfile::current());
+
+    expect($search())->toHaveCount(1)->and($searches())->toBe(3);
+    Sleep::assertSleptTimes(1);
+
+    // Fresh list: the server is left alone. Old list: it is asked again, and kept when that fails.
+    $search();
+    expect($searches())->toBe(3);
+    $this->travel(20)->days();
+    expect($search())->toHaveCount(1)->and($searches())->toBe(19);
+});
 
 test('the agent does not run while switched off', function () {
     Http::fake();
