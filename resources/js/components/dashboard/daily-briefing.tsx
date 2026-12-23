@@ -1,6 +1,7 @@
 import { Deferred, Link, router, usePage } from '@inertiajs/react';
 import { formatDistanceToNow } from 'date-fns';
 import {
+    AlertTriangle,
     ArrowRight,
     Bot,
     CheckCircle2,
@@ -15,6 +16,7 @@ import {
     Inbox,
     Mail,
     Newspaper,
+    Radar,
     RefreshCw,
     Sparkles,
     Star,
@@ -46,6 +48,7 @@ export interface Briefing {
         messages: { subject: string; from: string; summary: string; received_at: string | null; important: boolean }[];
     } | null;
     attention: { key: string; tone: 'urgent' | 'soon'; count: number; label: string; href: string }[];
+    tenders: { tone: 'found' | 'none' | 'info' | 'problem'; text: string; href: string | null } | null;
     agents: { key: string; label: string; count: number; href: string; tone?: 'urgent' }[];
 }
 
@@ -174,10 +177,31 @@ function Panel({ icon: Icon, title, action, children, className }: {
 }
 
 function BriefingCards({ briefing }: { briefing: Briefing }) {
-    const { attention, agents, mail, news } = briefing;
+    const { attention, agents, mail, news, tenders } = briefing;
+    const TenderIcon = tenders?.tone === 'problem' ? AlertTriangle : Radar;
 
     return (
         <>
+            {tenders && (
+                <div
+                    className={cn(
+                        'flex items-center gap-3 rounded-2xl border bg-card p-4 text-sm shadow-sm',
+                        tenders.tone === 'problem' && 'border-amber-500/40 bg-amber-500/10',
+                        tenders.tone === 'found' && 'border-emerald-500/40 bg-emerald-500/10',
+                    )}
+                >
+                    <TenderIcon
+                        className={cn('size-4 shrink-0', tenders.tone === 'problem' ? 'text-amber-600 dark:text-amber-400' : 'text-primary')}
+                        aria-hidden
+                    />
+                    <p className="flex-1">{tenders.text}</p>
+                    {tenders.href && (
+                        <Link href={tenders.href} className="shrink-0 font-medium text-primary hover:underline">
+                            {tenders.href.startsWith('/settings') ? 'Fix in settings' : 'See tenders'}
+                        </Link>
+                    )}
+                </div>
+            )}
             <div className="grid gap-4 lg:grid-cols-3">
                 <Panel icon={CheckCircle2} title="Needs your attention">
                     {attention.length === 0 ? (

@@ -26,12 +26,15 @@ class TenderScout
     /** Fit score (0-100) at or above which a tender is shown to the owner. */
     public const FIT_THRESHOLD = 60;
 
+    /** The fit reason stored when the AI gave no usable score, so it is not mistaken for a poor fit. */
+    public const UNSCORED = 'The AI could not score this tender.';
+
     public function __construct(
         private PpipTenderSource $ppip,
         private AiClientInterface $ai,
     ) {}
 
-    /** @return array{status: string, found?: int, scored?: int} */
+    /** @return array{status: string, checked?: int, found?: int, scored?: int} */
     public function run(): array
     {
         $profile = BusinessProfile::current();
@@ -44,6 +47,27 @@ class TenderScout
             return ['status' => 'no_owner'];
         }
 
+        // Recorded before and after, so a run that dies half way never reads as "nothing matched" on the dashboard.
+        $this->record($profile, ['status' => 'running']);
+
+        try {
+            $result = $this->scout($profile, $owner);
+        } catch (Throwable $e) {
+            $this->record($profile, ['status' => 'crashed']);
+            throw $e;
+        }
+        $this->record($profile, $result);
+
+        return $result;
+    }
+
+    private function record(BusinessProfile $profile, array $result): void
+    {
+        $profile->update(['tender_last_run' => $result + ['at' => now()->toIso8601String()]]);
+    }
+
+    private function scout(BusinessProfile $profile, User $owner): array
+    {
         $this->sendDeadlineReminders();
 
         if ($this->ai instanceof NullOpenAIClient) {
@@ -88,7 +112,7 @@ class TenderScout
             ], '/tenders?status=found'));
         }
 
-        return ['status' => 'ok', 'scored' => count($candidates), 'found' => count($found)];
+        return ['status' => 'ok', 'checked' => count($listings), 'scored' => count($candidates), 'found' => count($found)];
     }
 
     /**
@@ -155,7 +179,7 @@ class TenderScout
             Log::warning('TenderScout: scoring failed', ['ref' => $listing['external_ref'], 'error' => $e->getMessage()]);
         }
 
-        return [0, ['The AI could not score this tender.']];
+        return [0, [self::UNSCORED]];
     }
 
     private function store(array $listing, User $owner, int $score, array $reasons): Tender
