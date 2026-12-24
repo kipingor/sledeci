@@ -38,7 +38,8 @@ use Illuminate\Support\Facades\Log;
  *
  * ── EXPENSE RECOGNITION ──────────────────────────────────────────────────────
  *
- *   Dr  Expense Account (8xxx)          expense.amount
+ *   Dr  Expense Account (8xxx)          expense.amount less expense.vat
+ *   Dr  VAT Receivable (1400)           expense.vat       [if claimable VAT was entered]
  *   Cr  Bank (1020)                     expense.amount    [expenses are entered once paid]
  *
  * ── IAS 21 FOREIGN CURRENCY ─────────────────────────────────────────────────
@@ -331,7 +332,7 @@ class PostingEngine
 
     /**
      * Post an expense.
-     * Dr Expense Account (8xxx)
+     * Dr Expense Account (8xxx), and VAT Receivable for claimable VAT
      * Cr Bank
      */
     public function postExpense(Expense $expense, ?Carbon $entryDate = null): JournalEntry
@@ -371,12 +372,14 @@ class PostingEngine
                 $date
             );
 
+            $vat = round((float) $expense->vat * $exchangeRate, 4);
+
             $this->insertLines([
                 [
                     'journal_entry_id' => $je->id,
                     'account_id'       => $expenseAccountId,
                     'type'             => 'debit',
-                    'amount'           => $functionalAmount,
+                    'amount'           => round($functionalAmount - $vat, 4),
                     'description'      => $expense->description,
                     'project_id'       => $expense->project_id,
                     'line_order'       => 1,
@@ -390,6 +393,15 @@ class PostingEngine
                     'project_id'       => $expense->project_id,
                     'line_order'       => 2,
                 ],
+                ...($vat > 0 ? [[
+                    'journal_entry_id' => $je->id,
+                    'account_id'       => $this->requireAccount('1400', 'VAT Receivable')->id,
+                    'type'             => 'debit',
+                    'amount'           => $vat,
+                    'description'      => "VAT — {$expense->vendor}",
+                    'project_id'       => $expense->project_id,
+                    'line_order'       => 3,
+                ]] : []),
             ]);
 
             $this->post($je);

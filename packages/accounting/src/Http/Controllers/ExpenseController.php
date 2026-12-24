@@ -2,6 +2,7 @@
 
 namespace Sledeci\Accounting\Http\Controllers;
 
+use App\Models\CompanySetting;
 use Sledeci\Core\Http\Controller;
 use Sledeci\Accounting\Models\Expense;
 use Sledeci\Accounting\Services\LedgerService;
@@ -48,6 +49,7 @@ class ExpenseController extends Controller
     {
         return Inertia::render('expenses/create', [
             'projects' => \App\Models\Project::select(['id', 'name'])->orderBy('name')->get(),
+            'vat_registered' => (bool) CompanySetting::current()->vat_registered,
         ]);
     }
 
@@ -56,7 +58,9 @@ class ExpenseController extends Controller
         $data = $request->validate([
             'project_id'  => ['nullable', 'exists:projects,id'],
             'description' => ['required', 'string', 'max:255'],
+            'vendor'      => ['nullable', 'string', 'max:255'],
             'amount'      => ['required', 'numeric', 'min:0'],
+            'vat'         => ['nullable', 'numeric', 'min:0', 'lt:amount'],
             'currency'    => ['nullable', 'string', 'size:3'],
             'date'        => ['required', 'date'],
             'category'    => ['nullable', 'string', 'in:travel,accommodation,software,hardware,meals,supplies,marketing,utilities,fuel,rent,other'],
@@ -76,6 +80,7 @@ class ExpenseController extends Controller
         // Map frontend 'date' field to the model's 'incurred_at' column
         $data['incurred_at'] = $data['date'];
         unset($data['date']);
+        $data['vat'] = $this->claimableVat($data['vat'] ?? null);
 
         $data['entered_by']  = Auth::id();
         $data['currency']    = $data['currency'] ?? config('company.functional_currency', 'KES');
@@ -129,7 +134,9 @@ class ExpenseController extends Controller
         $data = $request->validate([
             'project_id'  => ['nullable', 'exists:projects,id'],
             'description' => ['required', 'string', 'max:255'],
+            'vendor'      => ['nullable', 'string', 'max:255'],
             'amount'      => ['required', 'numeric', 'min:0'],
+            'vat'         => ['nullable', 'numeric', 'min:0', 'lt:amount'],
             'currency'    => ['nullable', 'string', 'size:3'],
             'date'        => ['required', 'date'],
             'category'    => ['nullable', 'string'],
@@ -140,6 +147,9 @@ class ExpenseController extends Controller
         // Map frontend 'date' field to the model's 'incurred_at' column
         $data['incurred_at'] = $data['date'];
         unset($data['date']);
+        if (array_key_exists('vat', $data)) {
+            $data['vat'] = $this->claimableVat($data['vat']);
+        }
 
         $oldReceipt = null;
         if ($request->hasFile('receipt')) {
@@ -227,6 +237,12 @@ class ExpenseController extends Controller
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /** Only a VAT-registered company can claim VAT back; for anyone else it is part of the cost. */
+    private function claimableVat(mixed $vat): float
+    {
+        return CompanySetting::current()->vat_registered ? (float) $vat : 0.0;
+    }
 
     /**
      * Store a base64 data URL (from offline receipt compression) as a file.

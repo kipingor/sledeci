@@ -12,6 +12,7 @@ use Sledeci\Accounting\Models\Invoice;
 use Sledeci\Accounting\Models\JournalEntry;
 use Sledeci\Accounting\Models\Payment;
 use Sledeci\Accounting\Services\FinancialStatementService;
+use Sledeci\Accounting\Services\TaxReturnService;
 use Sledeci\Accounting\Services\YearEndClose;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -74,6 +75,48 @@ class FinancialReportsController extends Controller
         ]);
     }
 
+    // ── Tax return worksheets ─────────────────────────────────────────────────
+
+    public function vatReturn(Request $request, TaxReturnService $returns): Response
+    {
+        $thisMonth = Carbon::parse(now('Africa/Nairobi')->format('Y-m-01'));
+        $data = $request->validate(['period' => 'nullable|date_format:Y-m', ...$this->enteredRules($returns::VAT_FIELDS)]);
+        $month = isset($data['period']) ? Carbon::createFromFormat('!Y-m', $data['period']) : $thisMonth->copy()->subMonth();
+
+        return Inertia::render('reports/tax-return', [
+            'title' => 'VAT return',
+            'path' => '/accounting/reports/vat-return',
+            'period' => $month->format('Y-m'),
+            'periods' => collect(range(0, 23))->map(fn ($i) => $thisMonth->copy()->subMonths($i))
+                ->map(fn ($m) => ['value' => $m->format('Y-m'), 'label' => $m->format('F Y')]),
+            'data' => $returns->vat($month, $data),
+        ]);
+    }
+
+    public function incomeTaxReturn(Request $request, TaxReturnService $returns): Response
+    {
+        $data = $request->validate(['period' => 'nullable|date_format:Y-m-d', ...$this->enteredRules($returns::INCOME_TAX_FIELDS)]);
+        $settings = CompanySetting::current();
+        $thisYear = $settings->fiscalYearStart(now());
+        $start = isset($data['period']) ? $settings->fiscalYearStart(Carbon::parse($data['period'])) : $thisYear->copy()->subYear();
+        $end = $start->copy()->addYear()->subDay();
+
+        return Inertia::render('reports/tax-return', [
+            'title' => 'Company income tax return',
+            'path' => '/accounting/reports/income-tax-return',
+            'period' => $end->toDateString(),
+            'periods' => collect(range(-1, 5))->map(fn ($i) => $thisYear->copy()->subYears($i)->subDay())
+                ->map(fn ($e) => ['value' => $e->toDateString(), 'label' => 'Year ended '.$e->format('j F Y')]),
+            'data' => $returns->incomeTax($start, $end, $data, $this->notInLedger($end)),
+        ]);
+    }
+
+    /** @param  list<string>  $fields */
+    private function enteredRules(array $fields): array
+    {
+        return array_fill_keys($fields, 'nullable|numeric|min:0|max:999999999999');
+    }
+
     public function exchangeRates(Request $request): Response
     {
         $rates = ExchangeRate::with('enteredBy')
@@ -122,10 +165,7 @@ class FinancialReportsController extends Controller
                 'has_ended' => $end->lt(today()),
                 'profit'    => $this->fs->unclosedProfit($end),
                 'drafts'    => $yearEnd->draftCount($end),
-                'not_in_ledger' => Invoice::readyForLedger()->whereDate('issue_date', '<=', $end)->count()
-                    + Payment::awaitingLedger()->whereDate('paid_at', '<=', $end)->count()
-                    + Expense::readyForLedger()->whereDate('incurred_at', '<=', $end)->count()
-                    + ($this->payroll?->pendingCount($end) ?? 0),
+                'not_in_ledger' => $this->notInLedger($end),
             ] : null,
             'last_year' => $last ? [
                 'name'     => $last->name,
@@ -177,6 +217,14 @@ class FinancialReportsController extends Controller
         ]);
 
         return back()->with('success', "Period '{$period->name}' " . ($request->lock ? 'locked' : 'closed') . '.');
+    }
+
+    private function notInLedger(Carbon $end): int
+    {
+        return Invoice::readyForLedger()->whereDate('issue_date', '<=', $end)->count()
+            + Payment::awaitingLedger()->whereDate('paid_at', '<=', $end)->count()
+            + Expense::readyForLedger()->whereDate('incurred_at', '<=', $end)->count()
+            + ($this->payroll?->pendingCount($end) ?? 0);
     }
 
     private function periodOptions(): array

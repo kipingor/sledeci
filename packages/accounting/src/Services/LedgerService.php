@@ -27,7 +27,7 @@ use Sledeci\Core\Contracts\LedgerPoster;
 class LedgerService implements LedgerPoster
 {
     private const LEDGER_FIELDS = [
-        'subtotal', 'tax', 'total', 'amount', 'currency', 'issue_date', 'incurred_at', 'client_id', 'project_id',
+        'subtotal', 'tax', 'total', 'amount', 'vat', 'currency', 'issue_date', 'incurred_at', 'client_id', 'project_id',
     ];
 
     public function __construct(private readonly PostingEngine $engine) {}

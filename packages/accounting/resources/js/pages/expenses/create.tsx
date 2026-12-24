@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,7 +16,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 interface Project { id: number; name: string }
-interface Props { projects: Project[] }
+interface Props { projects: Project[]; vat_registered: boolean }
 
 const CATEGORIES = [
     { value: 'travel',        label: '✈  Travel' },
@@ -53,10 +53,11 @@ function Field({ label, required, children, ocr }: {
     );
 }
 
-export default function ExpenseCreate({ projects = [] }: Props) {
+export default function ExpenseCreate({ projects = [], vat_registered }: Props) {
     const [form, setForm] = useState({
         description: '',
         amount: '',
+        vat: '',
         currency: 'KES',
         category: 'other',
         project_id: '',
@@ -72,6 +73,7 @@ export default function ExpenseCreate({ projects = [] }: Props) {
     const [saving,      setSaving]      = useState(false);
     const [queued,      setQueued]      = useState(false);
 
+    const { errors } = usePage().props;
     const { isOnline, enqueue } = useOfflineQueue();
 
     function setField(key: string, value: string, fromOcr = false) {
@@ -88,6 +90,7 @@ export default function ExpenseCreate({ projects = [] }: Props) {
         if (data.vendor && !form.description)  setField('description', data.vendor, true);
         if (data.vendor && !form.vendor)       setField('vendor', data.vendor, true);
         if (data.amount && !form.amount)       setField('amount', String(data.amount), true);
+        if (data.vat && vat_registered && !form.vat) setField('vat', String(data.vat), true);
         if (data.currency)                     setField('currency', data.currency, true);
         if (data.date && !form.date)           setField('date', data.date, true);
         if (data.category && form.category === 'other') setField('category', data.category, true);
@@ -231,6 +234,28 @@ export default function ExpenseCreate({ projects = [] }: Props) {
                             </select>
                         </Field>
                     </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <Field label="Supplier" ocr={ocrFilled.has('vendor')}>
+                            <Input value={form.vendor} onChange={e => setField('vendor', e.target.value)} maxLength={255} />
+                        </Field>
+                        {vat_registered && (
+                            <Field label="VAT included" ocr={ocrFilled.has('vat')}>
+                                <Input
+                                    type="number" step="0.01" min="0"
+                                    value={form.vat}
+                                    onChange={e => setField('vat', e.target.value)}
+                                    placeholder="0.00"
+                                />
+                            </Field>
+                        )}
+                    </div>
+                    {vat_registered && (
+                        <p className="text-xs text-muted-foreground">
+                            Enter only VAT you can claim back. VAT on meals, accommodation, entertainment and passenger cars usually can&apos;t be claimed.
+                        </p>
+                    )}
+                    {errors.vat && <p role="alert" className="text-xs text-destructive">{errors.vat}</p>}
 
                     <div className="grid grid-cols-2 gap-4">
                         <Field label="Category" ocr={ocrFilled.has('category')}>

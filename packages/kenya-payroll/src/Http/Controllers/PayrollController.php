@@ -211,27 +211,29 @@ class PayrollController extends Controller
         return Inertia::render('payroll/payslip', compact('payslip'));
     }
 
-    // ── P9 / P10 export (KRA annual returns) ──────────────────────────────
+    // ── Yearly totals per employee, for filling in P9 forms ───────────────
 
     public function p9Export(int $year)
     {
-        $employees = Employee::with(['payslips' => fn ($q) =>
-            $q->whereHas('run', fn ($r) => $r->where('year', $year)->where('status', 'paid'))
-        ])->where('active', true)->get();
+        $paidInYear = fn ($q) => $q->whereHas('run', fn ($r) => $r->where('year', $year)->where('status', 'paid'));
 
-        return response()->json([
-            'year'      => $year,
-            'employees' => $employees->map(fn ($e) => [
-                'employee_number' => $e->employee_number,
-                'name'            => $e->fullName(),
-                'kra_pin'         => $e->kra_pin,
-                'annual_gross'    => $e->payslips->sum('gross_pay'),
-                'annual_paye'     => $e->payslips->sum('paye'),
-                'annual_nhif'     => $e->payslips->sum('nhif'),
-                'annual_nssf'     => $e->payslips->sum('nssf_employee'),
-                'annual_housing_levy' => $e->payslips->sum('housing_levy'),
-                'annual_net'      => $e->payslips->sum('net_pay'),
-            ]),
-        ]);
+        // People who left during the year still need a P9.
+        $employees = Employee::withTrashed()->whereHas('payslips', $paidInYear)
+            ->with(['payslips' => $paidInYear])->orderBy('employee_number')->get();
+
+        return response()->streamDownload(function () use ($employees) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Employee number', 'Name', 'KRA PIN', 'Gross pay', 'PAYE', 'SHIF', 'NSSF', 'Housing levy', 'Net pay'], escape: '');
+            foreach ($employees as $e) {
+                fputcsv($out, [
+                    $e->employee_number, $e->fullName(), $e->kra_pin,
+                    ...array_map(
+                        fn ($field) => number_format($e->payslips->sum($field), 2, '.', ''),
+                        ['gross_pay', 'paye', 'nhif', 'nssf_employee', 'housing_levy', 'net_pay'],
+                    ),
+                ], escape: '');
+            }
+            fclose($out);
+        }, "p9-{$year}.csv", ['Content-Type' => 'text/csv']);
     }
 }

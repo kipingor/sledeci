@@ -89,7 +89,7 @@ export default function PayrollRun({ run, payslips }: Props) {
                                 </div>
                             )}
                             <Button size="sm" variant="outline" className="gap-1.5"
-                                onClick={() => window.open(`/payroll/${run.year}/p9-export`, '_blank')}>
+                                onClick={() => window.open(`/payroll/p9/${run.year}`, '_blank')}>
                                 <Download className="h-3.5 w-3.5" /> P9 Export
                             </Button>
                         </div>
