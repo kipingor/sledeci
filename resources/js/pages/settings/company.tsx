@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
 import ModulesCard from '@/components/onboarding/modules-card';
 import {
-    Building2, Shield, Zap, GitBranch, Bell, Palette, LayoutGrid,
+    Building2, Shield, GitBranch, Bell, Palette, LayoutGrid,
     CheckCircle2, XCircle, Loader2, ChevronRight, Landmark,
 } from 'lucide-react';
 
@@ -82,8 +82,8 @@ const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
     { id: 'branding',      label: 'Branding',      icon: Palette    },
     { id: 'modules',       label: 'Modules',       icon: LayoutGrid },
     { id: 'payments',      label: 'Payments',      icon: Landmark   },
-    { id: 'tax',           label: 'Tax & KRA',     icon: Shield     },
-    { id: 'etims',         label: 'eTIMS',         icon: Zap        },
+    { id: 'tax',           label: 'Tax',           icon: Shield     },
+    // eTIMS is hidden until KRA approves it. To bring it back, add { id: 'etims', label: 'eTIMS', icon: Zap } here.
     { id: 'workflow',      label: 'Maker-Checker', icon: GitBranch  },
     { id: 'notifications', label: 'Notifications', icon: Bell       },
 ];
@@ -263,7 +263,7 @@ export default function CompanySettings({ settings, branding }: Props) {
                     {/* ── Tax & KRA ── */}
                     {tab === 'tax' && (
                         <div className="space-y-4">
-                            <Section title="KRA Registration" description="Your Kenya Revenue Authority registration details">
+                            <Section title="Tax registration" description="Your own business tax details">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <Field label="KRA PIN" hint="Format: P051234567Q" error={errors.kra_pin}>
                                         <Input value={form.kra_pin ?? ''} onChange={e => set('kra_pin', e.target.value.toUpperCase())}
@@ -502,9 +502,6 @@ export default function CompanySettings({ settings, branding }: Props) {
                                     <Toggle checked={form.notify_on_approval_decision} onChange={v => set('notify_on_approval_decision', v)}
                                         label="Approval Decision"
                                         description="Notify the requester when their approval is approved or rejected" />
-                                    <Toggle checked={form.notify_on_etims_failure} onChange={v => set('notify_on_etims_failure', v)}
-                                        label="eTIMS Submission Failures"
-                                        description="Alert admins if an eTIMS submission fails" />
                                 </div>
                             </Section>
                         </div>

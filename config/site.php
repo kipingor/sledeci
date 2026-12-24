@@ -14,7 +14,7 @@ return [
     'tagline' => env('SITE_TAGLINE', 'One platform to run sales, projects, finance, people and stock.'),
 
     // Legal entity shown in the Terms & Conditions. Replace before going live.
-    'legal_name' => env('SITE_LEGAL_NAME', env('APP_NAME', 'Sledeci').' Limited'),
+    'legal_name' => env('SITE_LEGAL_NAME', 'Ota Development Solutions'),
     'country' => env('SITE_COUNTRY', 'Kenya'),
     'governing_law' => env('SITE_GOVERNING_LAW', 'the laws of Kenya'),
 

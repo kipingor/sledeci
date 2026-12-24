@@ -15,7 +15,7 @@ import { type BreadcrumbItem } from '@/types';
 import {
     Send, CreditCard, Edit, Trash2, CheckCircle2, X, FileText, Download,
     Mail, MessageSquare, Smartphone, RefreshCw, AlertTriangle, TrendingUp,
-    TrendingDown, Globe, Zap, Link2,
+    TrendingDown, Globe, Link2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useDeleteConfirmation, useConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -83,7 +83,7 @@ function postJson(url: string, data: Record<string, unknown> = {}) {
 }
 
 // ── Component ──────────────────────────────────────────────────────────────────
-export default function InvoiceShow({ invoice, amount_paid, amount_due, etims_enabled, pay_url }: Props) {
+export default function InvoiceShow({ invoice, amount_paid, amount_due, pay_url }: Props) {
     const [linkCopied, setLinkCopied] = useState(false);
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Accounting', href: '/accounting' },
@@ -212,20 +212,6 @@ export default function InvoiceShow({ invoice, amount_paid, amount_due, etims_en
                                             <span className={cn('h-1.5 w-1.5 rounded-full', sc.dot)} />
                                             {sc.label}
                                         </span>
-                                        {/* eTIMS badge */}
-                                        {etims_enabled && invoice.etims_status && invoice.etims_status !== 'not_submitted' && (
-                                            <span className={cn(
-                                                'inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ring-1',
-                                                invoice.etims_status === 'accepted'
-                                                    ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-                                                    : invoice.etims_status === 'rejected'
-                                                    ? 'bg-red-50 text-red-700 ring-red-200'
-                                                    : 'bg-amber-50 text-amber-700 ring-amber-200'
-                                            )}>
-                                                <Zap className="h-3 w-3" />
-                                                eTIMS {invoice.etims_status}
-                                            </span>
-                                        )}
                                     </div>
                                     <p className="text-sm text-muted-foreground">
                                         {invoice.client?.name ?? 'No client'} — Issued {fmtDate(invoice.issue_date)} · Due {fmtDate(invoice.due_date)}

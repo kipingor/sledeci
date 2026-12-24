@@ -183,8 +183,6 @@ export const navGroups: NavGroup[] = [
                     page('Chart of accounts', web.chartOfAccounts.index().url, 'chart-of-accounts'),
                     page('Periods', web.accountingPeriods.index().url, 'accounting-periods'),
                     page('Exchange rates', web.exchangeRates.index().url, 'exchange-rates'),
-                    page('eTIMS codes', web.etims.standardCodes().url, 'etims'),
-                    page('eTIMS connection', web.etims.testConnection().url, 'etims'),
                 ],
             },
             {
