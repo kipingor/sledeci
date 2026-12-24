@@ -35,6 +35,8 @@ interface Props {
     projects:    Project[];
     currencies:  Record<string, string>;
     forex_rates: Record<string, number | null>;
+    vat_registered: boolean;
+    vat_rate: number;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -63,7 +65,7 @@ function Field({ label, required, error, hint, children }: {
     );
 }
 
-export default function InvoiceCreate({ clients, projects, currencies, forex_rates }: Props) {
+export default function InvoiceCreate({ clients, projects, currencies, forex_rates, vat_registered, vat_rate }: Props) {
     const [form, setForm] = useState({
         client_id: '',
         project_id: '',
@@ -71,7 +73,7 @@ export default function InvoiceCreate({ clients, projects, currencies, forex_rat
         due_date: '',
         currency: 'KES',
         notes: '',
-        tax_rate: '16',    // KES default VAT
+        tax_rate: String(vat_rate),
         buyer_kra_pin: '',
         buyer_name: '',
     });
@@ -204,8 +206,10 @@ export default function InvoiceCreate({ clients, projects, currencies, forex_rat
                             />
                         </Field>
 
-                        <Field label="VAT Rate (%)" hint="16% standard Kenyan VAT">
+                        <Field label="VAT Rate (%)"
+                            hint={vat_registered ? undefined : 'No VAT is charged: your company is not marked as VAT registered in Company settings.'}>
                             <Input type="number" step="0.01" min="0" max="100"
+                                disabled={!vat_registered}
                                 value={form.tax_rate}
                                 onChange={e => setForm(p => ({ ...p, tax_rate: e.target.value }))} />
                         </Field>
@@ -295,10 +299,12 @@ export default function InvoiceCreate({ clients, projects, currencies, forex_rat
                             <span className="text-muted-foreground">Subtotal</span>
                             <span>{fmt(subtotal)}</span>
                         </div>
-                        <div className="flex justify-between">
-                            <span className="text-muted-foreground">VAT ({form.tax_rate}%)</span>
-                            <span>{fmt(taxAmount)}</span>
-                        </div>
+                        {vat_registered && (
+                            <div className="flex justify-between">
+                                <span className="text-muted-foreground">VAT ({form.tax_rate || 0}%)</span>
+                                <span>{fmt(taxAmount)}</span>
+                            </div>
+                        )}
                         <div className="flex justify-between font-bold text-base pt-1 border-t border-border">
                             <span>Total</span>
                             <span>{fmt(total)}</span>

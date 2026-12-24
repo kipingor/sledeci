@@ -7,6 +7,7 @@ use Sledeci\Core\Http\Controller;
 use Sledeci\Accounting\Mail\InvoiceMail;
 use Sledeci\Accounting\Models\Invoice;
 use Sledeci\Accounting\Models\Payment;
+use App\Models\CompanySetting;
 use App\Models\Project;
 use App\Models\User;
 use Sledeci\Accounting\Services\Forex\ForexService;
@@ -94,6 +95,8 @@ class InvoiceController extends Controller
             'projects'   => $projects,
             'currencies' => ForexService::AFRICAN_CURRENCIES,
             'forex_rates'=> $rates,
+            'vat_registered' => (bool) CompanySetting::current()->vat_registered,
+            'vat_rate'       => CompanySetting::current()->vatRate(),
         ]);
     }
 
@@ -124,7 +127,7 @@ class InvoiceController extends Controller
             'amount'      => round((float) $l['quantity'] * (float) $l['unit_price'], 2),
         ]);
         $subtotal = $lines->sum('amount');
-        $taxRate  = (float) ($data['tax_rate'] ?? config('company.default_vat_rate', 0));
+        $taxRate  = CompanySetting::current()->vatRate($data['tax_rate'] ?? null);
         $tax      = round($subtotal * $taxRate / 100, 2);
         $total    = $subtotal + $tax;
 
@@ -216,7 +219,11 @@ class InvoiceController extends Controller
             'amount'      => round((float) $l['quantity'] * (float) $l['unit_price'], 2),
         ]);
         $subtotal = $lines->sum('amount');
-        $tax      = round($subtotal * (float) ($data['tax_rate'] ?? 0) / 100, 2);
+        // An issued invoice keeps the VAT rate it went out with unless a new rate is sent.
+        $taxRate  = $invoice->status === 'draft' || isset($data['tax_rate'])
+            ? CompanySetting::current()->vatRate($data['tax_rate'] ?? $invoice->vatRate())
+            : $invoice->vatRate();
+        $tax      = round($subtotal * $taxRate / 100, 2);
 
         $invoice->update([
             'client_id'   => $data['client_id'],
@@ -247,6 +254,10 @@ class InvoiceController extends Controller
     {
         if (! in_array($invoice->status, ['draft', 'issued', 'overdue'])) {
             return back()->with('error', 'Only draft, issued, or overdue invoices can be sent.');
+        }
+
+        if ($error = $this->draftVatError($invoice)) {
+            return back()->with('error', $error);
         }
 
         $invoice->load('client:id,name,email,phone', 'project:id,name');
@@ -280,11 +291,27 @@ class InvoiceController extends Controller
         return back()->with('success', "Invoice {$invoice->number} sent via {$channels}.");
     }
 
+    /** Drafts made before the VAT setting was respected must not go out charging VAT. */
+    private function draftVatError(Invoice $invoice): ?string
+    {
+        if ($invoice->status !== 'draft' || (float) $invoice->tax <= 0 || CompanySetting::current()->vat_registered) {
+            return null;
+        }
+
+        return 'This draft charges VAT, but your company is not marked as VAT registered. '
+            .'Turn on VAT Registered in Company settings, or delete the draft and create it again.';
+    }
+
     // ── WhatsApp send only ─────────────────────────────────────────────────
 
     public function sendWhatsApp(Request $request, Invoice $invoice)
     {
         $data = $request->validate(['phone' => 'required|string']);
+
+        if ($error = $this->draftVatError($invoice)) {
+            return response()->json(['error' => $error], 422);
+        }
+
         $log  = $this->messaging->sendInvoice($invoice, $data['phone']);
         return response()->json(['success' => $log->status === 'sent', 'channel' => $log->channel]);
     }

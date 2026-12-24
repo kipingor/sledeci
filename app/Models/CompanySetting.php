@@ -206,6 +206,14 @@ class CompanySetting extends Model
     }
 
     /**
+     * VAT rate (%) to charge on a new sale: always 0 unless the company is VAT registered.
+     */
+    public function vatRate(?float $requested = null): float
+    {
+        return $this->vat_registered ? $requested ?? (float) $this->default_vat_rate : 0.0;
+    }
+
+    /**
      * Merged company identity, logo, and theme palette for PDF and email templates.
      *
      * @return array<string, mixed>

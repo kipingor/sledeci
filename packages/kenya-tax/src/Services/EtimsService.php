@@ -155,13 +155,27 @@ class EtimsService
         $invoiceDate = $invoice->issue_date->format('Ymd');
         $invoiceTime = now()->format('His');
 
+        // Report the VAT the invoice really charged. Invoice lines exclude VAT, while the KRA
+        // amounts (prc, splyAmt, taxblAmt, totAmt) include it, as in the OSCU spec's sales example.
+        $vatRate = $invoice->vatRate();
+        // shortcut: a 0% sale by a registered company is sent as zero-rated (C), never exempt (A); split them once invoices record which it is.
+        $taxType = match (round($vatRate, 1)) {
+            0.0     => $settings->vat_registered ? 'C' : 'D',
+            8.0     => 'E',
+            default => 'B',
+        };
+        $netSoFar = $taxSoFar = 0.0;
+
         // Map invoice lines to eTIMS item list
-        $itemList = $lines->map(function ($line, $idx) {
+        $itemList = $lines->map(function ($line, $idx) use ($vatRate, $taxType, &$netSoFar, &$taxSoFar) {
             $qty      = (float) ($line['quantity'] ?? 1);
             $price    = (float) ($line['unit_price'] ?? 0);
-            $amount   = round($qty * $price, 2);
-            $taxAmt   = round($amount * 0.16, 2);   // 16% VAT standard rate
-            $taxblAmt = round($amount - $taxAmt, 2);
+            $net      = round($qty * $price, 2);
+            // Round the running total, so the line VAT always adds up to the invoice VAT.
+            $netSoFar += $net;
+            $taxAmt   = round(round($netSoFar * $vatRate / 100, 2) - $taxSoFar, 2);
+            $taxSoFar += $taxAmt;
+            $amount   = round($net + $taxAmt, 2);
 
             return [
                 'itemSeq'       => $idx + 1,
@@ -173,7 +187,7 @@ class EtimsService
                 'pkg'           => $qty,
                 'qtyUnitCd'     => 'U',
                 'qty'           => $qty,
-                'prc'           => $price,
+                'prc'           => $qty > 0 ? round($amount / $qty, 2) : $price,
                 'splyAmt'       => $amount,
                 'dcRt'          => 0,
                 'dcAmt'         => 0,
@@ -181,15 +195,15 @@ class EtimsService
                 'isrccNm'       => null,
                 'isrcRt'        => 0,
                 'isrcAmt'       => 0,
-                'taxTyCd'       => 'B',   // VAT standard
-                'taxblAmt'      => $taxblAmt,
+                'taxTyCd'       => $taxType,
+                'taxblAmt'      => $amount,
                 'taxAmt'        => $taxAmt,
                 'totAmt'        => $amount,
             ];
         })->values()->toArray();
 
-        $subtotal = $lines->sum(fn($l) => (float) ($l['amount'] ?? 0));
-        $taxAmt   = round($subtotal * 0.16, 2);
+        $total    = (float) $invoice->total;
+        $taxAmt   = (float) $invoice->tax;
 
         return [
             'tpin'       => $settings->etims_taxpayer_pin,
@@ -211,23 +225,23 @@ class EtimsService
             'rfdRsnCd'   => null,
             'totItemCnt' => count($itemList),
             'taxblAmtA'  => 0,
-            'taxblAmtB'  => $subtotal - $taxAmt,
-            'taxblAmtC'  => 0,
-            'taxblAmtD'  => 0,
-            'taxblAmtE'  => 0,
+            'taxblAmtB'  => $taxType === 'B' ? $total : 0,
+            'taxblAmtC'  => $taxType === 'C' ? $total : 0,
+            'taxblAmtD'  => $taxType === 'D' ? $total : 0,
+            'taxblAmtE'  => $taxType === 'E' ? $total : 0,
             'taxRtA'     => 0,
             'taxRtB'     => 16,
             'taxRtC'     => 0,
             'taxRtD'     => 0,
-            'taxRtE'     => 0,
+            'taxRtE'     => 8,
             'taxAmtA'    => 0,
-            'taxAmtB'    => $taxAmt,
+            'taxAmtB'    => $taxType === 'B' ? $taxAmt : 0,
             'taxAmtC'    => 0,
             'taxAmtD'    => 0,
-            'taxAmtE'    => 0,
-            'totTaxblAmt'=> $subtotal - $taxAmt,
+            'taxAmtE'    => $taxType === 'E' ? $taxAmt : 0,
+            'totTaxblAmt'=> $total,
             'totTaxAmt'  => $taxAmt,
-            'totAmt'     => $subtotal,
+            'totAmt'     => $total,
             'prchrAcptcYn' => 'N',
             'remark'     => $invoice->notes,
             'regrId'     => auth()->id() ?? 'SYSTEM',

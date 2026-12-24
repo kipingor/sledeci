@@ -74,6 +74,12 @@ class Invoice extends Model
         return max(0, (float) $this->total - $this->amountPaid());
     }
 
+    /** The VAT rate (%) this invoice was actually charged at, whatever the company setting says now. */
+    public function vatRate(): float
+    {
+        return (float) $this->subtotal > 0 ? (float) $this->tax / (float) $this->subtotal * 100 : 0.0;
+    }
+
     public function isPosted(): bool
     {
         return $this->posting_status === 'posted';
