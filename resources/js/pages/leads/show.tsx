@@ -1,3 +1,4 @@
+import { type LinkedEmail, LinkedEmails } from '@/components/linked-emails';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -54,6 +55,7 @@ interface Lead {
     opportunity?: Opportunity;
     questions?: Array<{ id: number; question: string }>;
     activities?: Activity[];
+    emails?: LinkedEmail[];
 }
 
 // ── Status config ─────────────────────────────────────────────────────────────
@@ -531,6 +533,7 @@ export default function LeadShow() {
     const tabs = [
         { id: 'details',   label: 'Details' },
         { id: 'documents', label: 'Documents', count: documents.length },
+        { id: 'emails',    label: 'Emails', count: lead?.emails?.length ?? 0 },
         { id: 'opportunity', label: 'Opportunity' },
         { id: 'questions', label: 'AI Questions', count: lead?.questions?.length ?? 0 },
     ];
@@ -695,6 +698,7 @@ export default function LeadShow() {
                         {activeTab === 'documents'   && (
                             <DocumentsTab documents={documents} leadId={lead?.id} />
                         )}
+                        {activeTab === 'emails'      && <LinkedEmails emails={lead?.emails ?? []} />}
                         {activeTab === 'opportunity' && (
                             <OpportunityTab opportunity={lead?.opportunity} leadId={lead?.id} />
                         )}

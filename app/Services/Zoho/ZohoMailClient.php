@@ -34,15 +34,36 @@ class ZohoMailClient
         ])->throw()->json('data') ?? [];
     }
 
+    /** The new text of one message, without the quoted emails below it. Always plain text, never the sender's HTML. */
+    public function text(string $folderId, string $messageId): string
+    {
+        $html = (string) $this->request(20)->get($this->accountUrl("/folders/{$folderId}/messages/{$messageId}/content"))->throw()->json('data.content');
+        $html = preg_replace(['~<(style|script|head)\b.*?</\1>~is', '~\s+~', '~<br\b[^>]*>|</(p|div|tr|li|h\d)>~i'], ['', ' ', "\n"], $html);
+        $text = str_replace("\u{a0}", ' ', html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5));
+
+        return trim((string) preg_replace(['~ *\n *~', '~\n{3,}~'], ["\n", "\n\n"], $text));
+    }
+
     /** The mailbox's own address, which Zoho requires as the sender. */
     public function address(): string
     {
-        return Cache::remember('zoho-mail:address:'.$this->key(), now()->addDay(), function () {
+        return $this->addresses()[0];
+    }
+
+    /** @return non-empty-list<string> every address the mailbox sends from or receives at, its own first */
+    public function addresses(): array
+    {
+        return Cache::remember('zoho-mail:addresses:'.$this->key(), now()->addDay(), function () {
             $accounts = $this->request()->get(rtrim(config('services.zoho_mail.api_url'), '/').'/api/accounts')->throw()->json('data') ?? [];
             $account = collect($accounts)->first(fn ($a) => (string) ($a['accountId'] ?? '') === (string) config('services.zoho_mail.account_id'));
-
-            return $account['primaryEmailAddress'] ?? $account['mailboxAddress']
+            $own = $account['primaryEmailAddress'] ?? $account['mailboxAddress']
                 ?? throw new RuntimeException('Zoho did not return an address for the account in ZOHO_MAIL_ACCOUNT_ID.');
+
+            return array_values(array_unique(array_filter([
+                $own,
+                ...array_column($account['emailAddress'] ?? [], 'mailId'),
+                ...array_column($account['sendMailDetails'] ?? [], 'fromAddress'),
+            ])));
         });
     }
 

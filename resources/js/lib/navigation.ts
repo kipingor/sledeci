@@ -99,6 +99,7 @@ export const navGroups: NavGroup[] = [
                 icon: Target,
                 pages: [
                     page('Leads', web.leads.index().url, 'leads'),
+                    page('Email leads', web.emailLeads.index().url, 'email-leads'),
                     page('Lead analytics', web.analytics.leads().url, 'analytics'),
                     page('Pipeline health', web.ai.pipelineHealth().url, 'ai'),
                 ],

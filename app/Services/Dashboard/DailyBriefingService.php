@@ -7,6 +7,7 @@ use App\Models\AutomationLog;
 use App\Models\BusinessProfile;
 use App\Models\CompanySetting;
 use App\Models\ContactFollowUp;
+use App\Models\EmailSuggestion;
 use App\Models\Lead;
 use App\Models\Task;
 use App\Models\Tender;
@@ -233,6 +234,13 @@ class DailyBriefingService
                 $items[] = ['key' => 'outreach', 'tone' => 'soon', 'count' => $outreach,
                     'label' => $outreach === 1 ? 'outreach email is ready to send' : 'outreach emails are ready to send',
                     'href' => route('web.prospects.index')];
+            }
+
+            $emailLeads = EmailSuggestion::where('status', 'suggested')->count();
+            if ($emailLeads) {
+                $items[] = ['key' => 'email_leads', 'tone' => 'soon', 'count' => $emailLeads,
+                    'label' => $emailLeads === 1 ? 'email looks like a new lead' : 'emails look like new leads',
+                    'href' => route('web.email-leads.index')];
             }
         }
 
