@@ -23,3 +23,11 @@ test('an invoice PDF is only titled a tax invoice when the company is VAT regist
         ->toContain('<div class="doc-label">'.$title.'</div>')
         ->not->toContain('pursuant to');
 })->with([[true, 'Tax Invoice'], [false, 'Invoice']]);
+
+test('eTIMS is not offered in the menu or on invoices, and the terms name the operating business', function () {
+    foreach (['js/lib/navigation.ts', 'js/pages/invoices/show.tsx'] as $file) {
+        expect(file_get_contents(resource_path($file)))->not->toContain('eTIMS');
+    }
+
+    $this->get('/terms')->assertInertia(fn ($page) => $page->where('legalName', 'Ota Development Solutions'));
+});
