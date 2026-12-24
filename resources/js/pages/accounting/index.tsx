@@ -5,7 +5,7 @@ import { type BreadcrumbItem } from '@/types';
 import {
     DollarSign, TrendingUp, AlertTriangle, CreditCard, FileText,
     Bell, BarChart3, ArrowRight, Clock, BookOpen, Layers, RefreshCw,
-    Scale, Activity, Receipt,
+    Scale, Activity, Receipt, Landmark,
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { cn } from '@/lib/utils';
@@ -129,6 +129,7 @@ export default function AccountingIndex({
                     {/* Utility links row */}
                     <div className="flex gap-3 flex-wrap text-xs">
                         {[
+                            { href: '/accounting/bank',                     icon: Landmark,   label: 'Bank Reconciliation' },
                             { href: '/accounting/chart',                    icon: Layers,     label: 'Chart of Accounts' },
                             { href: '/accounting/reports/trial-balance',    icon: Scale,      label: 'Trial Balance' },
                             { href: '/accounting/fx',                       icon: RefreshCw,  label: 'Exchange Rates' },

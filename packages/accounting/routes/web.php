@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Sledeci\Accounting\Http\Controllers\AccountingController;
+use Sledeci\Accounting\Http\Controllers\BankReconciliationController;
 use Sledeci\Accounting\Http\Controllers\ChartOfAccountsController;
 use Sledeci\Accounting\Http\Controllers\ExpenseController;
 use Sledeci\Accounting\Http\Controllers\FinancialReportsController;
@@ -80,6 +81,16 @@ Route::prefix('accounting/journal')->name('journal-entries.')->group(function ()
     Route::get('/{journalEntry}', [JournalEntryController::class, 'show'])->name('show');
     Route::post('/{journalEntry}/post', [JournalEntryController::class, 'post'])->name('post');
     Route::post('/{journalEntry}/reverse', [JournalEntryController::class, 'reverse'])->name('reverse');
+});
+
+// ── Bank reconciliation ────────────────────────────────────────────────
+Route::prefix('accounting/bank')->name('bank-reconciliation.')->group(function () {
+    Route::get('/', [BankReconciliationController::class, 'index'])->name('index');
+    Route::delete('/statements/{statement}', [BankReconciliationController::class, 'destroyStatement'])->name('statements.destroy');
+    Route::delete('/matches/{match}', [BankReconciliationController::class, 'undo'])->name('undo');
+    Route::post('/{account}/statements', [BankReconciliationController::class, 'import'])->name('import');
+    Route::post('/{account}/matches', [BankReconciliationController::class, 'match'])->name('match');
+    Route::post('/{account}/auto-match', [BankReconciliationController::class, 'autoMatch'])->name('auto-match');
 });
 
 // ── Financial statements ───────────────────────────────────────────────

@@ -5,6 +5,7 @@
 
 namespace Sledeci\Accounting\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -52,6 +53,14 @@ class ChartOfAccount extends Model
     public function journalLines(): HasMany
     {
         return $this->hasMany(JournalEntryLine::class, 'account_id');
+    }
+
+    /** Accounts that can have a bank or M-Pesa statement in the company's own currency. */
+    public function scopeReconcilable(Builder $query): void
+    {
+        // shortcut: foreign-currency accounts are left out, because the ledger totals them in shillings; add when one is in use.
+        $query->where('is_active', true)->where('is_foreign_currency', false)
+            ->where(fn (Builder $q) => $q->where('is_bank_account', true)->orWhere('is_cash_account', true));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

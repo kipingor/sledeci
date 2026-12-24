@@ -7,7 +7,8 @@
         "php": "^8.4",
         "sledeci/core": "^0.1",
         "inertiajs/inertia-laravel": "^3.0",
-        "barryvdh/laravel-dompdf": "^3.0"
+        "barryvdh/laravel-dompdf": "^3.0",
+        "phpoffice/phpspreadsheet": "^5.9"
     },
     "suggest": {
         "sledeci/clients": "Shows invoices and balances on client profiles.",

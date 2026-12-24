@@ -56,6 +56,11 @@ class JournalEntryLine extends Model
         return $this->belongsTo(ChartOfAccount::class, 'account_id');
     }
 
+    public function bankMatch(): BelongsTo
+    {
+        return $this->belongsTo(BankMatch::class);
+    }
+
     public function taxCode(): BelongsTo
     {
         return $this->belongsTo(TaxCode::class);

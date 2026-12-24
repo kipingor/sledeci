@@ -53,7 +53,7 @@ class AccountingServiceProvider extends ModuleServiceProvider
             // Route-name modules served by this package (see config/access.php).
             routeModules: [
                 'accounting', 'invoices', 'payments', 'expenses', 'chart-of-accounts', 'accounting-periods',
-                'journal-entries', 'accounting-reports', 'exchange-rates', 'forex-rates', 'financing',
+                'journal-entries', 'bank-reconciliation', 'accounting-reports', 'exchange-rates', 'forex-rates', 'financing',
             ],
             // Used only when the host config/access.php does not define these keys.
             roles: ['accountant', 'finance', 'manager', 'auditor'],
