@@ -41,9 +41,11 @@ interface Props {
     entries: { data: JERow[]; current_page: number; last_page: number };
     filters: Record<string, string>;
     periods: { id: number; name: string; status: string }[];
+    pending: Record<string, number>;
 }
 
-export default function JournalEntries({ entries, filters, periods }: Props) {
+export default function JournalEntries({ entries, filters, pending }: Props) {
+    const waiting = Object.entries(pending).filter(([, n]) => n > 0).map(([label, n]) => `${n} ${label}`).join(', ');
     const [f, setF] = useState(filters);
 
     function applyFilters() {
@@ -51,7 +53,7 @@ export default function JournalEntries({ entries, filters, periods }: Props) {
     }
 
     function postPending() {
-        if (!confirm('Post all unposted invoices, payments, and expenses to the ledger?')) return;
+        if (!confirm(`Post to the ledger now: ${waiting}? Entries are dated by their original dates.`)) return;
         router.post('/accounting/journal/post-pending', {}, { onSuccess: () => router.reload() });
     }
 
@@ -73,9 +75,11 @@ export default function JournalEntries({ entries, filters, periods }: Props) {
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
-                            <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5" onClick={postPending}>
-                                <Zap className="h-3.5 w-3.5" /> Post Pending
-                            </Button>
+                            {waiting && (
+                                <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5" onClick={postPending}>
+                                    <Zap className="h-3.5 w-3.5" /> Post Pending
+                                </Button>
+                            )}
                             <Button size="sm" className="h-8 text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90" asChild>
                                 <Link href="/accounting/journal/create">
                                     <Plus className="h-3.5 w-3.5" /> Manual Entry
@@ -83,6 +87,12 @@ export default function JournalEntries({ entries, filters, periods }: Props) {
                             </Button>
                         </div>
                     </div>
+
+                    {waiting && (
+                        <p className="px-6 py-2 text-xs bg-amber-50 text-amber-800 border-b border-amber-200">
+                            Not in the ledger yet: {waiting}. New records post by themselves; these are older, or could not post. Post Pending adds them and shows what is stopping any that fail.
+                        </p>
+                    )}
 
                     {/* Filters bar */}
                     <div className="flex items-center gap-2 px-4 py-2 flex-wrap">
@@ -125,9 +135,7 @@ export default function JournalEntries({ entries, filters, periods }: Props) {
                             {entries.data.length === 0 && (
                                 <tr><td colSpan={7} className="px-4 py-12 text-center text-muted-foreground text-sm">
                                     No journal entries yet.{' '}
-                                    <button onClick={postPending} className="text-primary hover:underline">Post pending documents</button>
-                                    {' '}or{' '}
-                                    <Link href="/accounting/journal/create" className="text-primary hover:underline">create a manual entry</Link>.
+                                    <Link href="/accounting/journal/create" className="text-primary hover:underline">Create a manual entry</Link>.
                                 </td></tr>
                             )}
                             {entries.data.map(je => (

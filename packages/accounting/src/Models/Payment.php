@@ -2,6 +2,7 @@
 
 namespace Sledeci\Accounting\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -77,6 +78,14 @@ class Payment extends Model
     public function isPosted(): bool
     {
         return $this->posting_status === 'posted';
+    }
+
+/** Not in the ledger yet, and should be. */
+    public function scopeReadyForLedger(Builder $query): void
+    {
+        // A payment settles its invoice's receivable, so it waits until the invoice is posted.
+        $query->where('posting_status', 'unposted')->whereDoesntHave('invoice', fn (Builder $invoice) => $invoice
+            ->where('posting_status', 'unposted')->where('status', '!=', 'cancelled'));
     }
 
     public function isMobileMoney(): bool

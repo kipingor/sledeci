@@ -2,6 +2,7 @@
 
 namespace Sledeci\Accounting\Http\Controllers;
 
+use Sledeci\Core\Contracts\PendingLedgerEntries;
 use Sledeci\Core\Http\Controller;
 use Sledeci\Accounting\Models\AccountingPeriod;
 use Sledeci\Accounting\Models\ChartOfAccount;
@@ -20,7 +21,10 @@ use Inertia\Response;
 
 class JournalEntryController extends Controller
 {
-    public function __construct(protected PostingEngine $engine) {}
+    public function __construct(
+        protected PostingEngine $engine,
+        private ?PendingLedgerEntries $payroll = null,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -36,6 +40,13 @@ class JournalEntryController extends Controller
         return Inertia::render('accounting/journal-entries', [
             'entries'  => $entries,
             'filters'  => $request->only(['type', 'status', 'from', 'to']),
+            'pending'  => [
+                'invoices' => Invoice::readyForLedger()->count(),
+                'payments' => Payment::where('posting_status', 'unposted')
+                    ->whereDoesntHave('invoice', fn ($q) => $q->where('status', 'draft'))->count(),
+                'expenses' => Expense::readyForLedger()->count(),
+                'payroll runs' => $this->payroll?->pendingCount() ?? 0,
+            ],
             'periods'  => AccountingPeriod::where('status', '!=', 'locked')->orderByDesc('starts_on')->get(['id', 'name', 'status']),
         ]);
     }
@@ -143,30 +154,37 @@ class JournalEntryController extends Controller
         }
     }
 
-    /** Post all unposted invoices/payments/expenses in one click. */
+    /** Catch up on anything not in the ledger: older records, and new ones that could not post by themselves. */
     public function postPending(): RedirectResponse
     {
         $posted = 0;
         $errors = [];
 
-        Invoice::where('posting_status', 'unposted')->each(function ($inv) use (&$posted, &$errors) {
+        // Invoices first: their payments can only post after them.
+        Invoice::readyForLedger()->eachById(function ($inv) use (&$posted, &$errors) {
             try { $this->engine->postInvoice($inv); $posted++; }
             catch (\Throwable $e) { $errors[] = "Invoice {$inv->number}: {$e->getMessage()}"; }
         });
 
-        Payment::where('posting_status', 'unposted')->each(function ($pmt) use (&$posted, &$errors) {
+        Payment::readyForLedger()->eachById(function ($pmt) use (&$posted, &$errors) {
             try { $this->engine->postPayment($pmt); $posted++; }
             catch (\Throwable $e) { $errors[] = "Payment {$pmt->id}: {$e->getMessage()}"; }
         });
 
-        Expense::where('posting_status', 'unposted')->each(function ($exp) use (&$posted, &$errors) {
+        Expense::readyForLedger()->eachById(function ($exp) use (&$posted, &$errors) {
             try { $this->engine->postExpense($exp); $posted++; }
             catch (\Throwable $e) { $errors[] = "Expense {$exp->id}: {$e->getMessage()}"; }
         });
 
-        $msg = "{$posted} document(s) posted.";
-        if ($errors) $msg .= ' Errors: ' . implode('; ', array_slice($errors, 0, 3));
+        if ($this->payroll) {
+            $result = $this->payroll->postPending();
+            $posted += $result['posted'];
+            $errors = [...$errors, ...$result['errors']];
+        }
 
-        return back()->with($errors ? 'warning' : 'success', $msg);
+        $msg = "{$posted} record(s) posted.";
+        if ($errors) $msg .= ' '.count($errors).' could not be posted: '.implode('; ', array_slice($errors, 0, 3));
+
+        return back()->with($errors ? 'error' : 'success', $msg);
     }
 }

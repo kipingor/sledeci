@@ -11,6 +11,7 @@ use App\Models\CompanySetting;
 use App\Models\Project;
 use App\Models\User;
 use Sledeci\Accounting\Services\Forex\ForexService;
+use Sledeci\Accounting\Services\LedgerService;
 use App\Services\MessagingService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class InvoiceController extends Controller
     public function __construct(
         private ForexService       $forex,
         private MessagingService   $messaging,
+        private LedgerService      $ledger,
         private ?PaymentGateway $paymentGateway = null,
     ) {}
 
@@ -225,7 +227,7 @@ class InvoiceController extends Controller
             : $invoice->vatRate();
         $tax      = round($subtotal * $taxRate / 100, 2);
 
-        $invoice->update([
+        $invoice->fill([
             'client_id'   => $data['client_id'],
             'project_id'  => $data['project_id'] ?? null,
             'issue_date'  => $data['issue_date'],
@@ -238,10 +240,12 @@ class InvoiceController extends Controller
             'tax'         => $tax,
             'total'       => $subtotal + $tax,
         ]);
+        $this->ledger->save($invoice);
 
         // Re-stamp forex rate if currency changed
         $functional = config('company.functional_currency', 'KES');
-        if ($invoice->currency !== $functional) {
+        // Once posted, the ledger's rate is the invoice's rate.
+        if ($invoice->currency !== $functional && ! $invoice->refresh()->isPosted()) {
             $this->forex->stampInvoice($invoice, $functional);
         }
 
@@ -371,6 +375,8 @@ class InvoiceController extends Controller
             return $payment;
         });
 
+        $this->ledger->record($payment);
+
         // Send the receipt only after the payment is committed, and off the request:
         // a slow/failing SMS provider must not hold DB locks or roll the payment back.
         \Sledeci\Accounting\Jobs\SendPaymentReceiptJob::dispatch($payment)->afterCommit();
@@ -435,14 +441,20 @@ class InvoiceController extends Controller
     public function cancel(Invoice $invoice)
     {
         if ($invoice->status === 'paid') return back()->with('error', 'Cannot cancel a paid invoice.');
-        $invoice->update(['status' => 'cancelled']);
+        DB::transaction(function () use ($invoice) {
+            $this->ledger->withdraw($invoice, 'invoice cancelled', now());
+            $invoice->update(['status' => 'cancelled']);
+        });
         return back()->with('success', 'Invoice cancelled.');
     }
 
     public function destroy(Invoice $invoice)
     {
         if ($invoice->status !== 'draft') return back()->with('error', 'Only draft invoices can be deleted.');
-        $invoice->delete();
+        DB::transaction(function () use ($invoice) {
+            $this->ledger->withdraw($invoice, 'draft deleted');
+            $invoice->delete();
+        });
         return redirect()->route('web.invoices.index')->with('success', 'Invoice deleted.');
     }
 }

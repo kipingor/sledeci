@@ -64,15 +64,18 @@ class PostingEngine
     /**
      * Post an invoice to the ledger (IFRS 15 revenue recognition).
      *
+     * @param  Carbon|null  $entryDate  ledger date when it differs from the issue date (corrections to a closed month)
+     *
      * @throws \RuntimeException if the invoice is already posted or the period is closed
      */
-    public function postInvoice(Invoice $invoice): JournalEntry
+    public function postInvoice(Invoice $invoice, ?Carbon $entryDate = null): JournalEntry
     {
         if ($invoice->posting_status === 'posted') {
             throw new \RuntimeException("Invoice {$invoice->number} is already posted.");
         }
 
-        $period = $this->requireOpenPeriod($invoice->issue_date);
+        $entryDate ??= Carbon::parse($invoice->issue_date);
+        $period = $this->requireOpenPeriod($entryDate);
         $ar     = $this->requireAccount('1100', 'Accounts Receivable');
 
         // IAS 21: resolve exchange rate if foreign currency
@@ -82,10 +85,12 @@ class PostingEngine
             Carbon::parse($invoice->issue_date)
         );
 
-        return DB::transaction(function () use ($invoice, $period, $ar, $exchangeRate, $functionalTotal) {
+        return DB::transaction(function () use ($invoice, $entryDate, $period, $ar, $exchangeRate, $functionalTotal) {
+            $this->lockUnposted($invoice);
+
             $je = JournalEntry::create([
                 'period_id'           => $period->id,
-                'entry_date'          => $invoice->issue_date,
+                'entry_date'          => $entryDate,
                 'type'                => 'invoice',
                 'memo'                => "Invoice {$invoice->number} — {$invoice->client?->name}",
                 'functional_currency' => $this->functionalCurrency,
@@ -236,6 +241,8 @@ class PostingEngine
         }
 
         return DB::transaction(function () use ($payment, $invoice, $paidAt, $period, $ar, $bankAccountId) {
+            $this->lockUnposted($payment);
+
             $je = JournalEntry::create([
                 'period_id'           => $period->id,
                 'entry_date'          => $paidAt,
@@ -335,14 +342,15 @@ class PostingEngine
      * Dr Expense Account (8xxx)
      * Cr Accounts Payable / Bank
      */
-    public function postExpense(Expense $expense): JournalEntry
+    public function postExpense(Expense $expense, ?Carbon $entryDate = null): JournalEntry
     {
         if ($expense->posting_status === 'posted') {
             throw new \RuntimeException("Expense {$expense->id} is already posted.");
         }
 
         $date   = Carbon::parse($expense->incurred_at ?? now());
-        $period = $this->requireOpenPeriod($date);
+        $entryDate ??= $date;
+        $period = $this->requireOpenPeriod($entryDate);
 
         $expenseAccountId = $expense->expense_account_id
             ?? ChartOfAccount::where('code', '8900')->value('id'); // General & Admin fallback
@@ -350,10 +358,12 @@ class PostingEngine
         $creditAccountId = ChartOfAccount::where('is_ap_account', true)->value('id')
             ?? ChartOfAccount::where('code', '3100')->value('id');
 
-        return DB::transaction(function () use ($expense, $date, $period, $expenseAccountId, $creditAccountId) {
+        return DB::transaction(function () use ($expense, $date, $entryDate, $period, $expenseAccountId, $creditAccountId) {
+            $this->lockUnposted($expense);
+
             $je = JournalEntry::create([
                 'period_id'           => $period->id,
-                'entry_date'          => $date,
+                'entry_date'          => $entryDate,
                 'type'                => 'expense',
                 'memo'                => "Expense — " . ($expense->description ?? $expense->vendor ?? 'Unnamed'),
                 'functional_currency' => $this->functionalCurrency,
@@ -401,6 +411,54 @@ class PostingEngine
         });
     }
 
+    // ── Entries from other packages ────────────────────────────────────────────
+
+    /**
+     * Post lines given by account code. One live entry per source and type: a repeat returns the first.
+     *
+     * @param  list<array{account: string, debit?: float, credit?: float, memo?: ?string}>  $lines
+     * @param  array{type?: string, date?: \DateTimeInterface|string, memo?: string}  $meta
+     */
+    public function postLines(string $sourceType, int|string $sourceId, array $lines, array $meta = []): JournalEntry
+    {
+        $type = $meta['type'] ?? 'manual';
+        $date = Carbon::parse($meta['date'] ?? now());
+
+        return DB::transaction(function () use ($sourceType, $sourceId, $lines, $meta, $type, $date) {
+            $existing = JournalEntry::where('source_type', $sourceType)->where('source_id', $sourceId)
+                ->where('type', $type)->where('status', 'posted')->where('is_reversed', false)->first();
+            if ($existing) {
+                return $existing;
+            }
+
+            $je = JournalEntry::create([
+                'period_id'           => $this->requireOpenPeriod($date)->id,
+                'entry_date'          => $date,
+                'type'                => $type,
+                'memo'                => $meta['memo'] ?? class_basename($sourceType)." {$sourceId}",
+                'functional_currency' => $this->functionalCurrency,
+                'source_type'         => $sourceType,
+                'source_id'           => $sourceId,
+                'created_by'          => Auth::id(),
+                'status'              => 'draft',
+            ]);
+
+            $this->insertLines(collect($lines)
+                ->filter(fn ($line) => ($line['debit'] ?? 0) + ($line['credit'] ?? 0) > 0)
+                ->values()
+                ->map(fn ($line, $i) => [
+                    'journal_entry_id' => $je->id,
+                    'account_id'       => $this->requireAccount($line['account'], $line['memo'] ?? 'account')->id,
+                    'type'             => ($line['debit'] ?? 0) > 0 ? 'debit' : 'credit',
+                    'amount'           => ($line['debit'] ?? 0) > 0 ? $line['debit'] : $line['credit'],
+                    'description'      => $line['memo'] ?? null,
+                    'line_order'       => $i + 1,
+                ])->all());
+
+            return $this->post($je);
+        });
+    }
+
     // ── Post / Reverse ─────────────────────────────────────────────────────────
 
     /**
@@ -441,6 +499,10 @@ class PostingEngine
         $period = $this->requireOpenPeriod($date);
 
         return DB::transaction(function () use ($original, $memo, $date, $period) {
+            if (JournalEntry::whereKey($original->id)->lockForUpdate()->value('is_reversed')) {
+                throw new \RuntimeException('This entry has already been reversed.');
+            }
+
             $reversal = JournalEntry::create([
                 'period_id'           => $period->id,
                 'entry_date'          => $date,
@@ -477,11 +539,24 @@ class PostingEngine
             // Mark original as reversed
             $original->update(['is_reversed' => true]);
 
+            if (in_array($original->source_type, [Invoice::class, Payment::class, Expense::class], true)) {
+                $original->source_type::withTrashed()->where('journal_entry_id', $original->id)
+                    ->update(['posting_status' => 'reversed']);
+            }
+
             return $reversal;
         });
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────
+
+    /** Automatic posting and "Post Pending" can reach the same document at once; only one may post it. */
+    private function lockUnposted(Invoice|Payment|Expense $document): void
+    {
+        if ($document->newQuery()->whereKey($document->id)->lockForUpdate()->value('posting_status') === 'posted') {
+            throw new \RuntimeException(class_basename($document)." {$document->id} is already posted.");
+        }
+    }
 
 
     /**

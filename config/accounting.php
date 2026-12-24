@@ -37,16 +37,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Auto-Post on Invoice Paid
-    |--------------------------------------------------------------------------
-    | When true, the PostingEngine automatically posts a payment journal
-    | entry whenever an invoice is marked as paid via InvoiceController.
-    | Set to false to require manual posting via the journal entry screen.
-    */
-    'auto_post_on_payment' => env('ACCOUNTING_AUTO_POST', true),
-
-    /*
-    |--------------------------------------------------------------------------
     | Default Accounts
     |--------------------------------------------------------------------------
     | Account codes used as fallbacks when no specific account is mapped.

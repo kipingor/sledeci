@@ -41,7 +41,7 @@ export default function PayrollRun({ run, payslips }: Props) {
             ? `/payroll/runs/${run.id}/compute`
             : action === 'approve'
             ? `/payroll/runs/${run.id}/approve`
-            : `/payroll/runs/${run.id}/mark-paid`;
+            : `/payroll/runs/${run.id}/paid`;
 
         router.post(url, payload as Parameters<typeof router.post>[1], {
             onFinish: () => setProcessing(''),
@@ -69,7 +69,7 @@ export default function PayrollRun({ run, payslips }: Props) {
                                     {processing === 'compute' ? 'Computing…' : 'Compute Payslips'}
                                 </Button>
                             )}
-                            {run.status === 'draft' && payslips.length > 0 && (
+                            {run.status === 'processing' && payslips.length > 0 && (
                                 <Button size="sm" onClick={() => act('approve')} disabled={processing === 'approve'}
                                     className="bg-amber-500 hover:bg-amber-600 text-white gap-1.5">
                                     <CheckCircle2 className="h-3.5 w-3.5" />

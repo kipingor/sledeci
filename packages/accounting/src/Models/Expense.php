@@ -2,6 +2,7 @@
 
 namespace Sledeci\Accounting\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -38,6 +39,8 @@ class Expense extends Model
         'lines',
         'notes',
         'category',
+        'journal_entry_id',
+        'posting_status',   // 'unposted' | 'posted' | 'reversed'
     ];
 
     // FIX: was missing entirely — 'lines' => 'array' is required so Eloquent
@@ -56,6 +59,11 @@ class Expense extends Model
         return $this->belongsTo(config('accounting.project_model'), 'project_id');
     }
 
+    public function journalEntry(): BelongsTo
+    {
+        return $this->belongsTo(JournalEntry::class);
+    }
+
     public function enteredBy(): BelongsTo
     {
         return $this->belongsTo(config('accounting.user_model'), 'entered_by');
@@ -68,6 +76,12 @@ class Expense extends Model
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+/** Not in the ledger yet, and should be. */
+    public function scopeReadyForLedger(Builder $query): void
+    {
+        $query->where('posting_status', 'unposted')->where('amount', '>', 0);
+    }
 
     public function hasReceipt(): bool
     {

@@ -2,11 +2,13 @@
 
 namespace Sledeci\Accounting\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Sledeci\Accounting\Services\LedgerService;
 
 /**
  * Canonical Invoice model for the Accounting package.
@@ -85,6 +87,12 @@ class Invoice extends Model
         return $this->posting_status === 'posted';
     }
 
+    /** Not in the ledger yet, and should be. */
+    public function scopeReadyForLedger(Builder $query): void
+    {
+        $query->where('posting_status', 'unposted')->whereNotIn('status', ['draft', 'cancelled']);
+    }
+
     // ── Auto-generate invoice number ───────────────────────────────────────────
 
     protected static function booted(): void
@@ -94,6 +102,13 @@ class Invoice extends Model
                 $year  = now()->year;
                 $count = static::whereYear('created_at', $year)->withTrashed()->count() + 1;
                 $invoice->number = sprintf('INV-%d-%04d', $year, $count);
+            }
+        });
+
+        // Leaving draft (sent, or paid straight away) is what makes an invoice revenue.
+        static::updated(function (Invoice $invoice) {
+            if ($invoice->wasChanged('status') && $invoice->getOriginal('status') === 'draft') {
+                app(LedgerService::class)->record($invoice);
             }
         });
     }
