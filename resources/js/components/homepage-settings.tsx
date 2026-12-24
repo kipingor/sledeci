@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
-type Saved = {
+export type SavedHomepage = {
     homepage_template?: string | null;
     homepage_match_theme?: boolean | null;
     homepage_headline?: string | null;
@@ -17,7 +17,7 @@ const TEMPLATES: { key: string; name: string; text: string; sketch: React.ReactN
     {
         key: 'default',
         name: 'Product',
-        text: 'The standard Sledeci page about the platform.',
+        text: 'The standard Sledeci pages about the platform, not your business.',
         sketch: (
             <div className="flex h-full flex-col items-center justify-center gap-1.5">
                 <div className="h-1.5 w-2/3 rounded bg-foreground/50" />
@@ -71,7 +71,7 @@ const TEMPLATES: { key: string; name: string; text: string; sketch: React.ReactN
 ];
 
 /** Picks the public homepage template, its text and whether it uses the theme colours. */
-export function HomepageSettings({ saved }: { saved: Saved }) {
+export function HomepageSettings({ saved }: { saved: SavedHomepage }) {
     const { errors = {} } = usePage().props as { errors?: Record<string, string> };
     const [form, setForm] = useState({
         homepage_template: saved.homepage_template || 'default',
@@ -147,13 +147,13 @@ export function HomepageSettings({ saved }: { saved: Saved }) {
                             value={form.homepage_intro}
                             maxLength={500}
                             rows={3}
-                            placeholder="What you do, who you serve and why people should get in touch."
+                            placeholder="Leave empty to use your business description."
                             onChange={(e) => setForm({ ...form, homepage_intro: e.target.value })}
                             className="rounded-md border border-input bg-background px-3 py-2 text-sm"
                         />
                         {errors.homepage_intro && <span className="text-xs text-destructive">{errors.homepage_intro}</span>}
                     </label>
-                    <p className="text-xs text-muted-foreground">Contact details come from the company identity above.</p>
+                    <p className="text-xs text-muted-foreground">Contact details come from Settings, Company.</p>
                 </div>
             )}
 
@@ -172,5 +172,21 @@ export function HomepageSettings({ saved }: { saved: Saved }) {
                 </Button>
             </div>
         </div>
+    );
+}
+
+/** The same picker as a card on the onboarding pages. */
+export function HomepageCard({ saved }: { saved: SavedHomepage }) {
+    return (
+        <section className="mt-8 rounded-md border border-border p-4" aria-labelledby="homepage-heading">
+            <h2 id="homepage-heading" className="text-sm font-medium">
+                Your public website
+            </h2>
+            <p className="mt-1 mb-4 text-sm text-muted-foreground">
+                Pick a template. The home, services, about, careers and contact pages are filled in from your answers: your business name, what you do, your services, why clients choose
+                you, and the industries and regions you work in. Everything else you tell us stays private.
+            </p>
+            <HomepageSettings saved={saved} />
+        </section>
     );
 }

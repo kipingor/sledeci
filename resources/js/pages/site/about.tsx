@@ -1,12 +1,13 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Eye, HeartHandshake, ShieldCheck, Target } from 'lucide-react';
+import type { SiteCompany } from '@/components/site/home-templates';
 import PublicLayout from '@/components/site/public-layout';
 import { Button } from '@/components/ui/button';
 import { contact } from '@/routes';
 import * as careers from '@/routes/careers';
 import type { SharedData } from '@/types';
 
-// Edit this copy to tell your own story. Nothing here is loaded from the database.
+// Copy for the standard Sledeci site. A company site shows CompanyAbout instead.
 const values = [
     { icon: Target, title: 'Built around real work', text: 'We design from how teams actually quote, deliver, invoice and pay, not from how software usually assumes they do.' },
     { icon: ShieldCheck, title: 'Careful with money and data', text: 'Ledgers balance, posted records stay immutable, and access follows the role a person actually holds.' },
@@ -14,8 +15,67 @@ const values = [
     { icon: HeartHandshake, title: 'Partners, not vendors', text: 'We work alongside customers through setup, training and growth.' },
 ];
 
-export default function About() {
+function CompanyAbout({ company }: { company: SiteCompany }) {
+    const lists = [
+        { title: 'Who we work with', items: company.industries },
+        { title: 'Where we work', items: company.regions },
+    ].filter(({ items }) => items.length > 0);
+
+    return (
+        <PublicLayout>
+            <Head title="About us" />
+
+            <section className="border-b border-border bg-gradient-to-b from-primary/5 to-background">
+                <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
+                    <h1 className="text-4xl font-bold tracking-tight">About {company.name}</h1>
+                    {company.description && <p className="mt-5 text-lg whitespace-pre-line text-muted-foreground">{company.description}</p>}
+                </div>
+            </section>
+
+            {(company.differentiators || lists.length > 0) && (
+                <div className="mx-auto max-w-3xl space-y-10 px-4 py-14 sm:px-6">
+                    {company.differentiators && (
+                        <section>
+                            <h2 className="text-2xl font-bold tracking-tight">Why clients choose us</h2>
+                            <p className="mt-3 whitespace-pre-line text-muted-foreground">{company.differentiators}</p>
+                        </section>
+                    )}
+                    {lists.map(({ title, items }) => (
+                        <section key={title}>
+                            <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+                            <ul className="mt-4 flex flex-wrap gap-2">
+                                {items.map((item) => (
+                                    <li key={item} className="rounded-full border border-border bg-card px-3 py-1 text-sm">
+                                        {item}
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))}
+                </div>
+            )}
+
+            <section className="border-t border-border bg-muted/30">
+                <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 py-14 text-center sm:px-6">
+                    <h2 className="text-2xl font-bold tracking-tight">Talk to {company.name}</h2>
+                    <div className="flex flex-wrap justify-center gap-3">
+                        <Button asChild>
+                            <Link href={contact().url}>Contact us</Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                            <Link href={careers.index().url}>View careers</Link>
+                        </Button>
+                    </div>
+                </div>
+            </section>
+        </PublicLayout>
+    );
+}
+
+export default function About({ company }: { company?: SiteCompany | null }) {
     const { name } = usePage<SharedData>().props;
+
+    if (company) return <CompanyAbout company={company} />;
 
     return (
         <PublicLayout>

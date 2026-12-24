@@ -9,7 +9,7 @@ import {
     Users,
 } from 'lucide-react';
 import { useState } from 'react';
-import { BusinessHome, type HomeCompany, MinimalHome, SpotlightHome } from '@/components/site/home-templates';
+import { BusinessHome, MinimalHome, type SiteCompany, SpotlightHome } from '@/components/site/home-templates';
 import PublicLayout from '@/components/site/public-layout';
 import { Button } from '@/components/ui/button';
 import { contact, register, solutions } from '@/routes';
@@ -20,7 +20,7 @@ interface Props {
     openRoles?: number;
     /** Chosen in Settings > Company > Homepage. 'default' is the page below. */
     template?: 'default' | 'business' | 'spotlight' | 'minimal';
-    company?: HomeCompany;
+    company?: SiteCompany | null;
 }
 
 const templates = { business: BusinessHome, spotlight: SpotlightHome, minimal: MinimalHome };
@@ -101,7 +101,7 @@ export default function Welcome({ canRegister = true, openRoles = 0, template = 
         const Template = templates[template];
 
         return (
-            <PublicLayout canRegister={canRegister} siteName={company.name}>
+            <PublicLayout>
                 <Head title={company.headline || company.name} />
                 <Template company={company} openRoles={openRoles} />
             </PublicLayout>

@@ -7,6 +7,7 @@ use App\Http\Requests\Careers\StoreContactMessageRequest;
 use App\Models\CompanySetting;
 use App\Models\ContactMessage;
 use App\Models\JobPosting;
+use App\Support\PublicSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,8 +24,7 @@ class SiteController extends Controller
 {
     public function home(Request $request): Response|RedirectResponse
     {
-        $settings = CompanySetting::current();
-        $template = $settings->homepage_template ?: 'default';
+        $template = PublicSite::template();
 
         // Admins can preview any template from Settings > Company; everyone else signed in goes to the app.
         $preview = $request->query('preview');
@@ -39,25 +39,18 @@ class SiteController extends Controller
             'canRegister' => Features::enabled(Features::registration()),
             'openRoles' => JobPosting::open()->count(),
             'template' => $template,
-            'company' => [
-                'name' => $settings->company_name ?: config('app.name'),
-                'headline' => $settings->homepage_headline,
-                'intro' => $settings->homepage_intro,
-                'email' => $settings->company_email,
-                'phone' => $settings->company_phone,
-                'address' => collect([$settings->company_address, $settings->company_city])->filter()->implode(', ') ?: null,
-            ],
+            'company' => PublicSite::company($template),
         ]);
     }
 
     public function about(): Response
     {
-        return Inertia::render('site/about');
+        return Inertia::render('site/about', ['company' => PublicSite::company()]);
     }
 
     public function solutions(): Response
     {
-        return Inertia::render('site/solutions');
+        return Inertia::render('site/solutions', ['company' => PublicSite::company()]);
     }
 
     public function terms(): Response
@@ -72,11 +65,14 @@ class SiteController extends Controller
 
     public function contact(): Response
     {
+        $company = PublicSite::company();
+
         return Inertia::render('site/contact', [
+            'company' => $company,
             'details' => [
-                'email' => config('site.contact_email'),
-                'phone' => config('site.phone'),
-                'address' => config('site.address'),
+                'email' => $company['email'] ?? config('site.contact_email'),
+                'phone' => $company['phone'] ?? config('site.phone'),
+                'address' => $company['address'] ?? config('site.address'),
                 'linkedin' => config('site.linkedin_company_url'),
             ],
         ]);
@@ -95,7 +91,7 @@ class SiteController extends Controller
                 .'Phone: '.($message->phone ?: '-')."\nCompany: ".($message->company ?: '-')."\n"
                 .'Subject: '.($message->subject ?: '-')."\n\n{$message->message}\n",
                 fn ($mail) => $mail
-                    ->to(config('site.contact_email'))
+                    ->to(PublicSite::company()['email'] ?? config('site.contact_email'))
                     ->replyTo($message->email, $message->name)
                     ->subject('Website enquiry: '.($message->subject ?: $message->name))
             );
