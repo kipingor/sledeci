@@ -194,6 +194,8 @@ export const navGroups: NavGroup[] = [
                     page('Balance sheet', web.accountingReports.balanceSheet().url, 'accounting-reports'),
                     page('Cash flows', web.accountingReports.cashFlows().url, 'accounting-reports'),
                     page('Trial balance', web.accountingReports.trialBalance().url, 'accounting-reports'),
+                    page('VAT return', web.accountingReports.vatReturn().url, 'accounting-reports'),
+                    page('Income tax return', web.accountingReports.incomeTaxReturn().url, 'accounting-reports'),
                     page('Financing', web.financing.report().url, 'financing'),
                 ],
             },

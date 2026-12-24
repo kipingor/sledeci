@@ -24,6 +24,8 @@ class Invoice extends Model
         // Core invoice fields
         'project_id',
         'client_id',
+        'buyer_kra_pin',
+        'buyer_name',
         'number',
         'status',
         'currency',

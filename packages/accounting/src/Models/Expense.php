@@ -30,6 +30,7 @@ class Expense extends Model
         'vendor',
         'description',
         'amount',
+        'vat',              // claimable VAT included in amount
         'currency',
         'incurred_at',
         'receipt_path',
@@ -48,6 +49,7 @@ class Expense extends Model
     protected $casts = [
         'lines'       => 'array',
         'amount'      => 'decimal:2',
+        'vat'         => 'decimal:2',
         'incurred_at' => 'date',
         'receipt_pending_upload' => 'boolean',
     ];

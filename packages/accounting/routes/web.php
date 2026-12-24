@@ -88,6 +88,8 @@ Route::prefix('accounting/reports')->name('accounting-reports.')->group(function
     Route::get('/profit-loss', [FinancialReportsController::class, 'profitAndLoss'])->name('profit-loss');
     Route::get('/balance-sheet', [FinancialReportsController::class, 'balanceSheet'])->name('balance-sheet');
     Route::get('/cash-flows', [FinancialReportsController::class, 'cashFlows'])->name('cash-flows');
+    Route::get('/vat-return', [FinancialReportsController::class, 'vatReturn'])->name('vat-return');
+    Route::get('/income-tax-return', [FinancialReportsController::class, 'incomeTaxReturn'])->name('income-tax-return');
 });
 
 // ── Exchange rates ─────────────────────────────────────────────────────
