@@ -178,7 +178,7 @@ export default function CompanySettings({ settings, branding }: Props) {
                     <div className="flex items-center justify-between pb-4 border-b border-border">
                         <div>
                             <h1 className="text-sm font-bold uppercase tracking-wider">Company Settings</h1>
-                            <p className="text-xs text-muted-foreground mt-0.5">Configure your organisation, KRA compliance, and workflow controls</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">Configure your organisation, tax details, and workflow controls</p>
                         </div>
                         <Button size="sm" onClick={handleSave} disabled={saving}
                             className="gap-2">
@@ -299,7 +299,7 @@ export default function CompanySettings({ settings, branding }: Props) {
 
                                 <Toggle checked={form.etims_enabled} onChange={v => set('etims_enabled', v)}
                                     label="Enable eTIMS Integration"
-                                    description="Submit invoices to KRA in real-time as required by law" />
+                                    description="Leave this off unless KRA has registered and approved your business to submit this way" />
 
                                 {form.etims_enabled && (
                                     <div className="space-y-4 pt-2">

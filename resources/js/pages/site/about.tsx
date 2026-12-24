@@ -40,7 +40,7 @@ export default function About() {
                 <div>
                     <h2 className="text-2xl font-bold tracking-tight">What we do</h2>
                     <p className="mt-3 text-muted-foreground">
-                        {name} brings sales, clients, projects, accounting, payroll, inventory, point of sale and SACCO management together on one platform, with first-class support for Kenyan requirements such as eTIMS invoicing, M-Pesa collections and statutory payroll deductions.
+                        {name} brings sales, clients, projects, accounting, payroll, inventory, point of sale and SACCO management together on one platform, so every team works from the same customers, projects and books.
                     </p>
                 </div>
             </section>

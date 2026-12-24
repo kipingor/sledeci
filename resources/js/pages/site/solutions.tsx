@@ -31,15 +31,15 @@ const solutions = [
     },
     {
         icon: Landmark,
-        title: 'Kenya compliance & payments',
-        text: 'Local requirements handled, not bolted on.',
-        points: ['KRA eTIMS invoice submission', 'M-Pesa, Airtel Money and MTN MoMo collections', 'PAYE, SHIF, NSSF, Housing Levy and HELB in payroll', 'Reconcile mobile-money payments to invoices'],
+        title: 'Payments & payroll',
+        text: 'Keep track of money in and money out.',
+        points: ['Record mobile-money, bank, card and cash payments', 'Match payments to invoices', 'Payslips with tax and other deductions worked out', 'See what is paid, due and overdue'],
     },
     {
         icon: Users,
         title: 'People & recruitment',
         text: 'From hiring to payslip.',
-        points: ['Staff records and leave management', 'Payroll runs with approval and payslips', 'Publish jobs and receive applications online', 'Announce roles on LinkedIn in a click'],
+        points: ['Staff records and leave management', 'Payroll runs with approval and payslips', 'Publish jobs and receive applications online', 'Share open roles with a link'],
     },
     {
         icon: Boxes,

@@ -116,7 +116,6 @@ table.lines tbody tr:last-child td { border-bottom: none; }
 .footer { margin-top: 20px; border-top: 1px solid #e5e7eb; padding-top: 10px; font-size: 7.5pt; color: #9ca3af; text-align: center; }
 
 /* ── Tax box ── */
-.tax-notice { font-size: 7.5pt; color: #6b7280; margin-top: 6px; text-align: right; }
 </style>
 </head>
 <body>
@@ -137,7 +136,7 @@ table.lines tbody tr:last-child td { border-bottom: none; }
         @endif
     </div>
     <div class="header-right">
-        <div class="doc-label">Tax Invoice</div>
+        <div class="doc-label">{{ ($company['vat_registered'] ?? false) ? 'Tax Invoice' : 'Invoice' }}</div>
         <div class="doc-number">{{ $invoice->number }}</div>
         <div>
             <span class="doc-status status-{{ $invoice->status }}">
@@ -311,10 +310,6 @@ table.lines tbody tr:last-child td { border-bottom: none; }
         </div>
         @endif
     </div>
-
-    @if(($company['vat_registered'] ?? false) && !empty($company['kra_pin']))
-    <div class="tax-notice">This is a tax invoice issued pursuant to the Value Added Tax Act (Cap. 476). KRA PIN: {{ $company['kra_pin'] }}</div>
-    @endif
 
     {{-- ── Payment details ── --}}
     @php $payUrl = \App\Support\InvoicePayLink::for($invoice, $company); @endphp

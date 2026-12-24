@@ -225,6 +225,7 @@ tr:nth-child(even) td { background: #f9fafb; }
 </div>
 
 <div class="footer">
+    Prepared by the declarant. Not issued or approved by any customs authority.<br>
     {{ $document->document_number }} · {{ ucfirst($document->trade_direction) }} Declaration · Generated {{ now()->format('d M Y H:i') }}
 </div>
 </body>

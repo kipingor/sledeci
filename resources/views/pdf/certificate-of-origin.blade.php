@@ -106,7 +106,7 @@ tr:nth-child(even) td { background: #f9fafb; }
 
     @if($document->origin_region)
     <div>
-        <span class="region-badge">{{ $document->origin_region }} PREFERENTIAL CERTIFICATE</span>
+        <span class="region-badge">{{ $document->origin_region }} PREFERENTIAL ORIGIN (DECLARED BY EXPORTER)</span>
     </div>
     @endif
 
@@ -225,7 +225,7 @@ tr:nth-child(even) td { background: #f9fafb; }
     <!-- Certification -->
     @if($document->status === 'certified' && $document->certifying_authority)
     <div class="cert-box">
-        <div class="cert-title">✓ Certified by {{ $document->certifying_authority }}</div>
+        <div class="cert-title">Certification details entered by the exporter: {{ $document->certifying_authority }}</div>
         <div class="row">
             <div class="col-l">
                 <div class="field-label">Certificate Reference</div>
@@ -269,6 +269,7 @@ tr:nth-child(even) td { background: #f9fafb; }
 </div>
 
 <div class="footer">
+    Prepared by the exporter. Not an official certificate until signed and stamped by the certifying authority.<br>
     {{ $document->document_number }} · Generated {{ now()->format('d M Y H:i') }} · {{ $company['name'] ?? '' }}
 </div>
 </body>

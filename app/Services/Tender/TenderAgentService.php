@@ -120,6 +120,7 @@ Produce a complete, professional {$label} that:
 - Demonstrates our capabilities and relevant experience
 - Uses formal business language appropriate for a tender response
 - Is formatted with clear headings and sections
+- Never claims a certification, licence, approval, partnership or tax status that is not stated above; put [TO CONFIRM] instead
 
 Return the document in markdown with proper headings (## for major sections).
 PROMPT;

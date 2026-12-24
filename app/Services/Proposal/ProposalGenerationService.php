@@ -234,7 +234,7 @@ class ProposalGenerationService
         }
 
         // Final instruction
-        $promptParts[] = "\nGenerate a complete, professional proposal in Markdown format with appropriate sections and formatting.";
+        $promptParts[] = "\nGenerate a complete, professional proposal in Markdown format with appropriate sections and formatting. Do not claim any certification, licence, approval, partnership or tax status for us that is not stated above.";
 
         return implode("\n", $promptParts);
     }

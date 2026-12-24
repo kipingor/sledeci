@@ -54,7 +54,7 @@ const goals: {
     {
         id: 'payroll',
         label: 'Run payroll',
-        copy: 'Manage staff, leave and statutory payroll with less admin.',
+        copy: 'Manage staff, leave and payslips with less admin.',
         action: 'solutions',
     },
 ];
@@ -73,7 +73,7 @@ const highlights = [
     {
         icon: Users,
         title: 'People & payroll',
-        text: 'Staff records, leave, payslips and recruitment, built for Kenyan statutory deductions.',
+        text: 'Staff records, leave, payslips and recruitment in one place.',
     },
     {
         icon: Boxes,

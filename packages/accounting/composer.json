@@ -11,7 +11,7 @@
     },
     "suggest": {
         "sledeci/clients": "Shows invoices and balances on client profiles.",
-        "sledeci/kenya-tax": "Submits invoices to KRA eTIMS.",
+        "sledeci/kenya-tax": "Experimental KRA eTIMS client (not approved by KRA).",
         "sledeci/kenya-payments": "Collects invoice payments through M-Pesa, Airtel Money and MTN MoMo."
     },
     "autoload": {
