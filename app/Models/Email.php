@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 
 class Email extends Model
 {
@@ -44,6 +45,7 @@ class Email extends Model
         'received_at',
         'opened_at',
         'metadata',
+        'private_to',
     ];
 
     protected $casts = [
@@ -53,10 +55,18 @@ class Email extends Model
         'opened_at'   => 'datetime',
     ];
 
+    /** Mail from someone's own mailbox is only ever read by that person, whatever page or API asks. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('private', fn (Builder $query) => $query->where(fn (Builder $q) => $q
+            ->whereNull('emails.private_to')
+            ->when(Auth::id(), fn (Builder $q, $id) => $q->orWhere('emails.private_to', $id))));
+    }
+
     /** Newest first, with only what the lead and opportunity pages show. */
     public function scopeForRecordPage(Builder $query): void
     {
-        $query->latest('id')->select(['id', 'lead_id', 'opportunity_id', 'from', 'from_name', 'to', 'subject', 'body_plain', 'direction', 'sent_at', 'received_at', 'created_at']);
+        $query->latest('id')->select(['id', 'lead_id', 'opportunity_id', 'from', 'from_name', 'to', 'subject', 'body_plain', 'direction', 'private_to', 'sent_at', 'received_at', 'created_at']);
     }
 
     /**

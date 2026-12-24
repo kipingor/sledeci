@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ApprovalRequest;
+use App\Models\BusinessProfile;
 use App\Models\User;
 use App\Services\Dashboard\DailyBriefingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -88,7 +89,7 @@ XML;
     public function test_mail_is_skipped_without_zoho_credentials(): void
     {
         Http::fake();
-        $this->assertNull($this->service()->mail());
+        $this->assertNull($this->service()->mail(User::factory()->create()));
         Http::assertNothingSent();
     }
 
@@ -106,11 +107,15 @@ XML;
             ]]),
         ]);
 
-        $mail = $this->service()->mail();
+        $owner = User::factory()->create();
+        BusinessProfile::current()->forceFill(['completed_by' => $owner->id])->save();
+
+        $mail = $this->service()->mail($owner);
 
         $this->assertSame(2, $mail['unread']);
         $this->assertTrue($mail['messages'][0]['important']);
         $this->assertSame('billing@x.com', $mail['messages'][1]['from']);
+        $this->assertNull($this->service()->mail(User::factory()->create()), "Someone else's inbox must not show.");
         Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Zoho-oauthtoken tok') && str_contains($r->url(), 'status=unread'));
     }
 

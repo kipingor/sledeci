@@ -2,18 +2,32 @@
 
 namespace App\Services\Zoho;
 
+use App\Models\Mailbox;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
-/** Zoho Mail over its REST API (OAuth refresh token in env; see .env.example). */
+/**
+ * Zoho Mail over its REST API. Uses the mailbox in the server's .env file (see .env.example),
+ * which outreach sends from, unless for() names someone's own mailbox.
+ */
 class ZohoMailClient
 {
+    private ?Mailbox $mailbox = null;
+
+    public static function for(Mailbox $mailbox): self
+    {
+        $client = new self;
+        $client->mailbox = $mailbox;
+
+        return $client;
+    }
+
     public function configured(): bool
     {
-        $cfg = config('services.zoho_mail');
+        $cfg = $this->config();
 
         return ! empty($cfg['client_id']) && ! empty($cfg['client_secret']) && ! empty($cfg['refresh_token']) && ! empty($cfg['account_id']);
     }
@@ -55,7 +69,7 @@ class ZohoMailClient
     {
         return Cache::remember('zoho-mail:addresses:'.$this->key(), now()->addDay(), function () {
             $accounts = $this->request()->get(rtrim(config('services.zoho_mail.api_url'), '/').'/api/accounts')->throw()->json('data') ?? [];
-            $account = collect($accounts)->first(fn ($a) => (string) ($a['accountId'] ?? '') === (string) config('services.zoho_mail.account_id'));
+            $account = collect($accounts)->first(fn ($a) => (string) ($a['accountId'] ?? '') === (string) $this->config()['account_id']);
             $own = $account['primaryEmailAddress'] ?? $account['mailboxAddress']
                 ?? throw new RuntimeException('Zoho did not return an address for the account in ZOHO_MAIL_ACCOUNT_ID.');
 
@@ -85,9 +99,22 @@ class ZohoMailClient
         return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$this->token()])->timeout($timeout);
     }
 
-    private function token(): string
+    private function config(): array
     {
         $cfg = config('services.zoho_mail');
+
+        return $this->mailbox?->refresh_token ? [
+            ...$cfg,
+            'client_id' => $cfg['connect_client_id'] ?? null,
+            'client_secret' => $cfg['connect_client_secret'] ?? null,
+            'refresh_token' => $this->mailbox->refresh_token,
+            'account_id' => $this->mailbox->zoho_account_id,
+        ] : $cfg;
+    }
+
+    private function token(): string
+    {
+        $cfg = $this->config();
 
         return Cache::remember('zoho-mail:token:'.$this->key(), now()->addMinutes(50), fn () => Http::asForm()->timeout(8)
             ->post(rtrim($cfg['accounts_url'], '/').'/oauth/v2/token', [
@@ -100,12 +127,12 @@ class ZohoMailClient
 
     private function accountUrl(string $path): string
     {
-        return rtrim(config('services.zoho_mail.api_url'), '/').'/api/accounts/'.config('services.zoho_mail.account_id').$path;
+        return rtrim(config('services.zoho_mail.api_url'), '/').'/api/accounts/'.$this->config()['account_id'].$path;
     }
 
     /** Changes with the refresh token, so new permissions take effect at once. */
     private function key(): string
     {
-        return md5(config('services.zoho_mail.refresh_token').config('services.zoho_mail.account_id'));
+        return md5($this->config()['refresh_token'].$this->config()['account_id']);
     }
 }

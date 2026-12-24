@@ -6,6 +6,7 @@ export interface LinkedEmail {
     subject: string;
     body_plain: string | null;
     direction: string;
+    private_to: number | null;
     sent_at: string | null;
     received_at: string | null;
     created_at: string;
@@ -16,7 +17,8 @@ export function LinkedEmails({ emails }: { emails: LinkedEmail[] }) {
     if (emails.length === 0) {
         return (
             <p className="p-6 text-sm text-muted-foreground">
-                No emails are attached yet.
+                No emails you can see are attached. An email from someone's
+                own mailbox shows only to them.
             </p>
         );
     }
@@ -41,6 +43,8 @@ export function LinkedEmails({ emails }: { emails: LinkedEmail[] }) {
                                     dateStyle: 'medium',
                                     timeStyle: 'short',
                                 })}
+                                {email.private_to !== null &&
+                                    '. Only you can see this email.'}
                             </span>
                         </summary>
                         <p className="mt-3 text-sm break-words whitespace-pre-wrap">

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\MailboxController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
@@ -48,6 +49,12 @@ Route::middleware(['auth', 'onboarding.complete'])->group(function () {
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/appearance');
     })->middleware('verified')->name('appearance.edit');
+
+    // Everyone's own mailbox
+    Route::get('settings/email', [MailboxController::class, 'edit'])->name('settings.email');
+    Route::post('settings/email/connect', [MailboxController::class, 'connect'])->name('settings.email.connect');
+    Route::get('settings/email/callback', [MailboxController::class, 'callback'])->name('settings.email.callback');
+    Route::delete('settings/email', [MailboxController::class, 'destroy'])->name('settings.email.destroy');
 
     Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'show'])
         ->name('two-factor.show');

@@ -27,6 +27,11 @@ const sidebarNavItems: NavItem[] = [
         icon: null,
     },
     {
+        title: 'Email',
+        href: '/settings/email',
+        icon: null,
+    },
+    {
         title: 'Company',
         href: '/settings/company',
         icon: null,

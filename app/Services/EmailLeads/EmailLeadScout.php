@@ -6,8 +6,10 @@ use App\Models\BusinessProfile;
 use App\Models\Contact;
 use App\Models\EmailSuggestion;
 use App\Models\Lead;
+use App\Models\Mailbox;
 use App\Models\Opportunity;
 use App\Models\Prospect;
+use App\Models\User;
 use App\Notifications\EmailLeadNotification;
 use App\Services\AI\AiClientInterface;
 use App\Services\AI\NullOpenAIClient;
@@ -20,8 +22,8 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Reads new mail, received and sent, and suggests the emails that look like new business.
- * It never creates a lead: only EmailLeadController does, when the owner presses a button.
+ * Reads one person's new mail, received and sent, and asks that person about the emails that look like new business.
+ * It never creates a lead: only EmailLeadController does, when they press a button.
  */
 class EmailLeadScout
 {
@@ -29,22 +31,27 @@ class EmailLeadScout
 
     private const AUTOMATED = '/^(no-?reply|do-?not-?reply|mailer-daemon|postmaster|bounces?|notifications?|newsletters?)\b/i';
 
-    public function __construct(private ZohoMailClient $zoho, private AiClientInterface $ai) {}
+    private ZohoMailClient $zoho;
+
+    private User $user;
+
+    public function __construct(private AiClientInterface $ai) {}
 
     /** @return array{status: string, checked?: int, suggested?: int} */
-    public function run(): array
+    public function run(Mailbox $mailbox): array
     {
-        $profile = BusinessProfile::current();
-        if (! $profile->email_leads_enabled) {
+        if (! $mailbox->leads_enabled) {
             return ['status' => 'off'];
         }
+        $this->user = $mailbox->user;
+        $this->zoho = ZohoMailClient::for($mailbox);
 
         $result = match (true) {
-            ! $this->zoho->configured() => ['status' => 'no_mail'],
+            ! $mailbox->connected() => ['status' => 'no_mail'],
             $this->ai instanceof NullOpenAIClient => ['status' => 'no_ai'],
-            default => $this->scan($profile),
+            default => $this->scan(BusinessProfile::current()),
         };
-        $profile->update(['email_leads_last_run' => $result + ['at' => now()->toIso8601String()]]);
+        $mailbox->update(['leads_last_run' => $result + ['at' => now()->toIso8601String()]]);
 
         return $result;
     }
@@ -62,7 +69,7 @@ class EmailLeadScout
         }
 
         $since = now()->subDays(self::DAYS_BACK)->getTimestampMs();
-        $seen = EmailSuggestion::whereIn('zoho_message_id', array_column($messages, 'messageId'))->pluck('zoho_message_id')->flip();
+        $seen = EmailSuggestion::where('user_id', $this->user->id)->whereIn('zoho_message_id', array_column($messages, 'messageId'))->pluck('zoho_message_id')->flip();
         $new = collect($messages)
             ->filter(fn ($m) => ! empty($m['messageId']) && ! empty($m['folderId']) && (int) ($m['receivedTime'] ?? 0) >= $since && ! isset($seen[$m['messageId']]))
             ->map(fn ($m) => $this->describe($m, $own));
@@ -101,7 +108,7 @@ class EmailLeadScout
 
         if ($found->isNotEmpty()) {
             $count = $found->count();
-            $profile->agentOwner()?->notify(new EmailLeadNotification('found', $count === 1 ? 'An email looks like a new lead' : "{$count} emails look like new leads", [
+            $this->user->notify(new EmailLeadNotification('found', $count === 1 ? 'An email looks like a new lead' : "{$count} emails look like new leads", [
                 ...$found->map(fn (EmailSuggestion $s) => ($s->direction === 'inbound' ? 'From ' : 'To ')."{$s->contact_name}: {$s->title}")->all(),
                 'Do you want to turn '.($count === 1 ? 'it' : 'them').' into a lead or an opportunity? Nothing is created until you choose.',
             ], '/email-leads'));
@@ -150,7 +157,7 @@ class EmailLeadScout
     {
         $key = Prospect::senderKey($email);
 
-        return EmailSuggestion::whereIn('status', ['suggested', 'dismissed'])->where('contact_email', $email)->exists()
+        return EmailSuggestion::where('user_id', $this->user->id)->whereIn('status', ['suggested', 'dismissed'])->where('contact_email', $email)->exists()
             || Lead::active()->where('metadata->contact_email', $email)->exists()
             || Opportunity::active()->where('contact_email', $email)->exists()
             || Contact::where('email', $email)->whereHas('lead', fn ($q) => $q->active())->exists()
@@ -160,7 +167,7 @@ class EmailLeadScout
 
     private function ignore(array $message): void
     {
-        EmailSuggestion::create(['zoho_message_id' => $message['zoho_message_id'], 'status' => 'ignored']);
+        EmailSuggestion::create(['user_id' => $this->user->id, 'zoho_message_id' => $message['zoho_message_id'], 'status' => 'ignored']);
     }
 
     /** @return list<int> numbers of the emails worth reading in full */
@@ -234,6 +241,7 @@ class EmailLeadScout
 
         return EmailSuggestion::create([
             ...collect($message)->except(['folder', 'preview'])->all(),
+            'user_id' => $this->user->id,
             'status' => 'suggested',
             'body' => $body,
             'title' => $text('title', 200) ?? $message['subject'],

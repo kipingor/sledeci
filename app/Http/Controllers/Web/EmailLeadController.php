@@ -5,16 +5,15 @@ namespace App\Http\Controllers\Web;
 use App\Events\LeadCreated;
 use App\Http\Controllers\Controller;
 use App\Jobs\ScanEmailLeadsJob;
-use App\Models\BusinessProfile;
 use App\Models\Contact;
 use App\Models\Email;
 use App\Models\EmailSuggestion;
+use App\Models\Mailbox;
 use App\Models\Opportunity;
 use App\Services\ActivityService;
 use App\Services\AI\AiClientInterface;
 use App\Services\AI\NullOpenAIClient;
 use App\Services\Contact\ContactAgentService;
-use App\Services\Zoho\ZohoMailClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,18 +21,18 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Emails that may be new business. Admins only, see config/access.php: they come from the owner's mailbox. */
+/** Emails in the signed-in user's own mailbox that may be new business. Nobody else sees them, admins included. */
 class EmailLeadController extends Controller
 {
-    public function index(ZohoMailClient $zoho, AiClientInterface $ai): Response
+    public function index(AiClientInterface $ai): Response
     {
-        $profile = BusinessProfile::current();
+        $mailbox = Mailbox::for(Auth::user());
 
         return Inertia::render('email-leads/index', [
-            'suggestions' => EmailSuggestion::where('status', 'suggested')->latest('message_at')->paginate(20),
-            'enabled' => $profile->email_leads_enabled,
-            'lastRun' => $profile->email_leads_last_run,
-            'zohoConnected' => $zoho->configured(),
+            'suggestions' => EmailSuggestion::where('user_id', Auth::id())->where('status', 'suggested')->latest('message_at')->paginate(20),
+            'enabled' => (bool) $mailbox?->leads_enabled,
+            'lastRun' => $mailbox?->leads_last_run,
+            'mailConnected' => (bool) $mailbox?->connected(),
             'aiConfigured' => ! $ai instanceof NullOpenAIClient,
         ]);
     }
@@ -41,9 +40,11 @@ class EmailLeadController extends Controller
     public function settings(Request $request): RedirectResponse
     {
         $enabled = $request->validate(['enabled' => 'required|boolean'])['enabled'];
-        BusinessProfile::current()->update(['email_leads_enabled' => $enabled]);
+        $mailbox = Mailbox::for($request->user());
+        abort_unless($mailbox?->connected() || ! $enabled, 422, 'Connect your mailbox first.');
+        $mailbox?->fill(['leads_enabled' => $enabled])->save();
         if ($enabled) {
-            ScanEmailLeadsJob::dispatch();
+            ScanEmailLeadsJob::dispatch($mailbox);
         }
 
         return back()->with('success', $enabled ? 'Sledeci is checking your last 7 days of email now.' : 'Sledeci has stopped checking your email for leads.');
@@ -51,6 +52,7 @@ class EmailLeadController extends Controller
 
     public function convert(Request $request, EmailSuggestion $suggestion, ContactAgentService $contacts): RedirectResponse
     {
+        abort_unless($suggestion->user_id === Auth::id(), 404);
         $asOpportunity = $request->validate(['as' => 'required|in:lead,opportunity'])['as'] === 'opportunity';
 
         [$lead, $opportunity] = DB::transaction(function () use ($suggestion, $contacts, $asOpportunity) {
@@ -96,6 +98,7 @@ class EmailLeadController extends Controller
             ]) : null;
 
             Email::create([
+                'private_to' => $s->user_id,
                 'lead_id' => $lead->id,
                 'opportunity_id' => $opportunity?->id,
                 'from' => $inbound ? $s->contact_email : $s->mailbox,
@@ -123,9 +126,10 @@ class EmailLeadController extends Controller
             : redirect()->route('web.leads.show', $lead)->with('success', 'Lead created, with the email attached.');
     }
 
-    /** Keeps the address, so the owner is not asked about this person again. */
+    /** Keeps the address, so they are not asked about this person again. */
     public function dismiss(EmailSuggestion $suggestion): RedirectResponse
     {
+        abort_unless($suggestion->user_id === Auth::id(), 404);
         EmailSuggestion::whereKey($suggestion->id)->where('status', 'suggested')
             ->update(['status' => 'dismissed', 'body' => null, 'summary' => null]);
 

@@ -171,6 +171,9 @@ return [
         'client_secret' => env('ZOHO_MAIL_CLIENT_SECRET'),
         'refresh_token' => env('ZOHO_MAIL_REFRESH_TOKEN'),
         'account_id' => env('ZOHO_MAIL_ACCOUNT_ID'),
+        // A "Server-based Application" in the same console, so each user can connect their own mailbox.
+        'connect_client_id' => env('ZOHO_CONNECT_CLIENT_ID'),
+        'connect_client_secret' => env('ZOHO_CONNECT_CLIENT_SECRET'),
         'accounts_url' => env('ZOHO_ACCOUNTS_URL', 'https://accounts.zoho.com'),
         'api_url' => env('ZOHO_MAIL_API_URL', 'https://mail.zoho.com'),
     ],
