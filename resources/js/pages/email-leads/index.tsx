@@ -36,13 +36,13 @@ interface Props {
     };
     enabled: boolean;
     lastRun: { status: string; at: string; checked?: number } | null;
-    zohoConnected: boolean;
+    mailConnected: boolean;
     aiConfigured: boolean;
 }
 
 const PROBLEMS: Record<string, string> = {
     mail_failed:
-        'Sledeci could not read your mailbox. Check the Zoho token and its permissions.',
+        'Sledeci could not read your mailbox. Try connecting it again under Settings > Email.',
     incomplete:
         'Some emails could not be checked. Sledeci will try them again within the hour.',
 };
@@ -133,14 +133,14 @@ export default function EmailLeadsIndex({
     suggestions,
     enabled,
     lastRun,
-    zohoConnected,
+    mailConnected,
     aiConfigured,
 }: Props) {
-    const problem = !zohoConnected ? (
+    const problem = !mailConnected ? (
         <>
-            Zoho Mail isn't connected.{' '}
-            <Link href="/settings/outreach-agent" className="underline">
-                See how to connect it
+            Your mailbox isn't connected.{' '}
+            <Link href="/settings/email" className="underline">
+                Connect it in settings
             </Link>
             .
         </>
@@ -190,9 +190,9 @@ export default function EmailLeadsIndex({
                         <p className="text-xs text-muted-foreground">
                             Your AI provider reads the sender, subject and first
                             lines of new emails, and the full text of the
-                            promising ones. Only admins see this page. Once you
-                            turn an email into a lead, everyone who can see
-                            leads can read it.
+                            promising ones. Only you can see the emails, here
+                            and on the lead. Others see the lead itself, with
+                            its summary and contact details.
                         </p>
                         {enabled && (
                             <p className="text-xs text-muted-foreground">
@@ -206,7 +206,7 @@ export default function EmailLeadsIndex({
                         id="email-leads"
                         checked={enabled}
                         disabled={
-                            !enabled && (!zohoConnected || !aiConfigured)
+                            !enabled && (!mailConnected || !aiConfigured)
                         }
                         onCheckedChange={(v) =>
                             router.patch(

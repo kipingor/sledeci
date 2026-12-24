@@ -9,6 +9,7 @@ use App\Models\CompanySetting;
 use App\Models\ContactFollowUp;
 use App\Models\EmailSuggestion;
 use App\Models\Lead;
+use App\Models\Mailbox;
 use App\Models\Task;
 use App\Models\Tender;
 use App\Models\ProspectEmail;
@@ -34,7 +35,7 @@ class DailyBriefingService
         return [
             'weather' => $this->safely('weather', fn () => $this->weather()),
             'news' => $this->safely('news', fn () => $this->news()) ?? [],
-            'mail' => $this->safely('mail', fn () => $this->mail()),
+            'mail' => $this->safely('mail', fn () => $this->mail($user)),
             'attention' => $this->safely('attention', fn () => $this->attention($user)) ?? [],
             'tenders' => $this->safely('tenders', fn () => $this->tenderSearch($user)),
             'agents' => $this->safely('agents', fn () => $this->agentActivity()) ?? [],
@@ -156,16 +157,17 @@ class DailyBriefingService
         return $items;
     }
 
-    // ── Zoho Mail (OAuth refresh token in env; see .env.example) ──
+    // ── Zoho Mail: the signed-in user's own mailbox, never anyone else's ──
 
-    public function mail(): ?array
+    public function mail(User $user): ?array
     {
-        $zoho = app(ZohoMailClient::class);
-        if (! $zoho->configured()) {
+        $mailbox = Mailbox::for($user);
+        $zoho = $mailbox ? ZohoMailClient::for($mailbox) : null;
+        if (! $zoho?->configured()) {
             return null;
         }
 
-        return Cache::remember('briefing:zoho-mail', now()->addMinutes(5), function () use ($zoho) {
+        return Cache::remember($mailbox->briefingCacheKey(), now()->addMinutes(5), function () use ($zoho) {
             $limit = 20;
             $messages = $zoho->messages(['status' => 'unread', 'limit' => $limit]);
 
@@ -228,19 +230,19 @@ class DailyBriefingService
                 'href' => route('web.contacts.index')];
         }
 
+        $emailLeads = EmailSuggestion::where('user_id', $user->id)->where('status', 'suggested')->count();
+        if ($emailLeads) {
+            $items[] = ['key' => 'email_leads', 'tone' => 'soon', 'count' => $emailLeads,
+                'label' => $emailLeads === 1 ? 'email looks like a new lead' : 'emails look like new leads',
+                'href' => route('web.email-leads.index')];
+        }
+
         if ($user->hasRole(config('access.admin_role'))) {
             $outreach = ProspectEmail::readyToSend()->count();
             if ($outreach) {
                 $items[] = ['key' => 'outreach', 'tone' => 'soon', 'count' => $outreach,
                     'label' => $outreach === 1 ? 'outreach email is ready to send' : 'outreach emails are ready to send',
                     'href' => route('web.prospects.index')];
-            }
-
-            $emailLeads = EmailSuggestion::where('status', 'suggested')->count();
-            if ($emailLeads) {
-                $items[] = ['key' => 'email_leads', 'tone' => 'soon', 'count' => $emailLeads,
-                    'label' => $emailLeads === 1 ? 'email looks like a new lead' : 'emails look like new leads',
-                    'href' => route('web.email-leads.index')];
             }
         }
 

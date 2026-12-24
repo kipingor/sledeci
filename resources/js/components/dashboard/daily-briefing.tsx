@@ -246,7 +246,10 @@ function BriefingCards({ briefing }: { briefing: Briefing }) {
                 >
                     {!mail ? (
                         <p className="text-sm text-muted-foreground">
-                            Connect Zoho Mail to see which emails need a reply. Ask your admin to add the ZOHO_MAIL settings.
+                            Connect your mailbox to see which emails need a reply.{' '}
+                            <Link href="/settings/email" className="font-medium text-primary hover:underline">
+                                Connect it
+                            </Link>
                         </p>
                     ) : mail.unread === 0 ? (
                         <p className="flex items-center gap-2 text-sm text-muted-foreground">

@@ -3,6 +3,7 @@
 use App\Jobs\RunOutreachAgentJob;
 use App\Jobs\RunTenderAgentJob;
 use App\Jobs\ScanEmailLeadsJob;
+use App\Models\Mailbox;
 use App\Services\Outreach\OutreachSender;
 use App\Services\Outreach\ProspectScout;
 use App\Services\Tender\TenderScout;
@@ -29,8 +30,8 @@ Artisan::command('tenders:scout', function (TenderScout $scout) {
 // Outreach agent: find companies and draft emails on working days. Sending is always a person's click.
 Schedule::job(new RunOutreachAgentJob)->weekdays()->dailyAt('06:30')->timezone('Africa/Nairobi');
 Schedule::call(fn (OutreachSender $sender) => $sender->checkInbox())->hourly()->name('outreach-replies')->withoutOverlapping();
-// Email leads: ask the owner about emails that look like new business. Does nothing while switched off.
-Schedule::job(new ScanEmailLeadsJob)->hourlyAt(20);
+// Email leads: ask people about emails in their own mailbox that look like new business, where they switched it on.
+Schedule::call(fn () => Mailbox::where('leads_enabled', true)->each(fn (Mailbox $m) => ScanEmailLeadsJob::dispatch($m)))->hourlyAt(20)->name('email-leads');
 Artisan::command('outreach:scout', function (ProspectScout $scout) {
     $this->info(json_encode($scout->run()));
 })->purpose('Run the outreach agent now');
