@@ -27,16 +27,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Fiscal Year
-    |--------------------------------------------------------------------------
-    | The month the fiscal year starts (1 = January, 7 = July, etc.)
-    | Used by AccountingPeriod::createFiscalYear() and the Balance Sheet
-    | service when computing year-to-date figures.
-    */
-    'fiscal_year_start_month' => env('ACCOUNTING_FY_START_MONTH', 1),
-
-    /*
-    |--------------------------------------------------------------------------
     | Default Accounts
     |--------------------------------------------------------------------------
     | Account codes used as fallbacks when no specific account is mapped.

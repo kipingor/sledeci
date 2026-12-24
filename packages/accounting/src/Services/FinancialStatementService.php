@@ -2,6 +2,7 @@
 
 namespace Sledeci\Accounting\Services;
 
+use App\Models\CompanySetting;
 use Sledeci\Accounting\Models\AccountingPeriod;
 use Sledeci\Accounting\Models\ChartOfAccount;
 use Sledeci\Accounting\Models\JournalEntry;
@@ -47,11 +48,11 @@ class FinancialStatementService
             ->where('je.status', 'posted')
             ->whereDate('je.entry_date', '<=', $asOf->toDateString())
             ->select([
-                'a.id', 'a.code', 'a.name', 'a.type', 'a.normal_balance', 'a.sort_order',
+                'a.id', 'a.code', 'a.name', 'a.type', 'a.sub_type', 'a.normal_balance', 'a.sort_order',
                 DB::raw('SUM(CASE WHEN l.type = "debit"  THEN l.amount ELSE 0 END) as total_debits'),
                 DB::raw('SUM(CASE WHEN l.type = "credit" THEN l.amount ELSE 0 END) as total_credits'),
             ])
-            ->groupBy('a.id', 'a.code', 'a.name', 'a.type', 'a.normal_balance', 'a.sort_order')
+            ->groupBy('a.id', 'a.code', 'a.name', 'a.type', 'a.sub_type', 'a.normal_balance', 'a.sort_order')
             ->orderBy('a.sort_order')
             ->orderBy('a.code')
             ->get()
@@ -65,6 +66,7 @@ class FinancialStatementService
                     'code'           => $row->code,
                     'name'           => $row->name,
                     'type'           => $row->type,
+                    'sub_type'       => $row->sub_type,
                     'normal_balance' => $row->normal_balance,
                     'debit'          => round((float) $row->total_debits, 2),
                     'credit'         => round((float) $row->total_credits, 2),
@@ -156,24 +158,29 @@ class FinancialStatementService
         $trial = $this->trialBalance($asOf, true);
         $accts = collect($trial['accounts'])->keyBy('code');
 
-        $currentAssets    = $this->getBSSection($accts, 'asset', ['cash','bank','accounts_receivable','inventory','prepaid','other_current_asset'], $asOf);
-        $nonCurrentAssets = $this->getBSSection($accts, 'asset', ['fixed_asset','accumulated_depreciation','intangible','other_non_current_asset'], $asOf);
+        $current = [
+            'asset'     => ['cash', 'bank', 'accounts_receivable', 'inventory', 'prepaid', 'other_current_asset'],
+            'liability' => ['accounts_payable', 'accrued_liability', 'deferred_revenue', 'tax_payable', 'short_term_debt'],
+        ];
+
+        // Anything not listed as current is non-current, so no account can drop out of the report.
+        $currentAssets    = $this->getBSSection($accts->whereIn('sub_type', $current['asset']), 'asset');
+        $nonCurrentAssets = $this->getBSSection($accts->whereNotIn('sub_type', $current['asset']), 'asset');
 
         $totalAssets = $currentAssets['total'] + $nonCurrentAssets['total'];
 
-        $currentLiabilities    = $this->getBSSection($accts, 'liability', ['accounts_payable','accrued_liability','deferred_revenue','tax_payable','short_term_debt'], $asOf);
-        $nonCurrentLiabilities = $this->getBSSection($accts, 'liability', ['long_term_debt','other_liability'], $asOf);
+        $currentLiabilities    = $this->getBSSection($accts->whereIn('sub_type', $current['liability']), 'liability');
+        $nonCurrentLiabilities = $this->getBSSection($accts->whereNotIn('sub_type', $current['liability']), 'liability');
 
         $totalLiabilities = $currentLiabilities['total'] + $nonCurrentLiabilities['total'];
 
-        $equity = $this->getBSSection($accts, 'equity', ['share_capital','retained_earnings','current_earnings','other_equity'], $asOf);
+        $equity = $this->getBSSection($accts, 'equity');
 
-        // P&L for the current fiscal year flows into equity as current earnings
-        $currentFY       = $this->getCurrentFYDateRange($asOf);
-        $plData          = $this->profitAndLoss($currentFY['from'], $currentFY['to']);
-        $currentEarnings = $plData['net_profit'];
+        // Profit not yet moved to retained earnings by a year-end close: this year's, and any earlier year left open.
+        $priorEarnings   = $this->unclosedProfit(CompanySetting::current()->fiscalYearStart($asOf)->subDay());
+        $currentEarnings = $this->unclosedProfit($asOf) - $priorEarnings;
 
-        $totalEquity = $equity['total'] + $currentEarnings;
+        $totalEquity = $equity['total'] + $priorEarnings + $currentEarnings;
 
         return [
             'as_of'                    => $asOf->toDateString(),
@@ -184,6 +191,7 @@ class FinancialStatementService
             'non_current_liabilities'  => $nonCurrentLiabilities,
             'total_liabilities'        => round($totalLiabilities, 2),
             'equity'                   => $equity,
+            'prior_year_earnings'      => round($priorEarnings, 2),
             'current_year_earnings'    => round($currentEarnings, 2),
             'total_equity'             => round($totalEquity, 2),
             'total_liabilities_equity' => round($totalLiabilities + $totalEquity, 2),
@@ -253,6 +261,34 @@ class FinancialStatementService
         ];
     }
 
+    // ── Year-end close ─────────────────────────────────────────────────────────
+
+    /**
+     * Net balance of each P&L account up to a date (credit minus debit), after any closing entries.
+     *
+     * @return Collection<int, float> keyed by account id, zeroes left out
+     */
+    public function unclosedBalances(Carbon $asOf): Collection
+    {
+        return DB::table('journal_entry_lines as l')
+            ->join('journal_entries as je', 'je.id', '=', 'l.journal_entry_id')
+            ->join('chart_of_accounts as a', 'a.id', '=', 'l.account_id')
+            ->where('je.status', 'posted')
+            ->whereDate('je.entry_date', '<=', $asOf->toDateString())
+            ->whereNotIn('a.type', ['asset', 'liability', 'equity'])
+            ->groupBy('a.id')
+            ->orderBy('a.id')
+            ->selectRaw("a.id, SUM(CASE WHEN l.type = 'credit' THEN l.amount ELSE -l.amount END) as net")
+            ->pluck('net', 'id')
+            ->map(fn ($net) => round((float) $net, 4))
+            ->filter();
+    }
+
+    public function unclosedProfit(Carbon $asOf): float
+    {
+        return round($this->unclosedBalances($asOf)->sum(), 4);
+    }
+
     // ── Private helpers ────────────────────────────────────────────────────────
 
     private function getPLBalances(Carbon $from, Carbon $to): Collection
@@ -263,6 +299,8 @@ class FinancialStatementService
             ->where('je.status', 'posted')
             ->whereDate('je.entry_date', '>=', $from->toDateString())
             ->whereDate('je.entry_date', '<=', $to->toDateString())
+            // A year-end closing entry empties these accounts; it is not a loss.
+            ->where(fn ($q) => $q->whereNull('je.source_type')->orWhere('je.source_type', '!=', AccountingPeriod::class))
             ->whereIn('a.type', ['revenue', 'expense', 'cogs', 'other_income', 'other_expense'])
             ->select([
                 'a.id', 'a.code', 'a.name', 'a.type', 'a.sub_type', 'a.normal_balance', 'a.sort_order',
@@ -303,12 +341,17 @@ class FinancialStatementService
         ])->values()->toArray();
     }
 
-    private function getBSSection(Collection $accts, string $type, array $subTypes, Carbon $asOf): array
+    private function getBSSection(Collection $accts, string $type): array
     {
+        $side  = $type === 'asset' ? 'debit' : 'credit';
         $items = $accts->where('type', $type)
-            ->whereIn('sub_type', $subTypes)
             ->filter(fn ($a) => abs($a['balance']) >= 0.005)
-            ->map(fn ($a) => ['code' => $a['code'], 'name' => $a['name'], 'balance' => $a['balance']])
+            ->map(fn ($a) => [
+                'code' => $a['code'],
+                'name' => $a['name'],
+                // Contra accounts (e.g. accumulated depreciation) reduce their section.
+                'balance' => $a['normal_balance'] === $side ? $a['balance'] : -$a['balance'],
+            ])
             ->values();
 
         return [
@@ -340,14 +383,5 @@ class FinancialStatementService
             ->whereIn('a.code', $codes)
             ->where('l.type', 'debit')
             ->sum('l.amount');
-    }
-
-    private function getCurrentFYDateRange(Carbon $asOf): array
-    {
-        // Assumes calendar year fiscal year — adjust for non-calendar FY if needed
-        return [
-            'from' => Carbon::create($asOf->year, 1, 1)->startOfDay(),
-            'to'   => $asOf->copy()->endOfDay(),
-        ];
     }
 }

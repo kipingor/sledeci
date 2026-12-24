@@ -125,6 +125,8 @@ class JournalEntry extends Model
             $errors[] = 'No accounting period assigned.';
         } elseif ($this->period->isClosed()) {
             $errors[] = "Period '{$this->period->name}' is closed.";
+        } elseif (AccountingPeriod::isDateClosed($this->entry_date)) {
+            $errors[] = "{$this->entry_date->toDateString()} is in a period that is closed.";
         }
 
         return $errors;

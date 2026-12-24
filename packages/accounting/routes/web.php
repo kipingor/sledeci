@@ -66,6 +66,8 @@ Route::prefix('accounting/chart')->name('chart-of-accounts.')->group(function ()
 Route::prefix('accounting/periods')->name('accounting-periods.')->group(function () {
     Route::get('/', [FinancialReportsController::class, 'periods'])->name('index');
     Route::post('/', [FinancialReportsController::class, 'createPeriods'])->name('create');
+    Route::post('/close-year', [FinancialReportsController::class, 'closeYear'])->name('close-year');
+    Route::post('/reopen-year', [FinancialReportsController::class, 'reopenYear'])->name('reopen-year');
     Route::post('/{period}/close', [FinancialReportsController::class, 'closePeriod'])->name('close');
 });
 

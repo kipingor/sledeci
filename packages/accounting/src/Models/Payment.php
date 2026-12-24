@@ -81,6 +81,12 @@ class Payment extends Model
     }
 
 /** Not in the ledger yet, and should be. */
+    /** Not in the ledger yet, including those waiting for their invoice; a draft invoice's payments don't count. */
+    public function scopeAwaitingLedger(Builder $query): void
+    {
+        $query->where('posting_status', 'unposted')->whereDoesntHave('invoice', fn (Builder $invoice) => $invoice->where('status', 'draft'));
+    }
+
     public function scopeReadyForLedger(Builder $query): void
     {
         // A payment settles its invoice's receivable, so it waits until the invoice is posted.

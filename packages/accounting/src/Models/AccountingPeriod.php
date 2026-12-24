@@ -1,5 +1,7 @@
 <?php
 namespace Sledeci\Accounting\Models;
+use App\Models\CompanySetting;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,7 +31,7 @@ class AccountingPeriod extends Model
     public function isLocked(): bool { return $this->status === 'locked'; }
 
     /** Get or create the period for a given date. */
-    public static function forDate(\Carbon\Carbon $date): ?self
+    public static function forDate(CarbonInterface $date): ?self
     {
         return static::where('starts_on', '<=', $date->toDateString())
             ->where('ends_on', '>=', $date->toDateString())
@@ -37,20 +39,44 @@ class AccountingPeriod extends Model
             ->first();
     }
 
-    /** Create monthly periods for a fiscal year. */
-    public static function createFiscalYear(int $year, int $startMonth = 1): void
+    /** The last year that was closed. A row of type "year" exists only while that year is closed. */
+    public static function lastClosedYear(): ?self
     {
+        return static::where('type', 'year')->where('status', 'closed')->orderByDesc('ends_on')->first();
+    }
+
+    /** No entry may be dated in a closed month, or in or before a closed year. */
+    public static function isDateClosed(CarbonInterface $date): bool
+    {
+        return static::forDate($date)?->isClosed()
+            || static::lastClosedYear()?->ends_on->gte($date->copy()->startOfDay());
+    }
+
+    /** Create the monthly periods of the financial year that contains the date, named after the year it ends in. */
+    public static function createFiscalYear(CarbonInterface $date): void
+    {
+        $first = CompanySetting::current()->fiscalYearStart($date);
+        $year = $first->copy()->addMonths(11)->year;
+
         for ($m = 0; $m < 12; $m++) {
-            $start = \Carbon\Carbon::create($year, $startMonth, 1)->addMonths($m)->startOfMonth();
-            $end   = $start->copy()->endOfMonth();
-            $fy    = $start->month >= $startMonth ? $year : $year + 1;
+            $start = $first->copy()->addMonths($m);
+            if (static::forDate($start)) {
+                continue;
+            }
+
+            // Months made before the year start was changed may hold this number.
+            $number = $m + 1;
+            while (static::where(['fiscal_year' => $year, 'period_number' => $number, 'type' => 'month'])
+                ->whereDate('starts_on', '!=', $start)->exists()) {
+                $number += 12;
+            }
 
             static::firstOrCreate(
-                ['fiscal_year' => $fy, 'period_number' => $m + 1, 'type' => 'month'],
+                ['fiscal_year' => $year, 'period_number' => $number, 'type' => 'month'],
                 [
                     'name'       => $start->format('M Y'),
                     'starts_on'  => $start,
-                    'ends_on'    => $end,
+                    'ends_on'    => $start->copy()->endOfMonth(),
                     'status'     => 'open',
                 ]
             );

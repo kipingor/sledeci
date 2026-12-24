@@ -8,7 +8,8 @@ namespace Sledeci\Core\Contracts;
  */
 interface PendingLedgerEntries
 {
-    public function pendingCount(): int;
+    /** All of them, or only those that belong in months up to the given date. */
+    public function pendingCount(?\DateTimeInterface $upTo = null): int;
 
     /** @return array{posted: int, errors: list<string>} */
     public function postPending(): array;

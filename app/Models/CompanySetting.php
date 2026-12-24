@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -211,6 +212,15 @@ class CompanySetting extends Model
     public function vatRate(?float $requested = null): float
     {
         return $this->vat_registered ? $requested ?? (float) $this->default_vat_rate : 0.0;
+    }
+
+    /** First day of the financial year that contains the date (fiscal_year_start is MM-01). */
+    public function fiscalYearStart(\DateTimeInterface $date): Carbon
+    {
+        $date = Carbon::instance($date)->startOfDay();
+        $start = Carbon::create($date->year, (int) substr($this->fiscal_year_start ?: '01-01', 0, 2), 1);
+
+        return $start->gt($date) ? $start->subYear() : $start;
     }
 
     /**

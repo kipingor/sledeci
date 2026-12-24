@@ -44,6 +44,7 @@ interface CompanySettings {
     etims_auto_submit: boolean;
     etims_invoice_prefix: string;
     default_currency: string;
+    fiscal_year_start: string | null;
     maker_checker_enabled: boolean;
     maker_checker_tenders: boolean;
     maker_checker_rfp: boolean;
@@ -221,6 +222,13 @@ export default function CompanySettings({ settings, branding }: Props) {
                                         <select value={form.default_currency} onChange={e => set('default_currency', e.target.value)}
                                             className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm">
                                             {['KES','USD','EUR','GBP','UGX','TZS'].map(c => <option key={c} value={c}>{c}</option>)}
+                                        </select>
+                                    </Field>
+                                    <Field label="Financial Year Starts In" error={errors.fiscal_year_start}>
+                                        <select value={form.fiscal_year_start ?? '01-01'} onChange={e => set('fiscal_year_start', e.target.value)}
+                                            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm">
+                                            {['January','February','March','April','May','June','July','August','September','October','November','December']
+                                                .map((m, i) => <option key={m} value={`${String(i + 1).padStart(2, '0')}-01`}>{m}</option>)}
                                         </select>
                                     </Field>
                                     <Field label="Address" error={errors.company_address} className="col-span-2">

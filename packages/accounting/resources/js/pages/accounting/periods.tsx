@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,14 +29,85 @@ interface Period {
     is_adjustment_period: boolean;
 }
 
-export default function AccountingPeriods({ periods }: { periods: Period[] }) {
+interface NextYear {
+    starts_on: string; ends_on: string; has_ended: boolean;
+    profit: number; drafts: number; not_in_ledger: number;
+}
+interface LastYear { name: string; ends_on: string; entry_id: number | null }
+
+const fmtMoney = (n: number) =>
+    new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+const fmtD = (d: string) => format(new Date(d), 'MMM d, yyyy');
+
+function YearEnd({ next, last }: { next: NextYear | null; last: LastYear | null }) {
+    const [busy, setBusy] = useState(false);
+
+    function send(path: string, ends_on: string, question: string) {
+        if (!confirm(question)) return;
+        router.post(`/accounting/periods/${path}`, { ends_on }, {
+            preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false),
+        });
+    }
+
+    if (!next && !last) return null;
+
+    return (
+        <section aria-labelledby="year-end" className="bg-card border border-border rounded-lg divide-y divide-border">
+            <h2 id="year-end" className="px-4 py-3 text-sm font-semibold">Year-end close</h2>
+            {next && (
+                <div className="px-4 py-3 flex items-start justify-between gap-4 flex-wrap">
+                    <div className="text-sm space-y-1">
+                        <p className="font-medium">{fmtD(next.starts_on)} to {fmtD(next.ends_on)}</p>
+                        <p className="text-muted-foreground">
+                            {next.profit < 0 ? 'Loss' : 'Profit'} {next.has_ended ? 'to carry forward' : 'so far'}: <span className="tabular-nums">{fmtMoney(Math.abs(next.profit))}</span>
+                        </p>
+                        {!next.has_ended && <p className="text-muted-foreground">You can close this year after it ends.</p>}
+                        {next.has_ended && next.drafts > 0 && (
+                            <p className="text-red-700">
+                                {next.drafts} draft journal {next.drafts === 1 ? 'entry is' : 'entries are'} dated in this year. Post or delete first.
+                            </p>
+                        )}
+                        {next.has_ended && next.not_in_ledger > 0 && (
+                            <p className="text-amber-700">
+                                {next.not_in_ledger} {next.not_in_ledger === 1 ? 'record from this year is' : 'records from this year are'} not in the ledger and would be left out.{' '}
+                                <Link href="/accounting/journal" className="underline">Post them first</Link>
+                            </p>
+                        )}
+                    </div>
+                    {next.has_ended && (
+                        <Button size="sm" disabled={busy || next.drafts > 0}
+                            onClick={() => send('close-year', next.ends_on,
+                                `Close the year ending ${fmtD(next.ends_on)}? Its ${next.profit < 0 ? 'loss' : 'profit'} of ${fmtMoney(Math.abs(next.profit))} moves to Retained Earnings and no more entries can be dated in it.`
+                                + (next.not_in_ledger ? ` ${next.not_in_ledger} record(s) not in the ledger will be left out.` : ''))}>
+                            Close year
+                        </Button>
+                    )}
+                </div>
+            )}
+            {last && (
+                <div className="px-4 py-3 flex items-center justify-between gap-4 flex-wrap">
+                    <p className="text-sm">
+                        {last.name} is closed.{' '}
+                        {last.entry_id && <Link href={`/accounting/journal/${last.entry_id}`} className="underline">View closing entry</Link>}
+                    </p>
+                    <Button size="sm" variant="outline" disabled={busy}
+                        onClick={() => send('reopen-year', last.ends_on,
+                            `Reopen ${last.name}? The closing entry is reversed and all its months open again, except locked ones.`)}>
+                        Reopen year
+                    </Button>
+                </div>
+            )}
+        </section>
+    );
+}
+
+export default function AccountingPeriods({ periods, next_year, last_year }: {
+    periods: Period[]; next_year: NextYear | null; last_year: LastYear | null;
+}) {
     const [showCreate, setShowCreate] = useState(false);
     const { data, setData, post, processing, reset } = useForm({
         fiscal_year: new Date().getFullYear().toString(),
-        start_month: '1',
     });
-
-    const fmtD = (d: string) => format(new Date(d), 'MMM d, yyyy');
 
     function closePeriod(id: number, lock: boolean) {
         const action = lock ? 'Lock' : 'Close';
@@ -85,24 +156,21 @@ export default function AccountingPeriods({ periods }: { periods: Period[] }) {
                                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Fiscal Year *</Label>
                                 <Input type="number" value={data.fiscal_year} onChange={e => setData('fiscal_year', e.target.value)} className="h-8 text-sm w-28" />
                             </div>
-                            <div className="space-y-1">
-                                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Start Month *</Label>
-                                <select className="h-8 rounded-md border border-input bg-background px-3 text-xs"
-                                    value={data.start_month} onChange={e => setData('start_month', e.target.value)}>
-                                    {['January','February','March','April','May','June','July','August','September','October','November','December']
-                                        .map((m, i) => <option key={i + 1} value={i + 1}>{m}</option>)}
-                                </select>
-                            </div>
                             <Button size="sm" onClick={() => post('/accounting/periods', { onSuccess: () => { reset(); setShowCreate(false); } })} disabled={processing}>
                                 Create 12 Periods
                             </Button>
                             <Button size="sm" variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
                         </div>
+                        <p className="text-xs text-muted-foreground mt-2">
+                            Use the year it ends in. The first month is set under Company settings.
+                        </p>
                     </div>
                 )}
 
                 {/* Content */}
                 <div className="flex-1 overflow-auto bg-background p-6 space-y-6">
+                    <YearEnd next={next_year} last={last_year} />
+
                     {periods.length === 0 && (
                         <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
                             <Calendar className="h-10 w-10 mb-3 opacity-20" />
@@ -126,7 +194,7 @@ export default function AccountingPeriods({ periods }: { periods: Period[] }) {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border/50">
-                                        {byYear[year].sort((a, b) => a.period_number - b.period_number).map(p => (
+                                        {byYear[year].sort((a, b) => a.starts_on.localeCompare(b.starts_on)).map(p => (
                                             <tr key={p.id} className={cn('transition-colors', p.status === 'locked' ? 'opacity-60' : 'hover:bg-muted/20')}>
                                                 <td className="px-4 py-2.5 font-medium text-sm">
                                                     {p.name}

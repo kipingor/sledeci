@@ -80,7 +80,7 @@ class CompanySettingsController extends Controller
 
             // Financial
             'default_currency'  => 'nullable|string|size:3',
-            'fiscal_year_start' => 'nullable|string|regex:/^\d{2}-\d{2}$/',
+            'fiscal_year_start' => ['nullable', 'string', 'regex:/^(0[1-9]|1[0-2])-01$/'],
  
             // Maker-checker
             'maker_checker_enabled'         => 'boolean',
