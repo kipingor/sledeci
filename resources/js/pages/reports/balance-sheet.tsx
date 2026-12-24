@@ -16,7 +16,7 @@ interface BSData {
     as_of: string;
     current_assets: BSSection;          non_current_assets: BSSection;       total_assets: number;
     current_liabilities: BSSection;     non_current_liabilities: BSSection;  total_liabilities: number;
-    equity: BSSection;                  current_year_earnings: number;       total_equity: number;
+    equity: BSSection;                  prior_year_earnings: number;         current_year_earnings: number;       total_equity: number;
     total_liabilities_equity: number;   is_balanced: boolean;
 }
 
@@ -120,6 +120,12 @@ export function BalanceSheet({ data, as_of }: { data: BSData; as_of: string }) {
                                             <span className="tabular-nums">{fmt(i.balance)}</span>
                                         </div>
                                     ))}
+                                    {Math.abs(data.prior_year_earnings) >= 0.005 && (
+                                        <div className="flex justify-between py-1 text-sm px-2">
+                                            <span className="text-muted-foreground">Earlier Years&apos; Earnings (not closed yet)</span>
+                                            <span className="tabular-nums">{fmt(data.prior_year_earnings)}</span>
+                                        </div>
+                                    )}
                                     <div className="flex justify-between py-1 text-sm px-2">
                                         <span className="text-muted-foreground">Current Year Earnings</span>
                                         <span className={cn('tabular-nums', data.current_year_earnings >= 0 ? 'text-emerald-600' : 'text-red-600')}>

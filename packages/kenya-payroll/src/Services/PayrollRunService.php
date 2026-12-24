@@ -158,9 +158,13 @@ class PayrollRunService implements PendingLedgerEntries
         }
     }
 
-    public function pendingCount(): int
+    public function pendingCount(?\DateTimeInterface $upTo = null): int
     {
-        return $this->ledger ? PayrollRun::awaitingLedger()->count() : 0;
+        return $this->ledger
+            ? PayrollRun::awaitingLedger()
+                ->when($upTo, fn ($q) => $q->whereRaw('year * 100 + month <= ?', [(int) $upTo->format('Ym')]))
+                ->count()
+            : 0;
     }
 
     public function postPending(): array

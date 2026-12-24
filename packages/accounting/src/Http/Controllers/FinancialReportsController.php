@@ -2,11 +2,17 @@
 
 namespace Sledeci\Accounting\Http\Controllers;
 
+use App\Models\CompanySetting;
+use Sledeci\Core\Contracts\PendingLedgerEntries;
 use Sledeci\Core\Http\Controller;
 use Sledeci\Accounting\Models\AccountingPeriod;
 use Sledeci\Accounting\Models\ExchangeRate;
+use Sledeci\Accounting\Models\Expense;
+use Sledeci\Accounting\Models\Invoice;
 use Sledeci\Accounting\Models\JournalEntry;
+use Sledeci\Accounting\Models\Payment;
 use Sledeci\Accounting\Services\FinancialStatementService;
+use Sledeci\Accounting\Services\YearEndClose;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,8 +22,10 @@ use Inertia\Response;
 
 class FinancialReportsController extends Controller
 {
-    public function __construct(protected FinancialStatementService $fs)
-    {
+    public function __construct(
+        protected FinancialStatementService $fs,
+        private ?PendingLedgerEntries $payroll = null,
+    ) {
     }
 
     public function trialBalance(Request $request): Response
@@ -33,7 +41,7 @@ class FinancialReportsController extends Controller
 
     public function profitAndLoss(Request $request): Response
     {
-        $from = Carbon::parse($request->from ?? now()->startOfYear());
+        $from = Carbon::parse($request->from ?? CompanySetting::current()->fiscalYearStart(now()));
         $to   = Carbon::parse($request->to   ?? now());
 
         return Inertia::render('reports/profit-loss', [
@@ -56,7 +64,7 @@ class FinancialReportsController extends Controller
 
     public function cashFlows(Request $request): Response
     {
-        $from = Carbon::parse($request->from ?? now()->startOfYear());
+        $from = Carbon::parse($request->from ?? CompanySetting::current()->fiscalYearStart(now()));
         $to   = Carbon::parse($request->to   ?? now());
 
         return Inertia::render('reports/cash-flows', [
@@ -101,28 +109,60 @@ class FinancialReportsController extends Controller
         return back()->with('success', 'Exchange rate saved.');
     }
 
-    public function periods(): Response
+    public function periods(YearEndClose $yearEnd): Response
     {
+        [$start, $end] = $yearEnd->nextYear() ?? [null, null];
+        $last = AccountingPeriod::lastClosedYear();
+
         return Inertia::render('accounting/periods', [
-            'periods' => AccountingPeriod::orderByDesc('starts_on')->get(),
+            'periods'   => AccountingPeriod::where('type', 'month')->orderByDesc('starts_on')->get(),
+            'next_year' => $end ? [
+                'starts_on' => $start->toDateString(),
+                'ends_on'   => $end->toDateString(),
+                'has_ended' => $end->lt(today()),
+                'profit'    => $this->fs->unclosedProfit($end),
+                'drafts'    => $yearEnd->draftCount($end),
+                'not_in_ledger' => Invoice::readyForLedger()->whereDate('issue_date', '<=', $end)->count()
+                    + Payment::awaitingLedger()->whereDate('paid_at', '<=', $end)->count()
+                    + Expense::readyForLedger()->whereDate('incurred_at', '<=', $end)->count()
+                    + ($this->payroll?->pendingCount($end) ?? 0),
+            ] : null,
+            'last_year' => $last ? [
+                'name'     => $last->name,
+                'ends_on'  => $last->ends_on->toDateString(),
+                'entry_id' => $yearEnd->closingEntry($last)?->id,
+            ] : null,
         ]);
+    }
+
+    public function closeYear(Request $request, YearEndClose $yearEnd): RedirectResponse
+    {
+        $year = $yearEnd->close($request->validate(['ends_on' => 'required|date'])['ends_on']);
+
+        return back()->with('success', "{$year->name} is closed and its profit is in Retained Earnings.");
+    }
+
+    public function reopenYear(Request $request, YearEndClose $yearEnd): RedirectResponse
+    {
+        $year = $yearEnd->reopen($request->validate(['ends_on' => 'required|date'])['ends_on']);
+
+        return back()->with('success', "{$year->name} is open again. Close it once your changes are in.");
     }
 
     public function createPeriods(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'fiscal_year'  => 'required|integer|min:2020|max:2099',
-            'start_month'  => 'required|integer|min:1|max:12',
         ]);
 
-        AccountingPeriod::createFiscalYear($data['fiscal_year'], $data['start_month']);
+        AccountingPeriod::createFiscalYear(Carbon::create($data['fiscal_year'], 1, 1));
 
         return back()->with('success', "12 monthly periods created for fiscal year {$data['fiscal_year']}.");
     }
 
     public function closePeriod(Request $request, AccountingPeriod $period): RedirectResponse
     {
-        if ($period->isClosed()) {
+        if ($period->isLocked() || ($period->isClosed() && ! $request->lock)) {
             return back()->with('error', 'Period is already closed.');
         }
 
@@ -141,7 +181,7 @@ class FinancialReportsController extends Controller
 
     private function periodOptions(): array
     {
-        return AccountingPeriod::orderByDesc('starts_on')
+        return AccountingPeriod::where('type', 'month')->orderByDesc('starts_on')
             ->limit(24)
             ->get(['id', 'name', 'starts_on', 'ends_on', 'status'])
             ->toArray();

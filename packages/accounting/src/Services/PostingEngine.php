@@ -582,7 +582,7 @@ class PostingEngine
 
         if (!$period) {
             // Auto-create the period if it doesn't exist
-            AccountingPeriod::createFiscalYear($carbon->year);
+            AccountingPeriod::createFiscalYear($carbon);
             $period = AccountingPeriod::forDate($carbon);
         }
 

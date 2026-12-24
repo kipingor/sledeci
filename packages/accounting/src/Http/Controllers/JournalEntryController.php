@@ -42,12 +42,11 @@ class JournalEntryController extends Controller
             'filters'  => $request->only(['type', 'status', 'from', 'to']),
             'pending'  => [
                 'invoices' => Invoice::readyForLedger()->count(),
-                'payments' => Payment::where('posting_status', 'unposted')
-                    ->whereDoesntHave('invoice', fn ($q) => $q->where('status', 'draft'))->count(),
+                'payments' => Payment::awaitingLedger()->count(),
                 'expenses' => Expense::readyForLedger()->count(),
                 'payroll runs' => $this->payroll?->pendingCount() ?? 0,
             ],
-            'periods'  => AccountingPeriod::where('status', '!=', 'locked')->orderByDesc('starts_on')->get(['id', 'name', 'status']),
+            'periods'  => AccountingPeriod::where('type', 'month')->where('status', '!=', 'locked')->orderByDesc('starts_on')->get(['id', 'name', 'status']),
         ]);
     }
 
@@ -140,6 +139,11 @@ class JournalEntryController extends Controller
             'memo'          => 'required|string|max:255',
             'reversal_date' => 'nullable|date',
         ]);
+
+        // Undoing one by hand would drop last year's figures into whatever month it is dated.
+        if ($journalEntry->source_type === AccountingPeriod::class) {
+            return back()->with('error', 'This is a year-end entry. Reopen the year under Accounting > Periods instead.');
+        }
 
         try {
             $reversal = $this->engine->reverse(

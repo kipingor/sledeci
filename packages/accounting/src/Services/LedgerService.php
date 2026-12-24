@@ -117,12 +117,12 @@ class LedgerService implements LedgerPoster
         };
     }
 
-    /** Corrections to a closed month go into today's. */
+    /** Corrections to a closed month or year go into today's. */
     private function openDate(CarbonInterface $date): Carbon
     {
         $date = Carbon::parse($date);
 
-        return AccountingPeriod::forDate($date)?->isClosed() ? Carbon::now() : $date;
+        return AccountingPeriod::isDateClosed($date) ? Carbon::now() : $date;
     }
 
     private function orRefuse(callable $change): void
