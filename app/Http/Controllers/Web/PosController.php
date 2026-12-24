@@ -57,6 +57,7 @@ class PosController extends Controller
             'categories' => $categories,
             'openShift'  => $openShift,
             'currency'   => CompanySetting::current()->default_currency ?? 'KES',
+            'vat_rate'   => CompanySetting::current()->vatRate(),
         ]);
     }
 
@@ -144,9 +145,9 @@ class PosController extends Controller
             $subtotal = collect($data['items'])->sum(fn ($i) =>
                 ($i['quantity'] * $i['unit_price']) - ($i['discount'] ?? 0)
             );
-            $taxRate  = (float) ($data['tax_rate'] ?? 0);
-            $tax      = round($subtotal * $taxRate / 100, 2);
+            $taxRate  = CompanySetting::current()->vatRate($data['tax_rate'] ?? null);
             $discount = (float) ($data['discount'] ?? 0);
+            $tax      = round(max(0, $subtotal - $discount) * $taxRate / 100, 2);   // VAT is due on the discounted price
             $total    = round($subtotal + $tax - $discount, 2);
 
             $amountTendered = $data['amount_tendered'] ?? null;

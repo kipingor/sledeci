@@ -286,7 +286,7 @@ export default function CompanySettings({ settings, branding }: Props) {
                                     </Field>
                                 </div>
                                 <Toggle checked={form.vat_registered} onChange={v => set('vat_registered', v)}
-                                    label="VAT Registered" description="Enable VAT calculations on invoices" />
+                                    label="VAT Registered" description="Charge VAT on new invoices and point of sale receipts" />
                             </Section>
                         </div>
                     )}

@@ -287,7 +287,7 @@ table.lines tbody tr:last-child td { border-bottom: none; }
         @if((float)$invoice->tax > 0)
         <div class="totals-row">
             <div class="totals-label">
-                VAT ({{ $company['vat_registered'] ? $company['default_vat_rate'] . '%' : '' }})
+                VAT ({{ round($invoice->vatRate(), 1) }}%)
                 @if(!empty($company['vat_number'])) <span style="font-size:7pt;color:#9ca3af">{{ $company['vat_number'] }}</span>@endif
             </div>
             <div class="totals-value">{{ $invoice->currency }} {{ number_format((float)$invoice->tax, 2) }}</div>

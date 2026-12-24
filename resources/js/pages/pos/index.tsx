@@ -27,6 +27,7 @@ interface Props {
     categories: string[];
     openShift: Shift | null;
     currency: string;
+    vat_rate: number;
 }
 
 const fmt = (n: number, c = 'KES') =>
@@ -43,7 +44,7 @@ function postJson(url: string, data: Record<string, unknown> = {}) {
     }).then(r => r.json().then(json => ({ ok: r.ok, json })));
 }
 
-export default function PosIndex({ products, categories, openShift, currency }: Props) {
+export default function PosIndex({ products, categories, openShift, currency, vat_rate }: Props) {
     const [cart,     setCart]     = useState<CartLine[]>([]);
     const [search,   setSearch]   = useState('');
     const [category, setCategory] = useState('');
@@ -54,7 +55,6 @@ export default function PosIndex({ products, categories, openShift, currency }: 
     const [mpesaPhone, setMpesaPhone] = useState('');
     const [mpesaStatus, setMpesaStatus] = useState<string | null>(null);
     const [mpesaCode,  setMpesaCode]  = useState('');
-    const [taxRate,    setTaxRate]    = useState('16');
     const [processing, setProcessing] = useState(false);
     const [lastReceipt, setLastReceipt] = useState<string | null>(null);
 
@@ -108,7 +108,7 @@ export default function PosIndex({ products, categories, openShift, currency }: 
     }
 
     const subtotal = cart.reduce((s, l) => s + (l.quantity * l.product.unit_price) - l.discount, 0);
-    const tax      = subtotal * (parseFloat(taxRate) || 0) / 100;
+    const tax      = subtotal * vat_rate / 100;
     const total    = subtotal + tax;
     const tendered = parseFloat(amountTendered) || 0;
     const change   = Math.max(0, tendered - total);
@@ -132,7 +132,7 @@ export default function PosIndex({ products, categories, openShift, currency }: 
                 product_id: l.product.id, quantity: l.quantity,
                 unit_price: l.product.unit_price, discount: l.discount,
             })),
-            tax_rate: taxRate,
+            tax_rate: vat_rate,
             payment_channel: paymentChannel,
             amount_tendered: paymentChannel === 'cash' ? tendered : null,
             mobile_money_code: paymentChannel === 'mpesa' ? mpesaCode : null,
@@ -270,9 +270,11 @@ export default function PosIndex({ products, categories, openShift, currency }: 
                         <div className="flex justify-between text-xs text-muted-foreground">
                             <span>Subtotal</span><span>{fmt(subtotal, currency)}</span>
                         </div>
-                        <div className="flex justify-between text-xs text-muted-foreground">
-                            <span>VAT ({taxRate}%)</span><span>{fmt(tax, currency)}</span>
-                        </div>
+                        {vat_rate > 0 && (
+                            <div className="flex justify-between text-xs text-muted-foreground">
+                                <span>VAT ({vat_rate}%)</span><span>{fmt(tax, currency)}</span>
+                            </div>
+                        )}
                         <div className="flex justify-between text-base font-bold pt-1.5 border-t border-border">
                             <span>Total</span><span>{fmt(total, currency)}</span>
                         </div>
