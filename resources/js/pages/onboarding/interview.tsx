@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef } from 'react';
 
 import AiKeySetup from '@/components/onboarding/ai-key-setup';
+import { HomepageCard, type SavedHomepage } from '@/components/homepage-settings';
 import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
 import ModulesCard from '@/components/onboarding/modules-card';
 import { useBrandTheme } from '@/hooks/use-brand-theme';
@@ -14,13 +15,14 @@ type Props = {
     labels: Record<string, string>;
     ready: boolean;
     branding: Branding;
+    homepage: SavedHomepage;
     ai_available: boolean;
 };
 
 const inputClass =
     'w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
-export default function Interview({ messages, missing, labels, ready, branding, ai_available }: Props) {
+export default function Interview({ messages, missing, labels, ready, branding, homepage, ai_available }: Props) {
     useBrandTheme();
     const chat = useForm({ message: '' });
     const finishForm = useForm({ install_templates: true });
@@ -150,6 +152,7 @@ export default function Interview({ messages, missing, labels, ready, branding, 
                 )}
 
                 <BrandingCard branding={branding} />
+                <HomepageCard saved={homepage} />
                 <ModulesCard />
 
                 <section className="mt-8 rounded-md border border-border p-4">

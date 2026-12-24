@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Careers\StoreJobApplicationRequest;
 use App\Models\JobPosting;
+use App\Support\PublicSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -27,6 +28,7 @@ class CareersController extends Controller
             ->values();
 
         return Inertia::render('careers/index', [
+            'company' => PublicSite::company(),
             'jobs' => $jobs,
             'departments' => JobPosting::open()->whereNotNull('department')->distinct()->orderBy('department')->pluck('department'),
             'filters' => ['department' => $request->query('department')],
@@ -39,6 +41,7 @@ class CareersController extends Controller
         abort_unless($jobPosting->isOpen(), 404);
 
         return Inertia::render('careers/show', [
+            'company' => PublicSite::company(),
             'job' => $this->detail($jobPosting),
             'source' => $request->query('src') === 'linkedin' ? 'linkedin' : null,
             'jsonLd' => $this->jsonLd($jobPosting),
@@ -145,7 +148,7 @@ class CareersController extends Controller
             'datePosted' => $job->published_at?->toDateString(),
             'validThrough' => $job->closes_at?->endOfDay()->toIso8601String(),
             'employmentType' => $types[$job->employment_type] ?? 'OTHER',
-            'hiringOrganization' => ['@type' => 'Organization', 'name' => config('site.name'), 'sameAs' => url('/')],
+            'hiringOrganization' => ['@type' => 'Organization', 'name' => PublicSite::company()['name'] ?? config('site.name'), 'sameAs' => url('/')],
             'directApply' => true,
         ];
 

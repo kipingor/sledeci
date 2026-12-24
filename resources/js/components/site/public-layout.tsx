@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { Menu, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import type { SiteCompany } from '@/components/site/home-templates';
 import { useBrandTheme } from '@/hooks/use-brand-theme';
 import { Button } from '@/components/ui/button';
 import { useFlashToast } from '@/hooks/use-flash-toast';
@@ -21,14 +22,21 @@ function WebsiteTheme() {
  * Chrome shared by every public page: header, navigation and footer.
  * The authenticated app uses AppLayout instead.
  */
-export default function PublicLayout({ children, canRegister = true, siteName }: { children: ReactNode; canRegister?: boolean; siteName?: string }) {
-    const { auth, name: appName, brand } = usePage<SharedData & { brand?: { logo_url?: string | null; on_website?: boolean } }>().props;
-    const name = siteName ?? appName;
+export default function PublicLayout({ children, canRegister = true }: { children: ReactNode; canRegister?: boolean }) {
+    const {
+        auth,
+        name: appName,
+        brand,
+        company,
+    } = usePage<SharedData & { brand?: { logo_url?: string | null; on_website?: boolean }; company?: SiteCompany | null }>().props;
+    // Set when the site is about the company that installed Sledeci, not about Sledeci itself.
+    const name = company?.name ?? appName;
+    const solutionsLabel = company ? 'Services' : 'Solutions';
     const [open, setOpen] = useState(false);
     useFlashToast();
 
     const nav = [
-        { label: 'Solutions', href: solutions().url },
+        { label: solutionsLabel, href: solutions().url },
         { label: 'About', href: about().url },
         { label: 'Careers', href: careers.index().url },
         { label: 'Contact', href: contact().url },
@@ -43,7 +51,7 @@ export default function PublicLayout({ children, canRegister = true, siteName }:
                         {brand?.on_website && brand.logo_url ? (
                             <img src={brand.logo_url} alt="" className="h-8 w-auto max-w-32 object-contain" />
                         ) : (
-                            <AppLogoIcon className="h-7 w-7 fill-current text-primary" />
+                            !company && <AppLogoIcon className="h-7 w-7 fill-current text-primary" />
                         )}
                         <span className="text-lg tracking-tight">{name}</span>
                     </Link>
@@ -70,7 +78,7 @@ export default function PublicLayout({ children, canRegister = true, siteName }:
                                 <Button asChild variant="ghost" size="sm">
                                     <Link href={login().url}>Log in</Link>
                                 </Button>
-                                {canRegister && (
+                                {canRegister && !company && (
                                     <Button asChild size="sm">
                                         <Link href={register().url}>Get started</Link>
                                     </Button>
@@ -115,7 +123,7 @@ export default function PublicLayout({ children, canRegister = true, siteName }:
                     </p>
                     <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
                         <Link href={solutions().url} className="hover:text-foreground">
-                            Solutions
+                            {solutionsLabel}
                         </Link>
                         <Link href={careers.index().url} className="hover:text-foreground">
                             Careers
@@ -123,9 +131,11 @@ export default function PublicLayout({ children, canRegister = true, siteName }:
                         <Link href={contact().url} className="hover:text-foreground">
                             Contact
                         </Link>
-                        <Link href={terms().url} className="hover:text-foreground">
-                            Terms &amp; Conditions
-                        </Link>
+                        {!company && (
+                            <Link href={terms().url} className="hover:text-foreground">
+                                Terms &amp; Conditions
+                            </Link>
+                        )}
                     </nav>
                 </div>
             </footer>

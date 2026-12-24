@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Banknote, Boxes, Briefcase, Building2, Check, Landmark, LineChart, Users } from 'lucide-react';
+import { ServiceGrid, type SiteCompany } from '@/components/site/home-templates';
 import PublicLayout from '@/components/site/public-layout';
 import { Button } from '@/components/ui/button';
 import { contact, register } from '@/routes';
@@ -55,7 +56,38 @@ const solutions = [
     },
 ];
 
-export default function Solutions() {
+function CompanyServices({ company }: { company: SiteCompany }) {
+    return (
+        <PublicLayout>
+            <Head title="Services" />
+
+            <section className="border-b border-border bg-gradient-to-b from-primary/5 to-background">
+                <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
+                    <h1 className="text-4xl font-bold tracking-tight">Our services</h1>
+                    <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">What {company.name} can do for you.</p>
+                </div>
+            </section>
+
+            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+                <ServiceGrid services={company.services} />
+            </section>
+
+            <section className="border-t border-border bg-muted/30">
+                <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 py-14 text-center sm:px-6">
+                    <h2 className="text-2xl font-bold tracking-tight">Not sure what you need?</h2>
+                    <p className="text-muted-foreground">Tell us what you are working on and we will get back to you.</p>
+                    <Button asChild>
+                        <Link href={contact().url}>Talk to us</Link>
+                    </Button>
+                </div>
+            </section>
+        </PublicLayout>
+    );
+}
+
+export default function Solutions({ company }: { company?: SiteCompany | null }) {
+    if (company) return <CompanyServices company={company} />;
+
     return (
         <PublicLayout>
             <Head title="Solutions" />

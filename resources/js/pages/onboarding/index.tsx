@@ -1,6 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
+import { HomepageCard, type SavedHomepage } from '@/components/homepage-settings';
 import BrandingCard, { type Branding } from '@/components/onboarding/branding-card';
 import ModulesCard from '@/components/onboarding/modules-card';
 import { useBrandTheme } from '@/hooks/use-brand-theme';
@@ -45,7 +46,7 @@ const STEPS: Step[] = [
     {
         key: 'business',
         title: 'Your business',
-        intro: 'What you do, in your own words. Agents use this to describe you accurately.',
+        intro: 'What you do, in your own words. Agents use this to describe you accurately, and your public website is built from it.',
         fields: [
             { name: 'business_name', label: 'Business name', type: 'text', required: true },
             { name: 'description', label: 'What does your business do?', type: 'textarea', required: true },
@@ -59,8 +60,8 @@ const STEPS: Step[] = [
         intro: 'Who the prospecting agent should look for.',
         fields: [
             { name: 'ideal_client', label: 'Describe your ideal client', type: 'textarea', required: true, help: 'Size, type of organisation, the problem they have.' },
-            { name: 'target_industries', label: 'Industries to target', type: 'list', help: 'One per line.' },
-            { name: 'target_regions', label: 'Regions or towns to target', type: 'list', required: true, help: 'One per line. Include local areas if you want local businesses found.' },
+            { name: 'target_industries', label: 'Industries to target', type: 'list', help: 'One per line. Shown on your public website.' },
+            { name: 'target_regions', label: 'Regions or towns to target', type: 'list', required: true, help: 'One per line. Include local areas if you want local businesses found. Shown on your public website.' },
             { name: 'buying_signals', label: 'Signs a business needs your services', type: 'textarea', help: 'For example: outdated website, no online booking, manual spreadsheets.' },
         ],
     },
@@ -109,10 +110,12 @@ export default function Onboarding({
     profile,
     completed,
     branding,
+    homepage,
 }: {
     profile: Profile;
     completed: boolean;
     branding: Branding;
+    homepage: SavedHomepage;
 }) {
     useBrandTheme();
     const form = useForm<Profile>(profile);
@@ -240,6 +243,7 @@ export default function Onboarding({
                 )}
 
                 <BrandingCard branding={branding} />
+                <HomepageCard saved={homepage} />
                 <ModulesCard />
 
                 {errors.complete && <p className="mt-4 text-sm text-destructive">{errors.complete}</p>}

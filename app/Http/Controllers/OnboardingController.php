@@ -54,6 +54,7 @@ class OnboardingController extends Controller
                 'ready' => $missing === [],
                 'ai_available' => $this->aiAvailable(),
                 'branding' => app(BrandingService::class)->state(),
+                'homepage' => $this->homepage(),
             ]);
         }
 
@@ -61,7 +62,14 @@ class OnboardingController extends Controller
             'profile' => $this->present($profile),
             'completed' => $profile->isOnboarded(),
             'branding' => app(BrandingService::class)->state(),
+            'homepage' => $this->homepage(),
         ]);
+    }
+
+    /** Saved website template settings, for the picker on the onboarding page. */
+    private function homepage(): array
+    {
+        return CompanySetting::current()->only(['homepage_template', 'homepage_match_theme', 'homepage_headline', 'homepage_intro']);
     }
 
     /** One interview turn: save the owner's message, get the reply, store both. */

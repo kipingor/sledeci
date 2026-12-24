@@ -1,23 +1,28 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Briefcase, Info, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Briefcase, Check, Info, Mail, MapPin, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { about, contact } from '@/routes';
+import { about, contact, solutions } from '@/routes';
 import * as careers from '@/routes/careers';
 
-/** Company details the homepage templates show. Built by SiteController::home. */
-export type HomeCompany = {
+/** Company content for the public pages. Built by App\Support\PublicSite. */
+export type SiteCompany = {
     name: string;
     headline?: string | null;
     intro?: string | null;
+    description?: string | null;
+    services: string[];
+    differentiators?: string | null;
+    industries: string[];
+    regions: string[];
     email?: string | null;
     phone?: string | null;
     address?: string | null;
 };
 
-type Props = { company: HomeCompany; openRoles: number };
+type Props = { company: SiteCompany; openRoles: number };
 
-const headlineOf = (c: HomeCompany) => c.headline || `Welcome to ${c.name}`;
-const introOf = (c: HomeCompany) => c.intro || 'Tell visitors what you do, who you serve and why they should get in touch.';
+const headlineOf = (c: SiteCompany) => c.headline || `Welcome to ${c.name}`;
+const introOf = (c: SiteCompany) => c.intro || 'Tell visitors what you do, who you serve and why they should get in touch.';
 
 function useLogo() {
     return (usePage().props as { brand?: { logo_url?: string | null } }).brand?.logo_url ?? null;
@@ -43,7 +48,7 @@ function CallToAction({ inverted = false }: { inverted?: boolean }) {
     );
 }
 
-function ContactDetails({ company }: { company: HomeCompany }) {
+function ContactDetails({ company }: { company: SiteCompany }) {
     const rows = [
         { icon: Mail, value: company.email, href: company.email ? `mailto:${company.email}` : undefined },
         { icon: Phone, value: company.phone, href: company.phone ? `tel:${company.phone.replace(/\s+/g, '')}` : undefined },
@@ -67,6 +72,35 @@ function ContactDetails({ company }: { company: HomeCompany }) {
                 </li>
             ))}
         </ul>
+    );
+}
+
+export function ServiceGrid({ services }: { services: string[] }) {
+    return (
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((service) => (
+                <li key={service} className="flex items-start gap-3 rounded-xl border border-border bg-card p-5">
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+                    <span className="min-w-0 font-medium break-words">{service}</span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function ServicesPreview({ company }: { company: SiteCompany }) {
+    if (company.services.length === 0) return null;
+
+    return (
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <h2 className="text-2xl font-bold tracking-tight">What we do</h2>
+                <Link href={solutions().url} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                    All services <ArrowRight className="h-4 w-4" />
+                </Link>
+            </div>
+            <ServiceGrid services={company.services.slice(0, 6)} />
+        </section>
     );
 }
 
@@ -106,7 +140,9 @@ export function BusinessHome({ company, openRoles }: Props) {
                 </div>
             </section>
 
-            <section className="mx-auto grid max-w-6xl gap-5 px-4 py-16 sm:px-6 md:grid-cols-3">
+            <ServicesPreview company={company} />
+
+            <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-16 sm:px-6 md:grid-cols-3">
                 {links.map(({ icon: Icon, title, text, href }) => (
                     <Link key={title} href={href} className="group rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/50">
                         <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -137,8 +173,10 @@ export function SpotlightHome({ company, openRoles }: Props) {
                 </div>
             </section>
 
+            <ServicesPreview company={company} />
+
             {openRoles > 0 && (
-                <section className="border-b border-border">
+                <section className="border-y border-border">
                     <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
                         <p className="font-medium">
                             We are hiring: {openRoles} open {openRoles === 1 ? 'role' : 'roles'}
@@ -173,7 +211,7 @@ export function MinimalHome({ company }: Props) {
     );
 }
 
-function ContactBand({ company }: { company: HomeCompany }) {
+function ContactBand({ company }: { company: SiteCompany }) {
     return (
         <section className="border-t border-border bg-muted/30">
             <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-2 md:items-center">

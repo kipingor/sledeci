@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, Briefcase, Clock, Linkedin, MapPin } from 'lucide-react';
+import type { SiteCompany } from '@/components/site/home-templates';
 import PublicLayout from '@/components/site/public-layout';
 import { Button } from '@/components/ui/button';
 import { contact } from '@/routes';
@@ -19,20 +20,21 @@ interface Job {
 }
 
 interface Props {
+    company?: SiteCompany | null;
     jobs: Job[];
     departments: string[];
     filters: { department: string | null };
     linkedin: string | null;
 }
 
-export default function CareersIndex({ jobs, departments, filters, linkedin }: Props) {
+export default function CareersIndex({ company, jobs, departments, filters, linkedin }: Props) {
     return (
         <PublicLayout>
             <Head title="Careers" />
 
             <section className="border-b border-border bg-gradient-to-b from-primary/5 to-background">
                 <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-                    <h1 className="text-4xl font-bold tracking-tight">Build the future of business software</h1>
+                    <h1 className="text-4xl font-bold tracking-tight">{company ? `Careers at ${company.name}` : 'Build the future of business software'}</h1>
                     <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">Join a team that cares about getting the details right. Here is where we are hiring.</p>
                     {linkedin && (
                         <Button asChild variant="outline" size="sm" className="mt-5">

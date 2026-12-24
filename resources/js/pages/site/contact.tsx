@@ -1,6 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import { Linkedin, Mail, MapPin, Phone } from 'lucide-react';
 import type { FormEvent } from 'react';
+import type { SiteCompany } from '@/components/site/home-templates';
 import PublicLayout from '@/components/site/public-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import * as contactRoutes from '@/routes/contact';
 
 interface Props {
+    company?: SiteCompany | null;
     details: { email?: string | null; phone?: string | null; address?: string | null; linkedin?: string | null };
 }
 
@@ -21,7 +23,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
     );
 }
 
-export default function Contact({ details }: Props) {
+export default function Contact({ company, details }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -51,7 +53,7 @@ export default function Contact({ details }: Props) {
             <section className="mx-auto grid max-w-5xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-5">
                 <div className="md:col-span-2">
                     <h1 className="text-4xl font-bold tracking-tight">Contact us</h1>
-                    <p className="mt-3 text-muted-foreground">Questions, a demo request or a partnership idea? Send us a message and we will reply as soon as we can.</p>
+                    <p className="mt-3 text-muted-foreground">Questions, a {company ? 'quote' : 'demo'} request or a partnership idea? Send us a message and we will reply as soon as we can.</p>
                     <ul className="mt-6 space-y-4">
                         {rows.map(({ icon: Icon, label, href }) => (
                             <li key={String(label)} className="flex items-start gap-3 text-sm">

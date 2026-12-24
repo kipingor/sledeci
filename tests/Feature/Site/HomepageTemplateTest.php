@@ -18,10 +18,16 @@ function homepageAdmin(string $role = 'admin'): User
     return $user;
 }
 
-test('the homepage uses the default template until one is chosen', function () {
+test('the default template shows the standard Sledeci pages', function () {
+    CompanySetting::current()->update(['homepage_template' => 'default']);
+
     $this->get(route('home'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('welcome')->where('template', 'default'));
+        ->assertInertia(fn (Assert $page) => $page->component('welcome')->where('template', 'default')->where('company', null));
+
+    foreach (['about', 'solutions', 'contact', 'careers.index'] as $route) {
+        $this->get(route($route))->assertOk()->assertInertia(fn (Assert $page) => $page->where('company', null));
+    }
 });
 
 test('admins can choose a homepage template and visitors see it', function (string $role) {
@@ -76,4 +82,47 @@ test('admins can preview a template, other signed-in users go to the dashboard',
 
     $this->actingAs($user)->get(route('home', ['preview' => 'minimal']))->assertRedirect(route('web.dashboard'));
     $this->actingAs(homepageAdmin())->get(route('home'))->assertRedirect(route('web.dashboard'));
+});
+
+test('a company template fills every public page from the onboarding answers', function () {
+    CompanySetting::current()->update(['homepage_template' => 'business', 'company_email' => 'hello@autodev.test']);
+    BusinessProfile::current()->update([
+        'business_name' => 'Autodev',
+        'description' => 'We build websites and apps.',
+        'services' => ['Web design', 'Mobile apps'],
+        'target_regions' => ['Nairobi'],
+        'competitors' => ['Secret Rival'],
+        'ideal_client' => 'Secret target',
+    ]);
+
+    foreach (['home', 'about', 'solutions', 'contact', 'careers.index'] as $route) {
+        $this->get(route($route))
+            ->assertOk()
+            ->assertDontSee('Secret')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('company.name', 'Autodev')
+                ->where('company.intro', 'We build websites and apps.')
+                ->where('company.services', ['Web design', 'Mobile apps'])
+                ->where('company.regions', ['Nairobi']));
+    }
+
+    $this->get(route('contact'))->assertInertia(fn (Assert $page) => $page->where('details.email', 'hello@autodev.test'));
+});
+
+test('a company name typed in settings wins over the onboarding answer', function () {
+    CompanySetting::current()->update(['homepage_template' => 'minimal', 'company_name' => 'Autodev Africa']);
+    BusinessProfile::current()->update(['business_name' => 'Autodev']);
+
+    $this->get(route('about'))->assertInertia(fn (Assert $page) => $page->where('company.name', 'Autodev Africa'));
+});
+
+test('a new install starts on the business website once onboarding is finished', function () {
+    // The migrations ran on an empty database, like a new install.
+    expect(CompanySetting::current()->homepage_template)->toBe('business');
+
+    BusinessProfile::current()->forceFill(['onboarding_completed_at' => null])->save();
+    $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('template', 'default')->where('company', null));
+
+    BusinessProfile::current()->forceFill(['onboarding_completed_at' => now()])->save();
+    $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('template', 'business'));
 });
