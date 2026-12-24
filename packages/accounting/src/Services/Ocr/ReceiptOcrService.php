@@ -3,6 +3,7 @@
 namespace Sledeci\Accounting\Services\Ocr;
 
 use Sledeci\Accounting\Models\Expense;
+use Sledeci\Accounting\Services\LedgerService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -178,7 +179,7 @@ PROMPT;
         }
 
         if (! empty($updates)) {
-            $expense->update($updates);
+            app(LedgerService::class)->save($expense->fill($updates));
         }
     }
 

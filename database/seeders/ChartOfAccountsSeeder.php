@@ -83,6 +83,11 @@ class ChartOfAccountsSeeder extends Seeder
             ['code' => '3100', 'name' => 'Accounts Payable',          'type' => 'liability', 'sub_type' => 'accounts_payable',      'normal_balance' => 'credit', 'is_ap_account' => true, 'is_system' => true, 'sort_order' => 310],
             ['code' => '3200', 'name' => 'Accrued Liabilities',       'type' => 'liability', 'sub_type' => 'accrued_liability',     'normal_balance' => 'credit', 'sort_order' => 320],
             ['code' => '3210', 'name' => 'Accrued Salaries',          'type' => 'liability', 'sub_type' => 'accrued_liability',     'normal_balance' => 'credit', 'sort_order' => 321],
+            ['code' => '3220', 'name' => 'PAYE Payable', 'type' => 'liability', 'sub_type' => 'tax_payable', 'normal_balance' => 'credit', 'sort_order' => 322],
+            ['code' => '3230', 'name' => 'SHIF Payable', 'type' => 'liability', 'sub_type' => 'accrued_liability', 'normal_balance' => 'credit', 'sort_order' => 323],
+            ['code' => '3240', 'name' => 'NSSF Payable', 'type' => 'liability', 'sub_type' => 'accrued_liability', 'normal_balance' => 'credit', 'sort_order' => 324],
+            ['code' => '3250', 'name' => 'Housing Levy Payable', 'type' => 'liability', 'sub_type' => 'accrued_liability', 'normal_balance' => 'credit', 'sort_order' => 325],
+            ['code' => '3260', 'name' => 'Other Payroll Deductions Payable', 'type' => 'liability', 'sub_type' => 'accrued_liability', 'normal_balance' => 'credit', 'sort_order' => 326],
             ['code' => '3300', 'name' => 'Deferred Revenue',          'type' => 'liability', 'sub_type' => 'deferred_revenue',      'normal_balance' => 'credit', 'sort_order' => 330, 'description' => 'IFRS 15: performance obligations not yet satisfied'],
             ['code' => '3400', 'name' => 'VAT Payable (Output VAT)',  'type' => 'liability', 'sub_type' => 'tax_payable',           'normal_balance' => 'credit', 'is_tax_account' => true, 'sort_order' => 340],
             ['code' => '3410', 'name' => 'Withholding Tax Payable',   'type' => 'liability', 'sub_type' => 'tax_payable',           'normal_balance' => 'credit', 'is_tax_account' => true, 'sort_order' => 341],
@@ -165,7 +170,8 @@ class ChartOfAccountsSeeder extends Seeder
             ['2190', '2100'], ['2200', '2000'], ['2210', '2200'], ['2290', '2200'],
             ['2300', '2000'], ['2400', '2000'],
             // Current Liabilities children
-            ['3100', '3000'], ['3200', '3000'], ['3210', '3200'], ['3300', '3000'],
+            ['3100', '3000'], ['3200', '3000'], ['3210', '3200'], ['3220', '3200'], ['3230', '3200'],
+            ['3240', '3200'], ['3250', '3200'], ['3260', '3200'], ['3300', '3000'],
             ['3400', '3000'], ['3410', '3000'], ['3420', '3000'], ['3500', '3000'],
             ['3600', '3000'],
             // Non-current Liabilities children

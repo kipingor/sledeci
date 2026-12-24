@@ -6,9 +6,12 @@ use App\Models\CompanySetting;
 use Sledeci\KenyaPayroll\Models\Employee;
 use Sledeci\KenyaPayroll\Models\PayrollRun;
 use Sledeci\KenyaPayroll\Models\Payslip;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
+use Sledeci\Core\Contracts\LedgerPoster;
+use Sledeci\Core\Contracts\PendingLedgerEntries;
 
 /**
  * Orchestrates the lifecycle of a payroll run: creation, computation of
@@ -17,10 +20,12 @@ use RuntimeException;
  * Delegates the actual statutory math (PAYE, NSSF, SHIF, Housing Levy) to
  * KenyaPayrollService so this class only handles persistence and run state.
  */
-class PayrollRunService
+class PayrollRunService implements PendingLedgerEntries
 {
-    public function __construct(private readonly KenyaPayrollService $calculator)
-    {
+    public function __construct(
+        private readonly KenyaPayrollService $calculator,
+        private readonly ?LedgerPoster $ledger = null,
+    ) {
     }
 
     public function create(int $year, int $month, ?string $notes = null): PayrollRun
@@ -126,6 +131,7 @@ class PayrollRunService
         }
 
         $run->update(['status' => 'approved']);
+        rescue(fn () => $this->postToLedger($run));
     }
 
     public function markPaid(PayrollRun $run, string $paymentDate): void
@@ -145,5 +151,84 @@ class PayrollRunService
                 'paid_at' => now(),
             ]);
         });
+
+        // A run approved before automatic posting waits for "Post Pending" as a whole.
+        if ($run->journal_entry_id) {
+            rescue(fn () => $this->postToLedger($run));
+        }
+    }
+
+    public function pendingCount(): int
+    {
+        return $this->ledger ? PayrollRun::awaitingLedger()->count() : 0;
+    }
+
+    public function postPending(): array
+    {
+        $posted = 0;
+        $errors = [];
+
+        foreach ($this->ledger ? PayrollRun::awaitingLedger()->get() : [] as $run) {
+            try {
+                $this->postToLedger($run);
+                $posted++;
+            } catch (\Throwable $e) {
+                $errors[] = "Payroll {$run->reference}: {$e->getMessage()}";
+            }
+        }
+
+        return ['posted' => $posted, 'errors' => $errors];
+    }
+
+    /** Salary cost and what is owed at month end; then the bank payment once the run is marked paid. */
+    private function postToLedger(PayrollRun $run): void
+    {
+        if (! $this->ledger) {
+            return;
+        }
+
+        DB::transaction(function () use ($run) {
+            $locked = PayrollRun::awaitingLedger()->lockForUpdate()->find($run->id);
+            if (! $locked) {
+                return;
+            }
+
+            $label = "Payroll {$locked->periodLabel()}";
+            $net = (float) $locked->total_net;
+
+            if (! $locked->journal_entry_id) {
+                $gross = (float) $locked->total_gross;
+                $paye = (float) $locked->total_paye;
+                $shif = (float) $locked->total_nhif;
+                $nssf = (float) $locked->total_nssf;
+                $levy = (float) $locked->total_housing_levy;
+                $employerNssf = (float) $locked->total_employer_nssf;
+
+                $locked->update(['journal_entry_id' => $this->ledger->post(PayrollRun::class, $locked->id, [
+                    ['account' => '8100', 'debit' => $gross, 'memo' => 'Gross pay'],
+                    // The employer matches the housing levy; it is not on the payslip.
+                    ['account' => '8120', 'debit' => round($employerNssf + $levy, 2), 'memo' => 'Employer NSSF and housing levy'],
+                    ['account' => '3210', 'credit' => $net, 'memo' => 'Net pay owed to staff'],
+                    ['account' => '3220', 'credit' => $paye, 'memo' => 'PAYE'],
+                    ['account' => '3230', 'credit' => $shif, 'memo' => 'SHIF'],
+                    ['account' => '3240', 'credit' => round($nssf + $employerNssf, 2), 'memo' => 'NSSF, employee and employer'],
+                    ['account' => '3250', 'credit' => round($levy * 2, 2), 'memo' => 'Housing levy, employee and employer'],
+                    ['account' => '3260', 'credit' => round($gross - $paye - $shif - $nssf - $levy - $net, 2), 'memo' => 'HELB and other deductions'],
+                ], [
+                    'type' => 'accrual',
+                    'date' => Carbon::create($locked->year, $locked->month, 1)->endOfMonth(),
+                    'memo' => $label,
+                ])]);
+            }
+
+            if ($locked->status === 'paid' && ! $locked->payment_journal_entry_id) {
+                $locked->update(['payment_journal_entry_id' => $this->ledger->post(PayrollRun::class, $locked->id, [
+                    ['account' => '3210', 'debit' => $net, 'memo' => 'Net pay owed to staff'],
+                    ['account' => '1020', 'credit' => $net, 'memo' => 'Salaries paid'],
+                ], ['type' => 'payment', 'date' => $locked->payment_date, 'memo' => "{$label} — salaries paid"])]);
+            }
+        });
+
+        $run->refresh();
     }
 }

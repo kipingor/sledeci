@@ -6,6 +6,7 @@ use Sledeci\Core\Http\Controller;
 use Sledeci\Accounting\Models\Invoice;
 use Sledeci\Accounting\Models\Payment;
 use Sledeci\Accounting\Services\Forex\ForexService;
+use Sledeci\Accounting\Services\LedgerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -13,7 +14,7 @@ use Inertia\Response;
 
 class PaymentController extends Controller
 {
-    public function __construct(private ForexService $forex) {}
+    public function __construct(private ForexService $forex, private LedgerService $ledger) {}
 
     // ── Index ──────────────────────────────────────────────────────────────
 
@@ -144,6 +145,8 @@ class PaymentController extends Controller
                 $invoice->update(['status' => 'paid']);
             }
         });
+
+        $this->ledger->record($payment);
 
         return back()->with('success', "Payment linked to invoice {$invoice->number}.");
     }

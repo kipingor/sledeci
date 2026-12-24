@@ -2,6 +2,7 @@
 
 namespace Sledeci\KenyaPayroll;
 
+use Sledeci\Core\Contracts\PendingLedgerEntries;
 use Sledeci\Core\Modules\Module;
 use Sledeci\Core\Support\ModuleServiceProvider;
 use Sledeci\KenyaPayroll\Models\Employee;
@@ -12,6 +13,7 @@ use Sledeci\KenyaPayroll\Policies\EmployeePolicy;
 use Sledeci\KenyaPayroll\Policies\PayrollRunPolicy;
 use Sledeci\KenyaPayroll\Policies\PayslipDeductionPolicy;
 use Sledeci\KenyaPayroll\Policies\PayslipPolicy;
+use Sledeci\KenyaPayroll\Services\PayrollRunService;
 
 /**
  * Statutory rates (PAYE bands, SHIF, NSSF, Housing Levy, HELB) are still constants in
@@ -24,6 +26,7 @@ class KenyaPayrollServiceProvider extends ModuleServiceProvider
     {
         parent::register();
         $this->mergeConfigFrom($this->packagePath('config/kenya-payroll.php'), 'kenya-payroll');
+        $this->app->bind(PendingLedgerEntries::class, PayrollRunService::class);
     }
 
     protected function module(): Module

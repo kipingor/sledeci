@@ -4,10 +4,12 @@ namespace Sledeci\Accounting\Http\Controllers;
 
 use Sledeci\Core\Http\Controller;
 use Sledeci\Accounting\Models\Expense;
+use Sledeci\Accounting\Services\LedgerService;
 use Sledeci\Accounting\Services\Ocr\ReceiptOcrService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -25,7 +27,7 @@ use Inertia\Response;
  */
 class ExpenseController extends Controller
 {
-    public function __construct(private ReceiptOcrService $ocr) {}
+    public function __construct(private ReceiptOcrService $ocr, private LedgerService $ledger) {}
     
     public function index(Request $request): Response
     {
@@ -94,6 +96,7 @@ class ExpenseController extends Controller
         }
 
         $expense = Expense::create($data);
+        $this->ledger->record($expense);
 
         // Idempotent endpoints used by the offline queue expect JSON
         if ($idempotencyKey) {
@@ -138,24 +141,33 @@ class ExpenseController extends Controller
         $data['incurred_at'] = $data['date'];
         unset($data['date']);
 
+        $oldReceipt = null;
         if ($request->hasFile('receipt')) {
-            if ($expense->receipt_path) {
-                Storage::disk('private')->delete($expense->receipt_path);
-            }
+            $oldReceipt = $expense->receipt_path;
             $data['receipt_path'] = $request->file('receipt')->store('receipts/' . now()->format('Y/m'), 'private');
             $data['receipt_pending_upload'] = false;
         }
 
-        $expense->update($data);
+        $this->ledger->save($expense->fill($data));
+
+        if ($oldReceipt) {
+            Storage::disk('private')->delete($oldReceipt);
+        }
+
         return redirect()->route('web.expenses.index')->with('success', 'Expense updated.');
     }
 
     public function destroy(Expense $expense)
     {
+        DB::transaction(function () use ($expense) {
+            $this->ledger->withdraw($expense, 'expense deleted');
+            $expense->delete();
+        });
+
         if ($expense->receipt_path) {
             Storage::disk('private')->delete($expense->receipt_path);
         }
-        $expense->delete();
+
         return redirect()->route('web.expenses.index')->with('success', 'Expense deleted.');
     }
 

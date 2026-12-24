@@ -2,6 +2,7 @@
 
 namespace Sledeci\KenyaPayroll\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,7 +13,7 @@ class PayrollRun extends Model
         'created_by', 'year', 'month', 'reference', 'status',
         'total_gross', 'total_paye', 'total_nhif', 'total_nssf',
         'total_housing_levy', 'total_net', 'total_employer_nssf',
-        'payment_date', 'notes',
+        'payment_date', 'notes', 'journal_entry_id', 'payment_journal_entry_id',
     ];
 
     protected $casts = [
@@ -28,6 +29,14 @@ class PayrollRun extends Model
 
     public function creator(): BelongsTo { return $this->belongsTo(config('kenya-payroll.user_model'), 'created_by'); }
     public function payslips(): HasMany  { return $this->hasMany(Payslip::class); }
+
+    /** Approved or paid, but not fully in the ledger. */
+    public function scopeAwaitingLedger(Builder $query): void
+    {
+        $query->where('total_gross', '>', 0)->where(fn (Builder $q) => $q
+            ->where(fn (Builder $q) => $q->whereIn('status', ['approved', 'paid'])->whereNull('journal_entry_id'))
+            ->orWhere(fn (Builder $q) => $q->where('status', 'paid')->whereNull('payment_journal_entry_id')));
+    }
 
     public function periodLabel(): string
     {

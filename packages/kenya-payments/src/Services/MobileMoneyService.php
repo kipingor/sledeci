@@ -4,6 +4,7 @@ namespace Sledeci\KenyaPayments\Services;
 
 use Sledeci\Accounting\Models\Invoice;
 use Sledeci\Accounting\Models\Payment;
+use Sledeci\Accounting\Services\LedgerService;
 use App\Models\MessageLog;
 use Sledeci\KenyaPayments\Models\MobileMoneyRequest;
 use Illuminate\Support\Facades\DB;
@@ -464,6 +465,8 @@ class MobileMoneyService implements PaymentGateway
             if ($invoice->fresh()->amountDue() <= 0) {
                 $invoice->update(['status' => 'paid']);
             }
+
+            app(LedgerService::class)->record($payment);
 
             // Send payment receipt via SMS/WhatsApp
             dispatch(new \Sledeci\Accounting\Jobs\SendPaymentReceiptJob($payment));

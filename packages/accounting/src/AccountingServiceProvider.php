@@ -25,7 +25,9 @@ use Sledeci\Accounting\Policies\JournalEntryPolicy;
 use Sledeci\Accounting\Policies\PaymentPolicy;
 use Sledeci\Accounting\Policies\TaxCodePolicy;
 use Sledeci\Accounting\Services\EloquentClientFinancialSummary;
+use Sledeci\Accounting\Services\LedgerService;
 use Sledeci\Core\Contracts\ClientFinancialSummary;
+use Sledeci\Core\Contracts\LedgerPoster;
 use Sledeci\Core\Modules\Module;
 use Sledeci\Core\Support\ModuleServiceProvider;
 
@@ -40,6 +42,7 @@ class AccountingServiceProvider extends ModuleServiceProvider
         // Lets the Clients module show invoices and balances. bind() (not bindIf) so it
         // replaces core's empty fallback.
         $this->app->bind(ClientFinancialSummary::class, EloquentClientFinancialSummary::class);
+        $this->app->bind(LedgerPoster::class, LedgerService::class);
     }
 
     protected function module(): Module
