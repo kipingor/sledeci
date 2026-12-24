@@ -40,9 +40,7 @@ use Illuminate\Support\Facades\Log;
  *
  *   Dr  Expense Account (8xxx)          expense.amount less expense.vat
  *   Dr  VAT Receivable (1400)           expense.vat       [if claimable VAT was entered]
- *   Cr  Accounts Payable / Bank (3100)  expense.amount    [if unpaid]
- *   or
- *   Cr  Bank (1020)                     expense.amount    [if paid directly]
+ *   Cr  Bank (1020)                     expense.amount    [expenses are entered once paid]
  *
  * ── IAS 21 FOREIGN CURRENCY ─────────────────────────────────────────────────
  *
@@ -233,13 +231,7 @@ class PostingEngine
         $ar      = $this->requireAccount('1100', 'Accounts Receivable');
 
         // Determine bank/cash account
-        $bankAccountId = $payment->bank_account_id
-            ?? ChartOfAccount::where('is_bank_account', true)->value('id')
-            ?? ChartOfAccount::where('is_cash_account', true)->value('id');
-
-        if (!$bankAccountId) {
-            throw new \RuntimeException('No bank or cash account configured. Please set up your Chart of Accounts.');
-        }
+        $bankAccountId = $payment->bank_account_id ?? $this->defaultBankAccountId();
 
         return DB::transaction(function () use ($payment, $invoice, $paidAt, $period, $ar, $bankAccountId) {
             $this->lockUnposted($payment);
@@ -341,7 +333,7 @@ class PostingEngine
     /**
      * Post an expense.
      * Dr Expense Account (8xxx), and VAT Receivable for claimable VAT
-     * Cr Accounts Payable / Bank
+     * Cr Bank
      */
     public function postExpense(Expense $expense, ?Carbon $entryDate = null): JournalEntry
     {
@@ -356,8 +348,8 @@ class PostingEngine
         $expenseAccountId = $expense->expense_account_id
             ?? ChartOfAccount::where('code', '8900')->value('id'); // General & Admin fallback
 
-        $creditAccountId = ChartOfAccount::where('is_ap_account', true)->value('id')
-            ?? ChartOfAccount::where('code', '3100')->value('id');
+        // shortcut: expenses are entered once paid, so they leave the bank; add a paid/unpaid choice if bills get entered early.
+        $creditAccountId = $this->defaultBankAccountId();
 
         return DB::transaction(function () use ($expense, $date, $entryDate, $period, $expenseAccountId, $creditAccountId) {
             $this->lockUnposted($expense);
@@ -397,7 +389,7 @@ class PostingEngine
                     'account_id'       => $creditAccountId,
                     'type'             => 'credit',
                     'amount'           => $functionalAmount,
-                    'description'      => "AP — {$expense->vendor}",
+                    'description'      => trim("Paid {$expense->vendor}"),
                     'project_id'       => $expense->project_id,
                     'line_order'       => 2,
                 ],
@@ -607,6 +599,13 @@ class PostingEngine
         }
 
         return $period;
+    }
+
+    private function defaultBankAccountId(): int
+    {
+        return ChartOfAccount::where('is_bank_account', true)->value('id')
+            ?? ChartOfAccount::where('is_cash_account', true)->value('id')
+            ?? throw new \RuntimeException('No bank or cash account configured. Please set up your Chart of Accounts.');
     }
 
     private function requireAccount(string $code, string $label): ChartOfAccount

@@ -143,11 +143,11 @@ test('cancelling takes the invoice out of the ledger today', function () {
 test('expenses post, follow edits and leave when deleted', function () {
     $this->post('/expenses', expenseForm(500))->assertSessionHas('success');
     $expense = Expense::sole();
-    expect(ledger())->toEqual(['3100' => 500, '8900' => 500])
+    expect(ledger())->toEqual(['1020' => -500, '8900' => 500])
         ->and($expense->posting_status)->toBe('posted');
 
     $this->put("/expenses/{$expense->id}", expenseForm(700))->assertSessionHas('success');
-    expect(ledger())->toEqual(['3100' => 700, '8900' => 700]);
+    expect(ledger())->toEqual(['1020' => -700, '8900' => 700]);
 
     $this->delete("/expenses/{$expense->id}")->assertSessionHas('success');
     expect(ledger())->toBe([])->and(Expense::count())->toBe(0);
@@ -159,7 +159,7 @@ test('a receipt saved without an amount posts when the scan fills it in', functi
 
     $this->postJson('/expenses/'.Expense::sole()->id.'/ocr-apply', ['amount' => 250])->assertOk();
 
-    expect(ledger())->toEqual(['3100' => 250, '8900' => 250]);
+    expect(ledger())->toEqual(['1020' => -250, '8900' => 250]);
 });
 
 test('a posting failure never blocks new work, but does block a change that would leave the books wrong', function () {
@@ -174,7 +174,7 @@ test('a posting failure never blocks new work, but does block a change that woul
     $this->delete("/expenses/{$first->id}")->assertSessionHas('error');
 
     expect((float) $first->fresh()->amount)->toBe(500.0)
-        ->and(ledger())->toEqual(['3100' => 500, '8900' => 500]);
+        ->and(ledger())->toEqual(['1020' => -500, '8900' => 500]);
 });
 
 test('a correction to a closed month is dated today', function () {
@@ -205,7 +205,7 @@ test('records from before automatic posting wait for Post Pending', function () 
     $this->post('/accounting/journal/post-pending')->assertSessionHas('success', '3 record(s) posted.');
     $this->post('/accounting/journal/post-pending')->assertSessionHas('success', '0 record(s) posted.');
 
-    expect(ledger())->toEqual(['1020' => 1200, '3100' => 50, '6100' => 1200, '8900' => 50])
+    expect(ledger())->toEqual(['1020' => 1150, '6100' => 1200, '8900' => 50])
         ->and($expense->fresh()->posting_status)->toBe('posted');
 });
 

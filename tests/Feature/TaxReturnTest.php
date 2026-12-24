@@ -126,7 +126,7 @@ test('claimable VAT on an expense goes to VAT receivable, not to costs', functio
     $lines = JournalEntry::findOrFail($expense->journal_entry_id)->lines()->with('account')->get()
         ->mapWithKeys(fn ($l) => ["{$l->account->code} {$l->type}" => (float) $l->amount])->all();
     expect($expense->vendor)->toBe('Shop')
-        ->and($lines)->toEqual(['8900 debit' => 100.0, '3100 credit' => 116.0, '1400 debit' => 16.0]);
+        ->and($lines)->toEqual(['8900 debit' => 100.0, '1020 credit' => 116.0, '1400 debit' => 16.0]);
 
     // Correcting only the VAT corrects the ledger too.
     $this->put("/expenses/{$expense->id}", ['description' => 'Paper', 'amount' => 116, 'vat' => 0, 'date' => '2027-01-05'])->assertSessionHasNoErrors();
