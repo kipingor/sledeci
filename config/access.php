@@ -71,6 +71,7 @@ return [
         'chart-of-accounts' => $ledger,
         'accounting-periods'=> $ledger,
         'journal-entries'   => $ledger,
+        'bank-reconciliation' => $ledger,
         'accounting-reports'=> $ledger,
         'exchange-rates'    => $ledger,
         'forex-rates'       => $billing,

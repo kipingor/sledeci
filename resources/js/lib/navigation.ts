@@ -180,6 +180,7 @@ export const navGroups: NavGroup[] = [
                 pages: [
                     page('Overview', web.accounting.index().url, 'accounting'),
                     page('Journal entries', web.journalEntries.index().url, 'journal-entries'),
+                    page('Bank reconciliation', web.bankReconciliation.index().url, 'bank-reconciliation'),
                     page('Chart of accounts', web.chartOfAccounts.index().url, 'chart-of-accounts'),
                     page('Periods', web.accountingPeriods.index().url, 'accounting-periods'),
                     page('Exchange rates', web.exchangeRates.index().url, 'exchange-rates'),

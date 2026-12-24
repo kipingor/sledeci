@@ -20,7 +20,7 @@ class PaymentController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = Payment::with('invoice:id,number,currency', 'invoice.client:id,name');
+        $query = Payment::select('payments.*')->withBankDate()->with('invoice:id,number,currency', 'invoice.client:id,name');
 
         if ($search = $request->get('search')) {
             $query->where(fn ($q) => $q
@@ -78,6 +78,8 @@ class PaymentController extends Controller
     public function show(Payment $payment): Response
     {
         $payment->load('invoice:id,number,currency', 'invoice.client:id,name', 'receivedBy:id,name', 'messageLogs');
+
+        $payment->bank_date = Payment::withBankDate()->whereKey($payment->id)->value('bank_date');
 
         // Suggest unmatched invoices if this payment isn't linked
         $unmatchedInvoices = [];

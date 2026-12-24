@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import {
     CreditCard, DollarSign, Hash, Calendar, CheckCircle2, Clock, XCircle,
     RefreshCw, Smartphone, Phone, Globe, MessageSquare, ChevronDown, ChevronUp,
-    AlertTriangle, Link2,
+    AlertTriangle, Link2, Landmark,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -60,6 +60,7 @@ interface Payment {
     mobile_money_phone: string | null;
     mobile_money_payload: Record<string, unknown> | null;
     reconciliation_status: string | null;
+    bank_date: string | null;
     exchange_rate: number | null;
     functional_amount: number | null;
     paid_at: string;
@@ -155,6 +156,7 @@ export default function PaymentShow({ payment, functional_currency, unmatched_in
                                 { label: 'Channel',   value: `${ch.icon} ${ch.label}`,               icon: CreditCard },
                                 { label: 'Reference', value: payment.reference ?? '—',               icon: Hash },
                                 { label: 'Date',      value: format(new Date(payment.paid_at), 'MMM d, yyyy'), icon: Calendar },
+                                { label: 'Bank statement', value: payment.bank_date ? `On ${format(new Date(payment.bank_date), 'MMM d, yyyy')}` : 'Not found yet', icon: Landmark },
                                 ...(payment.receivedBy ? [{ label: 'Received By', value: payment.receivedBy.name, icon: CheckCircle2 }] : []),
                             ].map(({ label, value, icon: RowIcon }) => (
                                 <div key={label} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
@@ -229,7 +231,7 @@ export default function PaymentShow({ payment, functional_currency, unmatched_in
                         {/* Reconciliation */}
                         {isMobile && (
                             <div className="bg-card border border-border rounded-lg p-5 space-y-3">
-                                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reconciliation</p>
+                                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Invoice match</p>
                                 <div className="flex items-center justify-between">
                                     <span className={cn('inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ring-1', recon.cls)}>
                                         <ReconIcon className="h-3 w-3" />

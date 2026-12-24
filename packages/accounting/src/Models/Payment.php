@@ -94,6 +94,13 @@ class Payment extends Model
             ->where('posting_status', 'unposted')->where('status', '!=', 'cancelled'));
     }
 
+    /** Adds bank_date: the day this payment appears on an imported bank statement, if it does. */
+    public function scopeWithBankDate(Builder $query): void
+    {
+        $query->addSelect(['bank_date' => BankStatementLine::selectRaw('MIN(date)')->whereIn('bank_match_id', JournalEntryLine::query()
+            ->whereColumn('journal_entry_id', 'payments.journal_entry_id')->whereNotNull('bank_match_id')->select('bank_match_id'))]);
+    }
+
     public function isMobileMoney(): bool
     {
         return in_array($this->channel, ['mpesa', 'airtel_money', 'mtn_momo']);

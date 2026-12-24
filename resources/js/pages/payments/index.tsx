@@ -57,6 +57,7 @@ interface Payment {
     mobile_money_code: string | null;
     mobile_money_phone: string | null;
     reconciliation_status: string | null;
+    bank_date: string | null;
     paid_at: string;
     notes: string | null;
     invoice: { id: number; number: string } | null;
@@ -200,7 +201,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                         <select value={reconFilter}
                             onChange={e => { setReconFilter(e.target.value); applyFilters({ reconciliation_status: e.target.value }); }}
                             className="h-8 text-xs rounded-md border border-input bg-background px-2 focus:outline-none focus:ring-1 focus:ring-ring">
-                            <option value="">All reconciliation</option>
+                            <option value="">Any invoice match</option>
                             {Object.entries(RECON_CONFIG).map(([k, v]) => (
                                 <option key={k} value={k}>{v.label}</option>
                             ))}
@@ -220,7 +221,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="bg-muted/40 border-b border-border sticky top-0 z-10">
-                                {['Date', 'Invoice', 'Client', 'Channel', 'Transaction Code', 'Amount', 'Reconciliation', ''].map(h => (
+                                {['Date', 'Invoice', 'Client', 'Channel', 'Transaction Code', 'Amount', 'Invoice match', 'Bank statement', ''].map(h => (
                                     <th key={h} className={cn(
                                         'px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap',
                                         h === 'Amount' && 'text-right',
@@ -232,7 +233,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                         <tbody className="divide-y divide-border/50">
                             {payments.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={8} className="py-20 text-center text-muted-foreground">
+                                    <td colSpan={9} className="py-20 text-center text-muted-foreground">
                                         <CreditCard className="h-10 w-10 mx-auto mb-3 opacity-20" />
                                         <p className="font-medium">No payments found</p>
                                         <p className="text-xs mt-1 opacity-70">Try adjusting your filters.</p>
@@ -294,6 +295,11 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                             ) : (
                                                 <span className="text-xs text-muted-foreground/40">—</span>
                                             )}
+                                        </td>
+                                        <td className="px-4 py-2.5 text-xs whitespace-nowrap">
+                                            {p.bank_date
+                                                ? <span className="text-emerald-700 dark:text-emerald-400">On {format(new Date(p.bank_date), 'MMM d, yyyy')}</span>
+                                                : <span className="text-muted-foreground">Not found yet</span>}
                                         </td>
                                         <td className="px-3 py-2.5">
                                             <Link href={`/payments/${p.id}`}
