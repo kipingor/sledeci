@@ -65,7 +65,7 @@ class LeadController extends Controller
     public function show(Lead $lead): Response
     {
         $this->authorize('view', $lead);
-        $lead->load(['owner:id,name,avatar', 'pipelineStage', 'questions', 'activities', 'opportunity', 'tags', 'comments.user']);
+        $lead->load(['owner:id,name,avatar', 'pipelineStage', 'questions', 'activities', 'opportunity', 'tags', 'comments.user', 'emails' => fn ($q) => $q->forRecordPage()]);
 
         return Inertia::render('leads/show', [
             'lead'           => $lead,

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -51,6 +52,12 @@ class Email extends Model
         'received_at' => 'datetime',
         'opened_at'   => 'datetime',
     ];
+
+    /** Newest first, with only what the lead and opportunity pages show. */
+    public function scopeForRecordPage(Builder $query): void
+    {
+        $query->latest('id')->select(['id', 'lead_id', 'opportunity_id', 'from', 'from_name', 'to', 'subject', 'body_plain', 'direction', 'sent_at', 'received_at', 'created_at']);
+    }
 
     /**
      * Get the lead associated with this email.

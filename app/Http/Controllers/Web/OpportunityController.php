@@ -24,7 +24,7 @@ class OpportunityController extends Controller
 
     public function show(Request $request, Opportunity $opportunity)
     {
-        $opportunity->load(['lead:id,title', 'owner:id,name,avatar', 'project:id,name']);
+        $opportunity->load(['lead:id,title', 'owner:id,name,avatar', 'project:id,name', 'emails' => fn ($q) => $q->forRecordPage()]);
         return Inertia::render('opportunities/show', ['opportunity' => $opportunity]);
     }
 

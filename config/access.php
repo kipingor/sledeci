@@ -40,6 +40,7 @@ return [
         'opportunities'    => $crm,
         'contacts'         => $crm,
         'prospects'        => [],   // admins only: emails go out from the owner's mailbox
+        'email-leads'      => [],   // admins only: suggestions come from the owner's private mailbox
         'follow-ups'       => $crm,
         'client-reports'   => $crm,
         'client-report-metrics' => $crm,

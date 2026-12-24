@@ -45,6 +45,8 @@ class BusinessProfile extends Model
             'certifications'          => 'array',
             'tenders_enabled'         => 'boolean',
             'tender_last_run'         => 'array',
+            'email_leads_enabled'     => 'boolean',
+            'email_leads_last_run'    => 'array',
             'outreach_enabled'        => 'boolean',
             'pricing_min'             => 'decimal:2',
             'pricing_max'             => 'decimal:2',

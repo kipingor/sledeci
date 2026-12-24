@@ -9,6 +9,7 @@
  *
  * All replaced with direct URL strings.
  */
+import { type LinkedEmail, LinkedEmails } from '@/components/linked-emails';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
@@ -68,6 +69,7 @@ interface Opportunity {
     owner?: { id: number; name: string; avatar?: string };
     lead?: { id: number; title: string };
     project?: { id: number; name: string };
+    emails?: LinkedEmail[];
 }
 
 interface Props { opportunity: Opportunity }
@@ -98,6 +100,7 @@ export default function OpportunityShow({ opportunity }: Props) {
     const tabs = [
         { id: 'details', label: 'Details' },
         { id: 'contacts', label: 'Contact Info' },
+        { id: 'emails', label: `Emails (${opportunity?.emails?.length ?? 0})` },
     ];
 
     return (
@@ -313,6 +316,8 @@ export default function OpportunityShow({ opportunity }: Props) {
                                     </dl>
                                 </div>
                             )}
+
+                            {activeTab === 'emails' && <LinkedEmails emails={opportunity.emails ?? []} />}
 
                             {activeTab === 'contacts' && (
                                 <div className="max-w-md">

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\ActivityController;
 use App\Http\Controllers\Web\ContactController;
+use App\Http\Controllers\Web\EmailLeadController;
 use App\Http\Controllers\Web\OpportunityController;
 use App\Http\Controllers\Web\PipelineController;
 use App\Http\Controllers\Web\ProspectController;
@@ -30,5 +31,10 @@ Route::post('prospects/{prospect}/convert', [ProspectController::class, 'convert
 Route::patch('prospect-emails/{email}', [ProspectController::class, 'updateEmail'])->name('prospects.emails.update');
 Route::post('prospect-emails/{email}/send', [ProspectController::class, 'send'])->name('prospects.emails.send');
 Route::post('prospect-emails/{email}/confirm', [ProspectController::class, 'confirm'])->name('prospects.emails.confirm');
+
+Route::get('email-leads', [EmailLeadController::class, 'index'])->name('email-leads.index');
+Route::patch('email-leads/settings', [EmailLeadController::class, 'settings'])->name('email-leads.settings');
+Route::post('email-leads/{suggestion}/convert', [EmailLeadController::class, 'convert'])->name('email-leads.convert');
+Route::post('email-leads/{suggestion}/dismiss', [EmailLeadController::class, 'dismiss'])->name('email-leads.dismiss');
 
 Route::resource('activities', ActivityController::class);

@@ -17,7 +17,7 @@ export default function EmailShow() {
                         </div>
                         <div>
                             <h1 className="text-xl font-bold tracking-tight">{email?.subject ?? '(No subject)'}</h1>
-                            <p className="text-sm text-muted-foreground mt-0.5">To: {email?.recipient}</p>
+                            <p className="text-sm text-muted-foreground mt-0.5">{email?.direction === 'inbound' ? `From: ${email.from}` : `To: ${email?.recipient}`}</p>
                         </div>
                     </div>
                 </div>
