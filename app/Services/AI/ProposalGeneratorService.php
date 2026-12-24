@@ -26,7 +26,7 @@ class ProposalGeneratorService
         $requirements = $opportunity->lead && !empty($opportunity->lead->metadata) ? $opportunity->lead->metadata : [];
         $context = $opportunity->summary ?? '';
 
-        $promptBase = "You are a professional proposal writer. Create a clear proposal outline and a full proposal draft for the following opportunity.\n\nOpportunity context:\n" . $context . "\n\nRequirements:\n" . json_encode($requirements);
+        $promptBase = "You are a professional proposal writer. Create a clear proposal outline and a full proposal draft for the following opportunity.\n\nOpportunity context:\n" . $context . "\n\nRequirements:\n" . json_encode($requirements) . "\n\nDo not claim any certification, licence, approval, partnership or tax status for us that is not stated above.";
 
         try {
             $outline = $this->client->chat(

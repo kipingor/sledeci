@@ -4,7 +4,7 @@
  * Changes from original:
  *  1. Currency selector replaced with CurrencyConverter component (live rates)
  *  2. Payment channel selector (M-Pesa default for KES invoices)
- *  3. Buyer KRA PIN field (for eTIMS B2B compliance)
+ *  3. Buyer KRA PIN field (optional, B2B)
  *  4. Client phone displayed alongside email for WhatsApp delivery hint
  *  5. Tax rate pre-filled from company settings
  */
@@ -212,11 +212,11 @@ export default function InvoiceCreate({ clients, projects, currencies, forex_rat
                     </div>
                 </Section>
 
-                {/* KRA / eTIMS (B2B) */}
-                <Section title="KRA / eTIMS Details (optional — B2B invoices)">
+                {/* Buyer tax details (B2B) */}
+                <Section title="Buyer Tax Details (optional — B2B invoices)">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Field label="Buyer KRA PIN"
-                            hint="Required for eTIMS B2B electronic invoice submission"
+                            hint="The buyer's own PIN, if they gave you one"
                             error={errors.buyer_kra_pin}>
                             <Input
                                 value={form.buyer_kra_pin}

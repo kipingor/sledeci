@@ -71,7 +71,7 @@ export default function AccountingIndex({
                             <div>
                                 <h1 className="text-base font-bold tracking-tight">Accounting</h1>
                                 <p className="text-xs text-muted-foreground">
-                                    IFRS-compliant double-entry · Billing & Payments
+                                    Double-entry · Billing & Payments
                                 </p>
                             </div>
                         </div>

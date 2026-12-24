@@ -33,7 +33,7 @@ interface Props {
 }
 
 const DOC_TYPES = [
-    { value: 'certificate_of_origin', label: 'Certificate of Origin', desc: 'Proves goods originated in your country' },
+    { value: 'certificate_of_origin', label: 'Certificate of Origin', desc: 'Origin details for a certifying authority to sign and stamp' },
     { value: 'customs_declaration',   label: 'Customs Declaration',   desc: 'Export/import declaration for border clearance' },
     { value: 'proforma_invoice',      label: 'Pro-forma Invoice',     desc: 'Customs valuation document' },
     { value: 'packing_list',          label: 'Packing List',          desc: 'Itemised packages, weights, contents' },

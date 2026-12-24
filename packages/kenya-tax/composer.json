@@ -1,6 +1,6 @@
 {
     "name": "sledeci/kenya-tax",
-    "description": "KRA eTIMS integration for the Sledeci suite: submit invoices, fetch standard codes, test the connection.",
+    "description": "Experimental KRA eTIMS client, off by default. Not approved, certified or endorsed by KRA.",
     "type": "library",
     "license": "MIT",
     "require": {

@@ -28,5 +28,5 @@ return [
     // Hashtags appended to LinkedIn job posts (without the #).
     'hashtags' => array_filter(explode(',', env('SITE_HASHTAGS', 'Hiring,Careers,Kenya'))),
 
-    'terms_updated' => env('SITE_TERMS_UPDATED', '21 October 2026'),
+    'terms_updated' => env('SITE_TERMS_UPDATED', '24 December 2026'),
 ];

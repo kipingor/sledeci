@@ -48,8 +48,8 @@ export default function Terms({ legalName, country, governingLaw, updatedAt }: P
         {
             title: 'Third-party services and statutory features',
             body: [
-                'The Service can connect to third-party services such as KRA eTIMS, mobile-money providers (for example M-Pesa, Airtel Money and MTN MoMo), email, messaging and AI providers. Those services have their own terms, availability and charges, and we are not responsible for them.',
-                'Tax, payroll and statutory calculations (including PAYE, SHIF, NSSF, Housing Levy and HELB) depend on rates and rules that change. You are responsible for checking that the configured rates and the resulting figures are correct before filing or paying. The Service does not constitute tax, accounting or legal advice.',
+                'The Service can connect to third-party services such as payment, email, messaging and AI providers. Those services have their own terms, availability and charges, and we are not responsible for them.',
+                'Tax, payroll and statutory calculations depend on rates and rules that change. You are responsible for checking that the configured rates and the resulting figures are correct before filing or paying. The Service does not constitute tax, accounting or legal advice.',
             ],
         },
         {

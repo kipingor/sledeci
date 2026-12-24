@@ -178,7 +178,7 @@ export default function EtimsBadge({ invoice, etimsEnabled, onSubmitted, compact
                         </Button>
                     </div>
                     <p className="text-[10px] text-muted-foreground">
-                        This will submit the invoice to the KRA eTIMS system as required by Kenyan tax law.
+                        This sends the invoice to KRA eTIMS. Only continue if KRA has approved your business to submit this way.
                         Ensure all invoice details are correct before proceeding.
                     </p>
                 </div>
