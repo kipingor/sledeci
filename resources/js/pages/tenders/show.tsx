@@ -129,26 +129,20 @@ function ApprovalPanel({ tender, pendingApproval, makerCheckerActive, canApprove
         );
     }
 
-    async function handleRequest() {
+    function handleRequest() {
         setLoading('request');
-        await post(`/tenders/${tender.id}/request-approval`, { notes });
-        setLoading('');
-        router.reload();
+        router.post(`/tenders/${tender.id}/request-approval`, { notes }, { onFinish: () => setLoading('') });
     }
 
-    async function handleApprove() {
+    function handleApprove() {
         setLoading('approve');
-        await post(`/tenders/${tender.id}/approve`, { notes });
-        setLoading('');
-        router.reload();
+        router.post(`/tenders/${tender.id}/approve`, { notes }, { onFinish: () => setLoading('') });
     }
 
-    async function handleReject() {
+    function handleReject() {
         if (!reason.trim()) return;
         setLoading('reject');
-        await post(`/tenders/${tender.id}/reject`, { reason });
-        setLoading('');
-        router.reload();
+        router.post(`/tenders/${tender.id}/reject`, { reason }, { onFinish: () => setLoading('') });
     }
 
     return (
@@ -295,6 +289,7 @@ export default function TenderShow({ tender, pendingApproval, makerCheckerActive
     const [docContext, setDocContext] = useState('');
     const [genLoading, setGenLoading] = useState(false);
     const [genTakingLong, setGenTakingLong] = useState(false);
+    const [startingProject, setStartingProject] = useState(false);
     const chatRef = useRef<HTMLDivElement>(null);
     const sc = STATUS[tender.status] ?? STATUS.reviewing;
 
@@ -363,13 +358,23 @@ export default function TenderShow({ tender, pendingApproval, makerCheckerActive
         }
     }
 
-    async function submitTender() {
+    function submitTender() {
         if (makerCheckerActive && tender.approval_status !== 'approved') {
             setTab('approval');
             return;
         }
-        await post(`/tenders/${tender.id}/submit`);
-        router.reload();
+        router.post(`/tenders/${tender.id}/submit`);
+    }
+
+    async function startProject() {
+        setStartingProject(true);
+        try {
+            const { project_url } = await post(`/tenders/${tender.id}/convert-to-project`);
+            router.visit(project_url);
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : 'Could not start the project.');
+            setStartingProject(false);
+        }
     }
 
     const checklist  = tender.checklist ?? [];
@@ -463,16 +468,25 @@ export default function TenderShow({ tender, pendingApproval, makerCheckerActive
                             )}
                             {tender.status === 'submitted' && (
                                 <>
-                                    <Button size="sm" onClick={async () => { await post(`/tenders/${tender.id}/won`); router.reload(); }}
+                                    <Button size="sm" onClick={() => router.post(`/tenders/${tender.id}/won`)}
                                         className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5">
                                         <Trophy className="h-3.5 w-3.5" /> Mark Won
                                     </Button>
-                                    <Button size="sm" variant="outline" onClick={async () => { await post(`/tenders/${tender.id}/lost`); router.reload(); }}
+                                    <Button size="sm" variant="outline" onClick={() => router.post(`/tenders/${tender.id}/lost`)}
                                         className="border-red-200 text-red-600 hover:bg-red-50">
                                         Mark Lost
                                     </Button>
                                 </>
                             )}
+                            {tender.status === 'won' && (tender.project ? (
+                                <Button size="sm" variant="outline" asChild>
+                                    <Link href={`/projects/${tender.project.id}`}>Open project</Link>
+                                </Button>
+                            ) : (
+                                <Button size="sm" onClick={startProject} disabled={startingProject} className="gap-1.5">
+                                    <ArrowRight className="h-3.5 w-3.5" /> {startingProject ? 'Starting…' : 'Start project'}
+                                </Button>
+                            ))}
                         </div>
                     </div>
                     <div className="px-6 py-3 border-t border-border bg-muted/20 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
