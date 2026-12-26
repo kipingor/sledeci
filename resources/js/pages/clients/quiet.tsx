@@ -5,6 +5,7 @@ import { DraftMessage } from '@/components/draft-message';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import AppLayout from '@/layouts/app-layout';
+import { AGENT_OFF } from '@/lib/agents';
 import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -137,10 +138,12 @@ export default function QuietCustomers({
     customers,
     stopped,
     canSend,
+    off,
 }: {
     customers: Customer[];
     stopped: { id: number; name: string }[];
     canSend: boolean;
+    off: boolean;
 }) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -157,8 +160,12 @@ export default function QuietCustomers({
                 {customers.length === 0 ? (
                     <EmptyState
                         icon={HeartHandshake}
-                        title="No one has gone quiet"
-                        description="When a customer goes much longer than usual without buying, a check-in will wait for you here."
+                        title={off ? AGENT_OFF.title : 'No one has gone quiet'}
+                        description={
+                            off
+                                ? AGENT_OFF.description
+                                : 'When a customer goes much longer than usual without buying, a check-in will wait for you here.'
+                        }
                     />
                 ) : (
                     customers.map((c) => (

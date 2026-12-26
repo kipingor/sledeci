@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\BusinessProfile;
 use App\Models\Project;
 use App\Services\ActivityService;
 use App\Services\MessagingService;
@@ -22,7 +23,10 @@ class ProjectUpdateController extends Controller
     {
         $this->authorize('viewAny', Project::class);
 
-        return Inertia::render('projects/updates', ['updates' => $this->updates->waiting($request->user())]);
+        return Inertia::render('projects/updates', [
+            'off' => ! BusinessProfile::current()->agentOn('project_updates'),
+            'updates' => $this->updates->waiting($request->user()),
+        ]);
     }
 
     public function send(Request $request, Project $project, MessagingService $messaging): RedirectResponse

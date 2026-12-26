@@ -48,6 +48,7 @@ class BusinessProfile extends Model
             'outreach_enabled'        => 'boolean',
             'morning_brief_enabled'   => 'boolean',
             'morning_brief'           => 'array',
+            'agents_off'              => 'array',
             'pricing_min'             => 'decimal:2',
             'pricing_max'             => 'decimal:2',
             'tender_min_value'        => 'decimal:2',
@@ -102,6 +103,12 @@ class BusinessProfile extends Model
     public function readyFor(string $agent): bool
     {
         return $this->missingFor($agent) === [];
+    }
+
+    /** For agents without a switch of their own: on unless an administrator switched them off. */
+    public function agentOn(string $key): bool
+    {
+        return ! in_array($key, $this->agents_off ?? [], true);
     }
 
     /** Who the agents work for and report to. */

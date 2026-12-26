@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\BusinessProfile;
 use App\Models\MessageLog;
 use App\Models\Milestone;
 use App\Models\Project;
@@ -30,6 +31,10 @@ class ProjectUpdates
     /** @return Collection<int, array> projects this user may write about, longest without an update first */
     public function waiting(User $user): Collection
     {
+        if (! BusinessProfile::current()->agentOn('project_updates')) {
+            return collect();
+        }
+
         $projects = Project::with(['client', 'tasks', 'milestones'])->where('status', 'active')->whereNotNull('client_id')->get()
             ->filter(fn (Project $project) => $user->can('update', $project));
         $sent = MessageLog::whereIn('id', MessageLog::where('messageable_type', Project::class)->whereIn('messageable_id', $projects->modelKeys())

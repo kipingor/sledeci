@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\AgentController;
 use App\Http\Controllers\Web\MorningBriefController;
 use App\Http\Controllers\Web\DeliveryController;
 use App\Http\Controllers\Web\MailgunWebhookController;
@@ -27,6 +28,8 @@ Route::middleware(['auth', 'verified', 'onboarding.complete', 'module.access'])
     ->name('web.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/agents', [AgentController::class, 'index'])->name('agents.index');
+        Route::patch('/agents/{agent}', [AgentController::class, 'update'])->name('agents.update');
         Route::patch('/dashboard/morning-brief', MorningBriefController::class)->name('dashboard.morning-brief');
 
         // Load authenticated domain routes from routes/domain/*.php.

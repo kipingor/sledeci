@@ -5,6 +5,7 @@ import { DraftMessage } from '@/components/draft-message';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import AppLayout from '@/layouts/app-layout';
+import { AGENT_OFF } from '@/lib/agents';
 import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -128,7 +129,13 @@ function UpdateCard({ update: u }: { update: Update }) {
     );
 }
 
-export default function ProjectUpdates({ updates }: { updates: Update[] }) {
+export default function ProjectUpdates({
+    updates,
+    off,
+}: {
+    updates: Update[];
+    off: boolean;
+}) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Client updates" />
@@ -143,8 +150,12 @@ export default function ProjectUpdates({ updates }: { updates: Update[] }) {
                 {updates.length === 0 ? (
                     <EmptyState
                         icon={Send}
-                        title="No updates to send"
-                        description="Each active project with a client gets a draft here a week after its last update."
+                        title={off ? AGENT_OFF.title : 'No updates to send'}
+                        description={
+                            off
+                                ? AGENT_OFF.description
+                                : 'Each active project with a client gets a draft here a week after its last update.'
+                        }
                     />
                 ) : (
                     updates.map((u) => (

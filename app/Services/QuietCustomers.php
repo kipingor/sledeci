@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\BusinessProfile;
 use App\Models\MessageLog;
 use App\Models\Opportunity;
 use App\Models\PosSale;
@@ -36,6 +37,10 @@ class QuietCustomers
     /** @return Collection<int, array> most regular customers first */
     public function waiting(): Collection
     {
+        if (! BusinessProfile::current()->agentOn('quiet_customers')) {
+            return collect();
+        }
+
         $purchases = $this->purchases();
         $clients = User::whereIn('id', $purchases->keys())->whereNotIn('id', $this->busy())->get()->keyBy('id');
         $lastSeen = $this->lastSeen();

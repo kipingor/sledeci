@@ -39,6 +39,7 @@ return [
         'pipelines'        => $crm,
         'opportunities'    => $crm,
         'contacts'         => $crm,
+        'agents'           => [],   // admins only: switches every AI agent on or off
         'prospects'        => [],   // admins only: emails go out from the owner's mailbox
         'email-leads'      => ['sales'], // who may create leads (LeadPolicy); everyone sees only their own mailbox's suggestions
         'follow-ups'       => $crm,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnforceModuleAccess;
+use App\Models\BusinessProfile;
 use App\Models\CompanySetting;
 use App\Models\User;
 use App\Services\ActivityService;
@@ -24,6 +25,7 @@ class QuietCustomerController extends Controller
     {
         return Inertia::render('clients/quiet', [
             'customers' => $this->quiet->waiting(),
+            'off' => ! BusinessProfile::current()->agentOn('quiet_customers'),
             'stopped' => $this->quiet->stopped(),
             'canSend' => EnforceModuleAccess::canWrite($request->user(), 'clients'),
         ]);

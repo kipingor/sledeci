@@ -78,7 +78,7 @@ export const navGroups: NavGroup[] = [
     {
         label: 'Home',
         items: [
-            { title: 'Dashboard', icon: LayoutGrid, pages: [page('Dashboard', web.dashboard().url, 'dashboard')] },
+            { title: 'Dashboard', icon: LayoutGrid, pages: [page('Dashboard', web.dashboard().url, 'dashboard'), page('AI agents', '/agents', '@admin')] },
             {
                 title: 'Inbox',
                 icon: Inbox,
