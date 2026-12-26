@@ -162,9 +162,10 @@ return [
 
     /*
     | Runtime switch for self-service sign-up (see EnsureRegistrationEnabled).
+    | The first user can always register; after that sign-up is closed unless this is true.
     | Self-registered accounts have no role and therefore no module access until an admin assigns one.
     */
-    'registration_enabled' => env('REGISTRATION_ENABLED', true),
+    'registration_enabled' => env('REGISTRATION_ENABLED', false),
 
     'features' => [
         Features::registration(),

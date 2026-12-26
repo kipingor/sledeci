@@ -192,6 +192,17 @@ class ModuleAccessTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'stranger@example.com']);
     }
 
+    public function test_sign_up_closes_after_the_first_user_by_default(): void
+    {
+        $this->get('/register')->assertOk();
+        $this->get('/login')->assertInertia(fn ($page) => $page->where('canRegister', true));
+
+        User::factory()->create();
+
+        $this->get('/register')->assertNotFound();
+        $this->get('/login')->assertInertia(fn ($page) => $page->where('canRegister', false));
+    }
+
     public function test_self_registered_users_get_no_role_and_no_module_access(): void
     {
         // The first user gets super-admin; subsequent self-registrations get no role.

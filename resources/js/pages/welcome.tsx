@@ -38,7 +38,7 @@ export default function Welcome({ canRegister = true, openRoles = 0, template = 
     }
 
     return (
-        <PublicLayout canRegister={canRegister}>
+        <PublicLayout>
             <Head title="Invoices, receipts and books from one entry" />
 
             <InvoiceBook canRegister={canRegister} />

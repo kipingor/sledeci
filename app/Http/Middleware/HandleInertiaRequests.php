@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\CompanySetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Laravel\Fortify\Features;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -43,6 +44,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user()?->loadMissing('roles'),
                 'access' => fn () => EnforceModuleAccess::navigationAccess($request->user()),
             ],
+            // Whether to offer "Sign up" links: false once /register has closed.
+            'canRegister' => fn () => ! $request->user() && Features::enabled(Features::registration()) && EnsureRegistrationEnabled::registrationOpen(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

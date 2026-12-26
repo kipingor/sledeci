@@ -7,6 +7,7 @@ use Sledeci\Accounting\Services\CashFlowForecastService;
 use Sledeci\Accounting\Services\Forex\ForexService;
 use Sledeci\Accounting\Models\Payment;
 use App\Models\CompanySetting;
+use App\Services\Dashboard\CashRunwayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -33,6 +34,9 @@ class FinancialDashboardController extends Controller
 
     public function index(Request $request)
     {
+        // 'dashboard' is an open module, so the check lives here: same people as the money timeline.
+        abort_unless(CashRunwayService::visibleTo($request->user()), 403, 'You do not have access to financial figures.');
+
         $functional = config('company.functional_currency', 'KES');
 
         $data = Cache::remember('dashboard_financial_pulse_' . $functional, 300, function () use ($functional) {
