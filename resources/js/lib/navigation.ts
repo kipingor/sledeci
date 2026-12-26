@@ -154,6 +154,7 @@ export const navGroups: NavGroup[] = [
                 pages: [
                     page('All projects', web.projects.index().url, 'projects'),
                     page('At risk', web.projects.atRisk().url, 'projects'),
+                    page('Client updates', '/projects/updates', 'projects'),
                     page('Milestones', web.milestones.index().url, 'milestones'),
                 ],
             },

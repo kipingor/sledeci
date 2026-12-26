@@ -16,6 +16,7 @@ use App\Models\ProspectEmail;
 use App\Models\User;
 use App\Http\Middleware\EnforceModuleAccess;
 use App\Services\InvoiceChaser;
+use App\Services\ProjectUpdates;
 use App\Services\QuietCustomers;
 use App\Services\Tender\TenderScout;
 use App\Services\Zoho\ZohoMailClient;
@@ -231,6 +232,13 @@ class DailyBriefingService
                     'label' => $quiet === 1 ? 'customer has gone quiet' : 'customers have gone quiet',
                     'href' => route('web.clients.quiet')];
             }
+        }
+
+        $updates = app(ProjectUpdates::class)->waiting($user)->whereNotNull('route')->count();
+        if ($updates) {
+            $items[] = ['key' => 'project_updates', 'tone' => 'soon', 'count' => $updates,
+                'label' => $updates === 1 ? 'client update is ready to check and send' : 'client updates are ready to check and send',
+                'href' => route('web.projects.updates')];
         }
 
         $overdue = Task::where('assigned_to', $user->id)->where('status', '!=', 'done')

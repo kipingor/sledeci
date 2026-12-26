@@ -144,8 +144,8 @@ class MessagingService
         return $this->send($route['to'], $body, 'payment_reminder', $invoice);
     }
 
-    /** Send a client a message in the owner's words. The greeting and company name are added around it. */
-    public function sendToClient(User $client, string $subject, string $text, string $template): MessageLog
+    /** Send a client a message in the owner's words, logged under $about or else the client. The greeting and company name are added around it. */
+    public function sendToClient(User $client, string $subject, string $text, string $template, ?object $about = null): MessageLog
     {
         $route = $this->routeTo($client);
         if (! $route) {
@@ -161,13 +161,13 @@ class MessagingService
             Mail::to($route['to'], $client->name)->queue($mail);
 
             return MessageLog::create([
-                'messageable_type' => User::class, 'messageable_id' => $client->id, 'sent_by' => auth()->id(),
+                'messageable_type' => get_class($about ?? $client), 'messageable_id' => ($about ?? $client)->id, 'sent_by' => auth()->id(),
                 'channel' => 'email', 'to_email' => $route['to'], 'to_name' => $client->name,
                 'template' => $template, 'body' => $text, 'status' => 'sent', 'sent_at' => now(),
             ]);
         }
 
-        return $this->send($route['to'], "Hi {$client->name}, {$text}\n— ".($company['name'] ?? config('app.name')), $template, $client);
+        return $this->send($route['to'], "Hi {$client->name}, {$text}\n— ".($company['name'] ?? config('app.name')), $template, $about ?? $client);
     }
 
     /**
