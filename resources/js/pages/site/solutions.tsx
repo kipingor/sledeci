@@ -85,7 +85,7 @@ function CompanyServices({ company }: { company: SiteCompany }) {
     );
 }
 
-export default function Solutions({ company }: { company?: SiteCompany | null }) {
+export default function Solutions({ company, canRegister }: { company?: SiteCompany | null; canRegister?: boolean }) {
     if (company) return <CompanyServices company={company} />;
 
     return (
@@ -135,9 +135,11 @@ export default function Solutions({ company }: { company?: SiteCompany | null })
                         <Button asChild>
                             <Link href={contact().url}>Talk to us</Link>
                         </Button>
-                        <Button asChild variant="outline">
-                            <Link href={register().url}>Create an account</Link>
-                        </Button>
+                        {canRegister && (
+                            <Button asChild variant="outline">
+                                <Link href={register().url}>Create an account</Link>
+                            </Button>
+                        )}
                     </div>
                 </div>
             </section>
