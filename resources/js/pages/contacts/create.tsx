@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { Head, useForm } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { format } from 'date-fns';
 import { type BreadcrumbItem } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,11 +8,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import InputError from '@/components/input-error';
-import {
-    Sparkles, User, Building2, MapPin, MessageSquare,
-    ArrowLeft, Save, ChevronRight,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Contacts', href: '/contacts' },
@@ -42,47 +37,12 @@ interface Contact {
     notes?: string | null;
 }
 
-// ── Shared section card ───────────────────────────────────────────────────────
-function Section({ icon: Icon, title, description, children, highlight = false }: {
-    icon: React.ComponentType<{ className?: string }>;
-    title: string; description?: string;
-    children: React.ReactNode;
-    highlight?: boolean;
-}) {
-    return (
-        <div className={cn(
-            'border rounded-lg overflow-hidden',
-            highlight
-                ? 'border-primary/30 bg-primary/5'
-                : 'border-border bg-card'
-        )}>
-            <div className={cn(
-                'flex items-center gap-3 px-5 py-3.5 border-b',
-                highlight ? 'border-primary/20 bg-primary/8' : 'border-border bg-muted/30'
-            )}>
-                <div className={cn(
-                    'h-7 w-7 rounded-md flex items-center justify-center shrink-0',
-                    highlight ? 'bg-primary/20' : 'bg-primary/10'
-                )}>
-                    <Icon className={cn('h-3.5 w-3.5', highlight ? 'text-primary' : 'text-primary')} />
-                </div>
-                <div>
-                    <p className="text-sm font-semibold">{title}</p>
-                    {description && <p className="text-xs text-muted-foreground">{description}</p>}
-                </div>
-            </div>
-            <div className="p-5">{children}</div>
-        </div>
-    );
-}
-
-// ── Field pair ────────────────────────────────────────────────────────────────
-function Field({ label, required, error, children }: {
-    label: string; required?: boolean; error?: string; children: React.ReactNode;
+function Field({ id, label, required, error, children }: {
+    id: string; label: string; required?: boolean; error?: string; children: React.ReactNode;
 }) {
     return (
         <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Label htmlFor={id}>
                 {label}{required && <span className="text-destructive ml-0.5">*</span>}
             </Label>
             {children}
@@ -93,7 +53,8 @@ function Field({ label, required, error, children }: {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function ContactCreate({ contact }: { contact?: Contact }) {
-    const { data, setData, post, patch, processing, errors } = useForm({
+    const isEditing = Boolean(contact);
+    const { data, setData, post, patch, processing, errors, transform } = useForm({
         name: contact?.name ?? '',
         email: contact?.email ?? '',
         phone: contact?.phone ?? '',
@@ -101,217 +62,98 @@ export default function ContactCreate({ contact }: { contact?: Contact }) {
         role: contact?.role ?? '',
         event_name: contact?.event_name ?? '',
         event_location: contact?.event_location ?? '',
-        met_at: contact?.met_at?.slice(0, 10) ?? '',
-        source: contact?.source ?? 'networking_event',
+        met_at: contact ? (contact.met_at?.slice(0, 10) ?? '') : format(new Date(), 'yyyy-MM-dd'),
+        source: contact?.source ?? '',
         talking_points: contact?.talking_points ?? '',
         notes: contact?.notes ?? '',
     });
-    const [aiTakingLong, setAiTakingLong] = useState(false);
-    const isEditing = Boolean(contact);
+    transform(d => ({ ...d, source: d.source || (d.event_name.trim() ? 'networking_event' : 'other') }));
 
-    useEffect(() => {
-        if (!processing || isEditing) {
-            setAiTakingLong(false);
-            return;
-        }
+    const detailErrors = ['company', 'role', 'event_location', 'met_at', 'source', 'notes'].some(k => k in errors);
 
-        const timer = window.setTimeout(() => setAiTakingLong(true), 8000);
-
-        return () => window.clearTimeout(timer);
-    }, [isEditing, processing]);
+    const field = (key: keyof typeof data) => ({
+        id: key,
+        value: data[key],
+        onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setData(key, e.target.value),
+    });
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title={isEditing ? `Edit ${contact?.name}` : 'Add Networking Contact'} />
+            <Head title={isEditing ? `Edit ${contact?.name}` : 'I met someone'} />
 
-            {/* ── Record header ── */}
-            <div className="bg-card border-b border-border px-6 py-4">
-                <div className="flex items-center gap-3">
-                    <button
-                        type="button"
-                        onClick={() => history.back()}
-                        className="h-8 w-8 rounded-md flex items-center justify-center hover:bg-muted transition-colors text-muted-foreground"
-                    >
-                        <ArrowLeft className="h-4 w-4" />
-                    </button>
-                    <nav className="flex items-center gap-1.5 text-sm">
-                        <a href="/contacts" className="text-muted-foreground hover:text-foreground transition-colors">Contacts</a>
-                        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40" />
-                        {isEditing && (
-                            <>
-                                <a href={`/contacts/${contact?.id}`} className="text-muted-foreground hover:text-foreground transition-colors">{contact?.name}</a>
-                                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40" />
-                            </>
-                        )}
-                        <span className="font-semibold">{isEditing ? 'Edit Contact' : 'Add Contact'}</span>
-                    </nav>
-                </div>
-                <div className="flex items-start gap-3 mt-3">
-                    <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
-                        <User className="h-5 w-5 text-primary" />
-                    </div>
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight">{isEditing ? `Edit ${contact?.name}` : 'Add Networking Contact'}</h1>
-                        <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5">
-                            <Sparkles className="h-3.5 w-3.5 text-primary" />
-                            {isEditing
-                                ? 'Update this contact’s details and meeting notes'
-                                : 'AI will draft a personalised email and schedule a 3-touch follow-up trail'}
+            <form
+                className="mx-auto w-full max-w-xl space-y-5 p-4 pb-28 sm:p-6 sm:pb-28"
+                onSubmit={e => {
+                    e.preventDefault();
+                    if (contact) {
+                        patch(`/contacts/${contact.id}`);
+                    } else {
+                        post('/contacts');
+                    }
+                }}
+            >
+                <div>
+                    <h1 className="text-xl font-bold tracking-tight">{isEditing ? `Edit ${contact?.name}` : 'I met someone'}</h1>
+                    {!isEditing && (
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Only a name is needed. With an email address, Sledeci writes a follow-up for you to approve.
                         </p>
-                    </div>
+                    )}
                 </div>
-            </div>
 
-            {/* ── Form ── */}
-            <form onSubmit={e => {
-                e.preventDefault();
-                if (contact) {
-                    patch(`/contacts/${contact.id}`);
-                } else {
-                    post('/contacts');
-                }
-            }}>
-                <div className="p-6 max-w-2xl space-y-5">
+                <Field id="name" label="Name" required error={errors.name}>
+                    <Input {...field('name')} required autoFocus={!isEditing} autoCapitalize="words" autoComplete="off" className="h-11" />
+                </Field>
+                <Field id="email" label="Email" error={errors.email}>
+                    <Input {...field('email')} type="email" autoComplete="off" className="h-11" />
+                </Field>
+                <Field id="phone" label="Phone" error={errors.phone}>
+                    <Input {...field('phone')} type="tel" autoComplete="off" className="h-11" />
+                </Field>
+                <Field id="event_name" label="Where did you meet?" error={errors.event_name}>
+                    <Input {...field('event_name')} placeholder="An event or a place, if it matters" autoComplete="off" className="h-11" />
+                </Field>
+                <Field id="talking_points" label="Note" error={errors.talking_points}>
+                    <Textarea {...field('talking_points')} rows={3} placeholder="Might be looking for a website" />
+                    <p className="text-xs text-muted-foreground">Sledeci uses this to write the follow-up email.</p>
+                </Field>
 
-                    {/* Contact Details */}
-                    <Section icon={User} title="Contact Details">
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            <Field label="Full Name" required error={errors.name}>
-                                <Input
-                                    value={data.name}
-                                    onChange={e => setData('name', e.target.value)}
-                                    placeholder="Jane Smith"
-                                />
-                            </Field>
-                            <Field label="Email" error={errors.email}>
-                                <Input
-                                    type="email"
-                                    value={data.email}
-                                    onChange={e => setData('email', e.target.value)}
-                                    placeholder="jane@company.com"
-                                />
-                            </Field>
-                            <Field label="Phone" error={errors.phone}>
-                                <Input
-                                    value={data.phone}
-                                    onChange={e => setData('phone', e.target.value)}
-                                    placeholder="+254 700 000 000"
-                                />
-                            </Field>
-                            <Field label="Role / Title" error={errors.role}>
-                                <Input
-                                    value={data.role}
-                                    onChange={e => setData('role', e.target.value)}
-                                    placeholder="Head of Procurement"
-                                />
-                            </Field>
-                        </div>
-                    </Section>
-
-                    {/* Company */}
-                    <Section icon={Building2} title="Company">
-                        <Field label="Company Name" error={errors.company}>
-                            <Input
-                                value={data.company}
-                                onChange={e => setData('company', e.target.value)}
-                                placeholder="Acme Corporation"
-                            />
+                <details className="group rounded-lg border border-border bg-card" open={isEditing || detailErrors || undefined}>
+                    <summary className="cursor-pointer px-4 py-3 text-sm font-medium">More details</summary>
+                    <div className="grid gap-4 border-t border-border p-4 sm:grid-cols-2">
+                        <Field id="company" label="Company" error={errors.company}>
+                            <Input {...field('company')} autoComplete="off" />
                         </Field>
-                    </Section>
-
-                    {/* Where We Met */}
-                    <Section icon={MapPin} title="Where We Met" description="Used to personalise outreach context">
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            <Field label="Source" error={errors.source}>
-                                <Select value={data.source} onValueChange={v => setData('source', v)}>
-                                    <SelectTrigger><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                        {SOURCES.map(s => (
-                                            <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </Field>
-                            <Field label="Date Met" error={errors.met_at}>
-                                <Input
-                                    type="date"
-                                    value={data.met_at}
-                                    onChange={e => setData('met_at', e.target.value)}
-                                />
-                            </Field>
-                            <Field label="Event Name" error={errors.event_name}>
-                                <Input
-                                    value={data.event_name}
-                                    onChange={e => setData('event_name', e.target.value)}
-                                    placeholder="Tech Summit 2026"
-                                />
-                            </Field>
-                            <Field label="Location" error={errors.event_location}>
-                                <Input
-                                    value={data.event_location}
-                                    onChange={e => setData('event_location', e.target.value)}
-                                    placeholder="Nairobi, Kenya"
-                                />
+                        <Field id="role" label="Role" error={errors.role}>
+                            <Input {...field('role')} autoComplete="off" />
+                        </Field>
+                        <Field id="event_location" label="Town or venue" error={errors.event_location}>
+                            <Input {...field('event_location')} autoComplete="off" />
+                        </Field>
+                        <Field id="met_at" label="Date you met" error={errors.met_at}>
+                            <Input {...field('met_at')} type="date" />
+                        </Field>
+                        <Field id="source" label="How you met" error={errors.source}>
+                            <Select value={data.source} onValueChange={v => setData('source', v)}>
+                                <SelectTrigger id="source"><SelectValue placeholder="Choose" /></SelectTrigger>
+                                <SelectContent>
+                                    {SOURCES.map(s => (
+                                        <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </Field>
+                        <div className="sm:col-span-2">
+                            <Field id="notes" label="Private notes (never used in emails)" error={errors.notes}>
+                                <Textarea {...field('notes')} rows={2} />
                             </Field>
                         </div>
-                    </Section>
+                    </div>
+                </details>
 
-                    {/* AI Talking Points — highlighted section */}
-                    <Section
-                        icon={MessageSquare}
-                        title="Talking Points"
-                        description="The AI uses these notes to personalise your emails — more detail = better emails"
-                        highlight
-                    >
-                        <div className="space-y-4">
-                            <Field label="Key Discussion Points" error={errors.talking_points}>
-                                <Textarea
-                                    value={data.talking_points}
-                                    onChange={e => setData('talking_points', e.target.value)}
-                                    placeholder="e.g. They mentioned struggling with manual reporting. Currently evaluating software for Q2. Budget approved. Interested in our analytics module. Frustrated with their current vendor's slow support."
-                                    rows={5}
-                                    className="bg-card resize-none"
-                                />
-                                <p className="text-xs text-muted-foreground mt-1">
-                                    Include pain points, interests, goals, and specific things they mentioned
-                                </p>
-                            </Field>
-                            <Field label="Private Notes (not used in AI emails)" error={errors.notes}>
-                                <Textarea
-                                    value={data.notes}
-                                    onChange={e => setData('notes', e.target.value)}
-                                    placeholder="Internal notes…"
-                                    rows={2}
-                                    className="bg-card resize-none"
-                                />
-                            </Field>
-                        </div>
-                    </Section>
-                </div>
-
-                {/* ── Sticky footer ── */}
-                <div className="sticky bottom-0 bg-card border-t border-border px-6 py-3 flex items-center justify-between">
-                    <Button type="button" variant="ghost" onClick={() => history.back()}>Cancel</Button>
-                    <Button
-                        type="submit"
-                        disabled={processing}
-                        className="gap-2 min-w-[180px] bg-primary text-primary-foreground hover:bg-primary/90"
-                    >
-                        {processing ? (
-                            <>
-                                <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                                {isEditing
-                                    ? 'Saving changes…'
-                                    : aiTakingLong
-                                        ? 'AI is taking longer than usual…'
-                                        : 'Generating follow-up plan…'}
-                            </>
-                        ) : (
-                            <>
-                                {isEditing ? <Save className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
-                                {isEditing ? 'Save Changes' : 'Save & Generate Follow-up Plan'}
-                            </>
-                        )}
+                <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:border-0 md:bg-transparent md:p-0">
+                    <Button type="submit" size="lg" disabled={processing} className="w-full">
+                        {processing ? 'Saving…' : isEditing ? 'Save changes' : data.email.trim() ? 'Save and write the follow-up' : 'Save'}
                     </Button>
                 </div>
             </form>

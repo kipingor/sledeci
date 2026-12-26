@@ -17,10 +17,11 @@ class Contact extends Model
         'event_name', 'event_location', 'met_at', 'source',
         'talking_points', 'key_topics', 'notes',
         'status', 'follow_up_count', 'last_contact_at', 'next_follow_up_at',
-        'ai_email_draft', 'ai_follow_up_schedule', 'ai_context_summary',
+        'ai_email_draft', 'ai_email_subject', 'email_sent_at', 'ai_follow_up_schedule', 'ai_context_summary',
     ];
 
     protected $casts = [
+        'email_sent_at'         => 'datetime',
         'met_at'                => 'date',
         'last_contact_at'       => 'datetime',
         'next_follow_up_at'     => 'datetime',

@@ -43,7 +43,8 @@ export default function EmailSettings({
                             <Link href="/email-leads" className="underline">
                                 leads in your email
                             </Link>
-                            . Nobody else in Sledeci can read it.
+                            , and to send the follow-up emails you approve.
+                            Nobody else in Sledeci can read it.
                         </p>
                     </div>
 

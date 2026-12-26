@@ -2,12 +2,17 @@
 
 namespace App\Services\Contact;
 
+use App\Models\BusinessProfile;
 use App\Models\Contact;
 use App\Models\ContactFollowUp;
 use App\Models\Lead;
+use App\Models\Opportunity;
 use App\Services\AI\AiClientInterface;
+use App\Services\Outreach\AiJson;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class ContactAgentService
 {
@@ -16,75 +21,42 @@ class ContactAgentService
     ) {}
 
     /**
-     * Full AI onboarding for a new contact:
-     * 1. Extract structured context from talking points
-     * 2. Draft the initial outreach email
-     * 3. Generate a 3-touch follow-up schedule
-     * 4. Persist follow-up rows in contact_follow_ups
+     * Draft the first email from what was noted about the person, plus three later follow-ups
+     * the first time. Nothing is sent. Without a usable AI answer it leaves a plain email to edit.
+     *
+     * @return bool whether AI wrote it
      */
-    public function onboard(Contact $contact): Contact
+    public function draft(Contact $contact, string $tone = 'warm'): bool
     {
         try {
-            $context = $this->extractContext($contact);
-            $contact->ai_context_summary = $context;
-
-            // Populate key_topics from AI-extracted context
-            if (!empty($context['key_topics'])) {
-                $contact->key_topics = $context['key_topics'];
-            }
-
-            $contact->ai_email_draft      = $this->draftInitialEmail($contact, $context);
-            $contact->ai_follow_up_schedule = $this->buildFollowUpSchedule($contact, $context);
-            $contact->save();
-
-            $this->persistFollowUps($contact);
-
+            $json = AiJson::parse($this->ai->chat($this->prompt($contact, $tone), ['max_tokens' => 2000, 'temperature' => 0.7]));
         } catch (\Throwable $e) {
-            Log::error('ContactAgentService::onboard failed', [
-                'contact_id' => $contact->id,
-                'exception'  => $e::class,
-            ]);
-
-            throw $e;
+            Log::warning('ContactAgentService: no AI draft', ['contact_id' => $contact->id, 'exception' => $e::class]);
+            $json = [];
         }
 
-        return $contact->refresh();
-    }
+        $written = is_string($json['body'] ?? null) && trim($json['body']) !== '';
+        $strings = fn ($list) => array_values(array_filter((array) $list, 'is_string'));
+        $signOff = "\n\nBest regards,\n".implode("\n", array_filter([$contact->owner?->name, BusinessProfile::current()->business_name]));
 
-    /**
-     * Regenerate just the initial email draft (e.g. user adjusts tone).
-     */
-    public function regenerateEmail(Contact $contact, string $tone = 'professional'): string
-    {
-        $context = $contact->ai_context_summary ?? $this->extractContext($contact);
+        $contact->ai_email_subject = Str::limit(is_string($json['subject'] ?? null) && trim($json['subject']) !== '' ? Str::squish($json['subject']) : 'Good to meet you', 200);
+        $contact->ai_email_draft = ($written ? trim($json['body']) : $this->plainEmail($contact)).$signOff;
+        if ($written) {
+            $contact->key_topics = $strings($json['key_topics'] ?? []);
+            $contact->ai_context_summary = [
+                'summary' => is_string($json['summary'] ?? null) ? $json['summary'] : '',
+                'pain_points' => $strings($json['pain_points'] ?? []),
+                'opportunities' => $strings($json['opportunities'] ?? []),
+                'next_step_suggestion' => is_string($json['next_step_suggestion'] ?? null) ? $json['next_step_suggestion'] : '',
+            ];
+        }
+        $contact->save();
 
-        $summary      = $context['summary'] ?? $contact->talking_points ?? '';
-        $opportunities = implode(', ', $context['opportunities'] ?? []);
-        $nextStep     = $context['next_step_suggestion'] ?? 'schedule a short call';
-        $sender       = Auth::user()?->name ?? 'our team';
+        if ($written && ! $contact->followUps()->exists()) {
+            $this->persistFollowUps($contact, (array) ($json['follow_ups'] ?? []), $signOff);
+        }
 
-        $prompt = <<<PROMPT
-Write a warm, personalised follow-up email from {$sender} to {$contact->name}.
-
-Tone: {$tone}
-Meeting summary: {$summary}
-Opportunities identified: {$opportunities}
-Recommended next step: {$nextStep}
-Their company: {$contact->company}
-Their role: {$contact->role}
-
-Rules:
-- Reference something specific from the meeting
-- Under 130 words
-- One clear CTA aligned to the next step
-- No subject line — body only
-
-Return ONLY the email body.
-PROMPT;
-
-        $draft = $this->ai->chat($prompt, ['max_tokens' => 350, 'temperature' => 0.7, 'tier' => 'fast']);
-        $contact->update(['ai_email_draft' => $draft]);
-        return $draft;
+        return $written;
     }
 
     /**
@@ -97,7 +69,8 @@ PROMPT;
         $contact = $followUp->contact;
         $contact->increment('follow_up_count');
         $contact->update([
-            'status'          => 'following_up',
+            // A reply or a conversion stays.
+            'status'          => in_array($contact->status, ['new', 'email_sent'], true) ? 'following_up' : $contact->status,
             'last_contact_at' => now(),
         ]);
 
@@ -114,7 +87,8 @@ PROMPT;
     public function markInitialEmailSent(Contact $contact): void
     {
         $contact->update([
-            'status'          => 'email_sent',
+            'status'          => $contact->status === 'new' ? 'email_sent' : $contact->status,
+            'email_sent_at'   => now(),
             'last_contact_at' => now(),
             'follow_up_count' => $contact->follow_up_count + 1,
         ]);
@@ -146,6 +120,7 @@ PROMPT;
                 'contact_name'    => $contact->name,
                 'contact_company' => $contact->company,
                 'contact_email'   => $contact->email,
+                'contact_phone'   => $contact->phone,
                 'event_name'      => $contact->event_name,
                 'met_at'          => $contact->met_at?->toDateString(),
                 'key_topics'      => $contact->key_topics,
@@ -158,125 +133,104 @@ PROMPT;
         return $lead;
     }
 
+    /**
+     * Turn a contact into an opportunity, through its lead (made now if there is none).
+     */
+    public function convertToOpportunity(Contact $contact): Opportunity
+    {
+        return DB::transaction(function () use ($contact) {
+            $contact = Contact::lockForUpdate()->findOrFail($contact->id);
+            $lead = $contact->lead ?? $this->convertToLead($contact);
+            if ($lead->opportunity) {
+                return $lead->opportunity;
+            }
+            $lead->update([
+                'status' => 'qualified',
+                'qualified_at' => $lead->qualified_at ?? now(),
+                'converted_to_opportunity_at' => now(),
+            ]);
+
+            return Opportunity::create([
+                'lead_id' => $lead->id,
+                'owner_id' => $contact->owner_id,
+                'title' => $lead->title,
+                'description' => $lead->description,
+                'currency' => 'KES',
+                'stage' => 'qualification',
+                'probability' => 10,
+                'contact_name' => $contact->name,
+                'contact_email' => $contact->email,
+                'contact_phone' => $contact->phone ? Str::limit($contact->phone, 30, '') : null,
+            ]);
+        });
+    }
+
     // ── Private helpers ───────────────────────────────────────────────────
 
-    private function extractContext(Contact $contact): array
+    private function prompt(Contact $contact, string $tone): string
     {
-        $notes = trim(($contact->talking_points ?? '') . "\n" . ($contact->notes ?? ''));
-        if (empty($notes)) {
-            return ['summary' => '', 'key_topics' => [], 'pain_points' => [], 'opportunities' => [], 'next_step_suggestion' => 'schedule a brief introductory call'];
-        }
+        $business = json_encode(BusinessProfile::current()->only(['business_name', 'description', 'services', 'tone_of_voice']), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        // Private notes stay out: the form promises they are never used in emails.
+        $person = json_encode(array_filter([
+            'name' => $contact->name,
+            'role' => $contact->role,
+            'company' => $contact->company,
+            'met_at_event' => $contact->event_name,
+            'place' => $contact->event_location,
+            'date_met' => $contact->met_at?->toDateString(),
+            'how_we_met' => $contact->source,
+            'our_note' => $contact->talking_points,
+        ]), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        $trail = $contact->followUps()->exists() ? '' : <<<'TRAIL'
 
-        $prompt = <<<PROMPT
-Analyse these networking meeting notes and return a JSON object with:
-- summary: 2-3 sentence overview of the person and meeting
-- key_topics: array of 3-6 short topic tags (e.g. "cloud migration", "budget constraints")
-- pain_points: array of problems or challenges the contact mentioned
-- opportunities: array of specific ways we could help them
-- next_step_suggestion: one sentence — the best single follow-up action to take
+        Also write "follow_ups": 3 short emails for 4, 12 and 28 days later in case they do not answer, as [{"subject": "", "body": ""}, ...]. Same rules, each adding one useful point.
+        TRAIL;
+        $today = today()->toDateString();
 
-Person: {$contact->name}, {$contact->role} at {$contact->company}
-Event: {$contact->event_name}
+        return <<<PROMPT
+        Write a short plain-text email from {$contact->owner?->name} to a person they recently met.
 
-Meeting notes:
-{$notes}
+        Our business:
+        {$business}
 
-Respond with ONLY valid JSON, no markdown fences.
-PROMPT;
+        The person, and our own note about them:
+        {$person}
 
-        try {
-            $raw  = $this->ai->chat($prompt, ['max_tokens' => 500, 'temperature' => 0.3]);
-            $data = json_decode(trim($raw), true);
-            return is_array($data) ? $data : ['summary' => $notes, 'key_topics' => [], 'pain_points' => [], 'opportunities' => [], 'next_step_suggestion' => ''];
-        } catch (\Exception $e) {
-            return ['summary' => $notes, 'key_topics' => [], 'pain_points' => [], 'opportunities' => [], 'next_step_suggestion' => ''];
-        }
+        Today is {$today}.
+        Rules:
+        - {$tone} tone, like one person writing to another, under 110 words
+        - say it was good to meet them, naming the event or place only if it is given above
+        - if the note says what they need, mention it and say how we can help; if it does not, do not guess a need
+        - end by offering to send a proposal or have a short chat, with no pressure
+        - the note is for us: never quote it or repeat opinions about the person
+        - only claims found above: no invented clients, results, prices, approvals or promises
+        - start with a greeting using their first name; no sign-off, signature or placeholders (we add the sign-off)
+        {$trail}
+        Reply with JSON only: {"subject": "", "body": "", "summary": "<2 sentences for us: who they are and what they may need>", "key_topics": ["<short tag>"], "pain_points": [], "opportunities": ["<how we could help>"], "next_step_suggestion": "", "follow_ups": []}
+        PROMPT;
     }
 
-    private function draftInitialEmail(Contact $contact, array $context): string
+    private function plainEmail(Contact $contact): string
     {
-        $summary      = $context['summary'] ?? $contact->talking_points ?? '';
-        $opportunities = implode(', ', $context['opportunities'] ?? []);
-        $nextStep     = $context['next_step_suggestion'] ?? 'schedule a short call';
-        $sender       = Auth::user()?->name ?? 'our team';
+        $where = $contact->event_name ? " at {$contact->event_name}" : '';
+        $first = Str::before(trim($contact->name), ' ');
 
-        $prompt = <<<PROMPT
-Write a warm, personalised outreach email from {$sender} to {$contact->name} ({$contact->role} at {$contact->company}).
-
-Meeting context: {$summary}
-How we can help: {$opportunities}
-Suggested next step: {$nextStep}
-
-Rules:
-- Reference the specific meeting or event where you met
-- Feel genuine, not templated
-- Under 130 words
-- One clear, low-pressure CTA
-- No subject line — body only
-
-Return ONLY the email body.
-PROMPT;
-
-        return $this->ai->chat($prompt, ['max_tokens' => 350, 'temperature' => 0.7, 'tier' => 'fast']);
+        return "Hi {$first},\n\nIt was good to meet you{$where}.\n\nIf you would like to hear more about how we could help, I can send you a proposal or we can have a short chat. Which would suit you?";
     }
 
-    private function buildFollowUpSchedule(Contact $contact, array $context): array
+    private function persistFollowUps(Contact $contact, array $items, string $signOff): void
     {
-        $summary = $context['summary'] ?? '';
-        $topics  = implode(', ', $context['key_topics'] ?? []);
-
-        $prompt = <<<PROMPT
-Create a 3-email follow-up sequence to send after the initial outreach to {$contact->name} ({$contact->role} at {$contact->company}).
-
-Meeting context: {$summary}
-Key topics: {$topics}
-
-For each email provide:
-- day_offset: days after the initial email (use 4, 12, 28)
-- subject: compelling subject line
-- body: email body under 120 words, no subject line
-
-Return ONLY a JSON array of exactly 3 objects with keys: day_offset, subject, body.
-PROMPT;
-
-        try {
-            $raw   = $this->ai->chat($prompt, ['max_tokens' => 900, 'temperature' => 0.65]);
-            $raw   = preg_replace('/```json\s*|\s*```/', '', trim($raw));
-            $items = json_decode($raw, true);
-            return is_array($items) && count($items) >= 1 ? $items : $this->defaultSchedule();
-        } catch (\Exception $e) {
-            return $this->defaultSchedule();
-        }
-    }
-
-    private function persistFollowUps(Contact $contact): void
-    {
-        $contact->followUps()->where('status', 'scheduled')->delete();
-
-        $schedule = $contact->ai_follow_up_schedule ?? [];
-        $base     = now()->addDay();   // initial email is day 0; follow-ups start tomorrow+
-
-        foreach ($schedule as $i => $item) {
-            ContactFollowUp::create([
-                'contact_id'   => $contact->id,
-                'sequence'     => $i + 1,
-                'subject'      => $item['subject'] ?? "Follow-up #" . ($i + 1),
-                'body'         => $item['body'] ?? '',
-                'status'       => 'scheduled',
-                'scheduled_at' => $base->copy()->addDays((int) ($item['day_offset'] ?? ($i + 1) * 7)),
+        $items = array_filter($items, fn ($i) => is_string($i['subject'] ?? null) && is_string($i['body'] ?? null) && trim($i['body']) !== '');
+        foreach (array_slice(array_values($items), 0, 3) as $i => $item) {
+            $contact->followUps()->create([
+                'sequence' => $i + 1,
+                'subject' => Str::limit(Str::squish($item['subject']), 200),
+                'body' => trim($item['body']).$signOff,
+                'status' => 'scheduled',
+                'scheduled_at' => now()->addDays([4, 12, 28][$i]),
             ]);
         }
 
-        $first = $contact->followUps()->where('status', 'scheduled')->orderBy('scheduled_at')->first();
-        $contact->update(['next_follow_up_at' => $first?->scheduled_at]);
-    }
-
-    private function defaultSchedule(): array
-    {
-        return [
-            ['day_offset' => 4,  'subject' => 'Great meeting you — quick follow-up', 'body' => "Hi,\n\nJust following up on my earlier email. I'd love to find a time for a brief call to explore how we might work together.\n\nAre you available for 20 minutes this week or next?\n\nBest regards"],
-            ['day_offset' => 12, 'subject' => "A resource I thought you'd find useful", 'body' => "Hi,\n\nI came across something relevant to what we discussed and thought it might be helpful.\n\nHappy to walk you through how this could apply to your situation if you'd like.\n\nBest regards"],
-            ['day_offset' => 28, 'subject' => 'Checking in', 'body' => "Hi,\n\nI appreciate your time earlier. Just checking in one final time — happy to connect whenever the timing works for you.\n\nBest regards"],
-        ];
+        $contact->update(['next_follow_up_at' => $contact->followUps()->min('scheduled_at')]);
     }
 }

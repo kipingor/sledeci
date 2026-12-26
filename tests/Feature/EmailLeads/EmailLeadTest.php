@@ -245,7 +245,7 @@ test('each user connects, checks and disconnects their own mailbox', function ()
     $this->actingAs($sales)->get('/settings/email/callback?code=c&state=guess')->assertForbidden();
     $to = $this->post('/settings/email/connect')->assertRedirect()->headers->get('Location');
     parse_str(parse_url($to, PHP_URL_QUERY), $query);
-    expect($to)->toStartWith('https://accounts.zoho.com/oauth/v2/auth?')->and($query['scope'])->toBe('ZohoMail.messages.READ,ZohoMail.accounts.READ');
+    expect($to)->toStartWith('https://accounts.zoho.com/oauth/v2/auth?')->and($query['scope'])->toBe('ZohoMail.messages.READ,ZohoMail.messages.CREATE,ZohoMail.accounts.READ');
     $this->get('/settings/email/callback?code=c&state='.$query['state'])->assertRedirect('/settings/email')->assertSessionHas('success');
 
     $mailbox = Mailbox::firstWhere('user_id', $sales->id);

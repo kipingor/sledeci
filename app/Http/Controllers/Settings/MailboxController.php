@@ -18,10 +18,10 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Throwable;
 
-/** Lets each user connect their own Zoho mailbox, for reading only. */
+/** Lets each user connect their own Zoho mailbox: reading, and sending emails they approve one by one. */
 class MailboxController extends Controller
 {
-    private const SCOPES = 'ZohoMail.messages.READ,ZohoMail.accounts.READ';
+    private const SCOPES = 'ZohoMail.messages.READ,ZohoMail.messages.CREATE,ZohoMail.accounts.READ';
 
     public function edit(Request $request): Response
     {
