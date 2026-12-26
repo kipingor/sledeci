@@ -122,7 +122,7 @@ class MobileMoneyWebhookTest extends TestCase
             '*/oauth/*' => Http::response(['access_token' => 't']),
             '*/stkpush/*' => Http::response(['ResponseCode' => '0', 'CheckoutRequestID' => 'ws_CO_POS', 'MerchantRequestID' => 'm-2']),
         ]);
-        config(['services.mpesa.consumer_key' => 'k', 'services.mpesa.consumer_secret' => 's']);
+        config(['services.mpesa.consumer_key' => 'k', 'services.mpesa.consumer_secret' => 's', 'services.mpesa.shortcode' => '1', 'services.mpesa.passkey' => 'p']);
         $cashier = User::factory()->create();
         $cashier->assignRole('sales');
 

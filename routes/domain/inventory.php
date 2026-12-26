@@ -50,6 +50,7 @@ Route::prefix('pos')->name('pos.')->group(function () {
     Route::get('/', [PosController::class, 'index'])->name('index');
     Route::post('/checkout', [PosController::class, 'checkout'])->name('checkout');
     Route::post('/mpesa-push', [PosController::class, 'mpesaPush'])->name('mpesa-push');
+    Route::get('/mpesa-status/{reference}', [PosController::class, 'mpesaStatus'])->where('reference', 'TILL-[A-Z0-9]+')->name('mpesa-status');
     Route::get('/receipt/{sale:receipt_number}', [PosController::class, 'receipt'])->name('receipt');
     Route::get('/history', [PosController::class, 'history'])->name('history');
     Route::post('/shift/open', [PosController::class, 'openShift'])->name('shift.open');

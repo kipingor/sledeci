@@ -488,6 +488,15 @@ class MobileMoneyService implements PaymentGateway
     // Helpers
     // ─────────────────────────────────────────────────────────────────────────
 
+    /** Whether the business has its own Safaricom (Daraja) credentials. */
+    public function mpesaReady(): bool
+    {
+        $mpesa = config('services.mpesa');
+
+        return filled($mpesa['consumer_key']) && filled($mpesa['consumer_secret'])
+            && filled($mpesa['shortcode']) && filled($mpesa['passkey']);
+    }
+
     private function mpesaToken(): string
     {
         $key    = config('services.mpesa.consumer_key');
@@ -519,7 +528,7 @@ class MobileMoneyService implements PaymentGateway
         return $response->json('access_token');
     }
 
-    private function normalizeMpesaPhone(string $phone): string
+    public function normalizeMpesaPhone(string $phone): string
     {
         $phone = preg_replace('/\D/', '', $phone);
         if (str_starts_with($phone, '0')) {

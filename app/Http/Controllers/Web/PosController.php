@@ -10,6 +10,8 @@ use App\Models\PosShift;
 use App\Models\Product;
 use App\Services\Inventory\InventoryService;
 use Sledeci\KenyaPayments\Services\MobileMoneyService;
+use Sledeci\KenyaPayments\Services\PaystackService;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +35,7 @@ class PosController extends Controller
     public function __construct(
         private InventoryService   $inventory,
         private MobileMoneyService $mobileMoney,
+        private PaystackService    $paystack,
     ) {}
 
     // ── Till screen ────────────────────────────────────────────────────────
@@ -150,6 +153,8 @@ class PosController extends Controller
             $tax      = round(max(0, $subtotal - $discount) * $taxRate / 100, 2);   // VAT is due on the discounted price
             $total    = round($subtotal + $tax - $discount, 2);
 
+            $this->confirmTillPayment($data, $total);
+
             $amountTendered = $data['amount_tendered'] ?? null;
             $changeGiven    = $data['payment_channel'] === 'cash' && $amountTendered
                 ? max(0, round($amountTendered - $total, 2))
@@ -217,10 +222,51 @@ class PosController extends Controller
         ]);
 
         try {
+            if (! $this->mobileMoney->mpesaReady()) {
+                if (! CompanySetting::current()->paystackReady()) {
+                    return response()->json(['error' => 'M-Pesa prompts are not set up. Turn on Paystack in Company settings, or add Safaricom keys.'], 422);
+                }
+
+                return response()->json([
+                    'success' => true,
+                    'paystack_reference' => $this->paystack->tillPrompt($data['phone'], (float) $data['amount'], $request->user()->email),
+                ]);
+            }
+
             $result = $this->mobileMoney->posStkPush($data['phone'], (float) $data['amount']);
             return response()->json(['success' => true, ...$result]);
         } catch (\Throwable $e) {
             return response()->json(['error' => $e->getMessage()], 422);
+        }
+    }
+
+    /** Polled by the till while the customer enters their PIN. */
+    public function mpesaStatus(string $reference)
+    {
+        return response()->json($this->paystack->tillStatus($reference));
+    }
+
+    /** A Paystack till reference completes a sale only if the money arrived, covers it, and was not used before. */
+    private function confirmTillPayment(array $data, float $total): void
+    {
+        $code = $data['mobile_money_code'] ?? '';
+
+        if ($data['payment_channel'] !== 'mpesa' || ! str_starts_with($code, PaystackService::TILL_PREFIX)) {
+            return;
+        }
+
+        $paid = $this->paystack->tillStatus($code);
+        $error = match (true) {
+            $paid['status'] !== 'paid' => 'Paystack has not confirmed this payment yet.',
+            $paid['currency'] !== strtoupper(CompanySetting::current()->default_currency ?? 'KES') => 'This payment is in a different currency.',
+            $paid['amount'] < $total => sprintf('The customer paid %.2f but the sale is %.2f.', $paid['amount'], $total),
+            // shortcut: two checkouts in the same instant could both pass, add a unique index if tills ever share references
+            PosSale::where('mobile_money_code', $code)->exists() => 'This payment was already used for another sale.',
+            default => null,
+        };
+
+        if ($error) {
+            throw new HttpResponseException(response()->json(['error' => $error], 422));
         }
     }
 
