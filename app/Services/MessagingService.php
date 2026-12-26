@@ -4,7 +4,9 @@ namespace App\Services;
 
 use Sledeci\Accounting\Models\Invoice;
 use App\Models\CompanySetting;
+use App\Mail\WorkflowEmail;
 use App\Models\MessageLog;
+use App\Models\User;
 use App\Support\InvoicePayLink;
 use Sledeci\Accounting\Mail\InvoiceMail;
 use Sledeci\Accounting\Models\Payment;
@@ -83,7 +85,12 @@ class MessagingService
      */
     public function reminderRoute(Invoice $invoice): ?array
     {
-        $client = $invoice->client;
+        return $this->routeTo($invoice->client);
+    }
+
+    /** @return array{channel: string, to: string}|null how a message would reach this client; null when it cannot */
+    public function routeTo(?User $client): ?array
+    {
         if (filled($client?->phone) && (config('services.whatsapp.token') || config('services.africas_talking.api_key'))) {
             return ['channel' => 'message', 'to' => $client->phone];
         }
@@ -135,6 +142,32 @@ class MessagingService
         ]);
 
         return $this->send($route['to'], $body, 'payment_reminder', $invoice);
+    }
+
+    /** Send a client a message in the owner's words. The greeting and company name are added around it. */
+    public function sendToClient(User $client, string $subject, string $text, string $template): MessageLog
+    {
+        $route = $this->routeTo($client);
+        if (! $route) {
+            return new MessageLog(['status' => 'failed', 'provider_error' => 'No phone number or email address']);
+        }
+
+        $company = CompanySetting::current()->documentCompany();
+        if ($route['channel'] === 'email') {
+            $mail = new WorkflowEmail($subject, "Hi {$client->name},\n\n{$text}");
+            if (filled($company['email'] ?? null)) {
+                $mail->replyTo($company['email']);
+            }
+            Mail::to($route['to'], $client->name)->queue($mail);
+
+            return MessageLog::create([
+                'messageable_type' => User::class, 'messageable_id' => $client->id, 'sent_by' => auth()->id(),
+                'channel' => 'email', 'to_email' => $route['to'], 'to_name' => $client->name,
+                'template' => $template, 'body' => $text, 'status' => 'sent', 'sent_at' => now(),
+            ]);
+        }
+
+        return $this->send($route['to'], "Hi {$client->name}, {$text}\n— ".($company['name'] ?? config('app.name')), $template, $client);
     }
 
     /**

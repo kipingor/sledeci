@@ -41,7 +41,7 @@ class MorningBriefService
     ];
 
     /** Things on the "needs your attention" list that are dangers rather than decisions. */
-    private const RISKS = ['late_invoices', 'overdue_tasks', 'tender_deadlines'];
+    private const RISKS = ['late_invoices', 'overdue_tasks', 'tender_deadlines', 'quiet_customers'];
 
     public function __construct(private AiClientInterface $ai, private CashRunwayService $runway) {}
 
@@ -190,6 +190,7 @@ class MorningBriefService
         return $this->lines([
             $attention->has('late_invoices') ? $this->lateInvoices($user, $attention['late_invoices']) : null,
             $attention->get('tender_deadlines'),
+            $attention->get('quiet_customers'),
             $projects->isEmpty() ? null : $this->line('projects_late', $this->count($projects->count(), 'project').' past the end date', $this->names($projects->pluck('name')), route('web.projects.index'), true),
             $risks->isEmpty() ? null : $this->line('project_risks', $this->count($risks->count(), 'high project risk').' still open', $this->names($risks->map(fn ($r) => $r->project->name)), route('web.projects.index')),
             $tasks === 0 ? null : $this->line('team_tasks_late', $this->count($tasks, 'task').' overdue across the team', null, route('web.projects.index')),

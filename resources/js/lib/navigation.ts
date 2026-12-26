@@ -126,6 +126,7 @@ export const navGroups: NavGroup[] = [
                 icon: Building2,
                 pages: [
                     page('Clients', web.clients.index().url, 'clients'),
+                    page('Gone quiet', '/clients/quiet', 'clients'),
                     page('Contacts', web.contacts.index().url, 'contacts'),
                     page('Client reports', web.clientReports.index().url, 'client-reports'),
                 ],

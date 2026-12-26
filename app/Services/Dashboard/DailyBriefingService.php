@@ -14,7 +14,9 @@ use App\Models\Task;
 use App\Models\Tender;
 use App\Models\ProspectEmail;
 use App\Models\User;
+use App\Http\Middleware\EnforceModuleAccess;
 use App\Services\InvoiceChaser;
+use App\Services\QuietCustomers;
 use App\Services\Tender\TenderScout;
 use App\Services\Zoho\ZohoMailClient;
 use Illuminate\Support\Carbon;
@@ -219,6 +221,15 @@ class DailyBriefingService
                 $items[] = ['key' => 'invoice_reminders', 'tone' => 'soon', 'count' => $reminders,
                     'label' => $reminders === 1 ? 'invoice reminder is ready to send' : 'invoice reminders are ready to send',
                     'href' => route('web.invoices.reminders')];
+            }
+        }
+
+        if (EnforceModuleAccess::canWrite($user, 'clients')) {
+            $quiet = app(QuietCustomers::class)->waiting()->whereNotNull('route')->count();
+            if ($quiet) {
+                $items[] = ['key' => 'quiet_customers', 'tone' => 'soon', 'count' => $quiet,
+                    'label' => $quiet === 1 ? 'customer has gone quiet' : 'customers have gone quiet',
+                    'href' => route('web.clients.quiet')];
             }
         }
 
