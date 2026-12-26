@@ -22,13 +22,14 @@ function WebsiteTheme() {
  * Chrome shared by every public page: header, navigation and footer.
  * The authenticated app uses AppLayout instead.
  */
-export default function PublicLayout({ children, canRegister = true }: { children: ReactNode; canRegister?: boolean }) {
+export default function PublicLayout({ children }: { children: ReactNode }) {
     const {
         auth,
         name: appName,
         brand,
         company,
-    } = usePage<SharedData & { brand?: { logo_url?: string | null; on_website?: boolean }; company?: SiteCompany | null }>().props;
+        canRegister,
+    } = usePage<SharedData & { canRegister?: boolean; brand?: { logo_url?: string | null; on_website?: boolean }; company?: SiteCompany | null }>().props;
     // Set when the site is about the company that installed Sledeci, not about Sledeci itself.
     const name = company?.name ?? appName;
     const solutionsLabel = company ? 'Services' : 'Solutions';

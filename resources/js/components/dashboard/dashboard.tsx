@@ -25,8 +25,8 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { FinancialPulse } from '@/pages/dashboard/financial-pulse';
 
-/** showForecast is off when the page already opens with the money timeline: two forecasts would disagree. */
-export function Dashboard({ showForecast = true }: { showForecast?: boolean }) {
+/** showFinances matches the server's check on financial-pulse: only people who may see invoices. */
+export function Dashboard({ showFinances = false }: { showFinances?: boolean }) {
     const [data, setData] = useState<DashboardData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -177,8 +177,7 @@ export function Dashboard({ showForecast = true }: { showForecast?: boolean }) {
                 />
             </div>
 
-            {/* Financial Pilse */}
-            <FinancialPulse showForecast={showForecast} />
+            {showFinances && <FinancialPulse />}
 
             {/* Charts Row 1 */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -315,3 +315,16 @@ test('the tender note is hidden when the agent is off and from staff who do not 
     BusinessProfile::current()->update(['tenders_enabled' => false]);
     expect(tenderNote($this->owner))->toBeNull();
 });
+
+test('a won tender becomes a project in the same currency, once', function () {
+    $tender = Tender::create([
+        'owner_id' => $this->owner->id, 'title' => 'Classroom block', 'status' => 'won',
+        'estimated_value' => 4500000, 'currency' => 'KES', 'approval_status' => 'not_required',
+    ]);
+
+    $this->actingAs($this->owner)->postJson("/tenders/{$tender->id}/convert-to-project")->assertOk();
+    $project = $tender->refresh()->project;
+
+    expect($project->currency)->toBe('KES')->and((float) $project->budget)->toBe(4500000.0);
+    $this->postJson("/tenders/{$tender->id}/convert-to-project")->assertStatus(422);
+});

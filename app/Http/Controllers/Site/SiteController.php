@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
-use App\Http\Middleware\EnsureRegistrationEnabled;
 use App\Http\Requests\Careers\StoreContactMessageRequest;
 use App\Models\CompanySetting;
 use App\Models\ContactMessage;
@@ -15,7 +14,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
-use Laravel\Fortify\Features;
 use Throwable;
 
 /**
@@ -37,7 +35,6 @@ class SiteController extends Controller
         }
 
         return Inertia::render('welcome', [
-            'canRegister' => Features::enabled(Features::registration()) && EnsureRegistrationEnabled::registrationOpen(),
             'openRoles' => JobPosting::open()->count(),
             'template' => $template,
             'company' => PublicSite::company($template),
