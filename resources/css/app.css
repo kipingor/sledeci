@@ -12,6 +12,7 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-hand: 'Kalam', cursive;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -139,5 +140,19 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+/* Handwriting on the homepage invoice book (components/site/invoice-book.tsx). */
+@font-face {
+    font-family: 'Kalam';
+    src: url('../fonts/kalam-latin-400.woff2') format('woff2');
+    font-display: swap;
+}
+
+@keyframes stamp {
+    from {
+        opacity: 0;
+        scale: 1.6;
     }
 }

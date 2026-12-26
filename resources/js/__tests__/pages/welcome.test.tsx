@@ -1,55 +1,89 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-vi.mock('@inertiajs/react', () => ({
-    Head: () => null,
-    Link: ({ children, ...props }: any) => (
-        <a href={props.href} {...props}>
-            {children}
-        </a>
-    ),
-}));
+const { post } = vi.hoisted(() => ({ post: vi.fn() }));
+
+vi.mock('@inertiajs/react', async () => {
+    const { useState } = await import('react');
+
+    return {
+        Head: () => null,
+        Link: ({ children, ...props }: any) => <a {...props}>{children}</a>,
+        useForm: (initial: any) => {
+            const [data, set] = useState(initial);
+            let change = (values: any) => values;
+
+            return {
+                data,
+                errors: {},
+                setData: (key: string, value: string) =>
+                    set({ ...data, [key]: value }),
+                transform: (fn: any) => (change = fn),
+                post: (url: string) => post(url, change(data)),
+            };
+        },
+    };
+});
 vi.mock('@/components/site/public-layout', () => ({
     default: ({ children }: any) => <div>{children}</div>,
 }));
 
 import Welcome from '@/pages/welcome';
 
-describe('Welcome goal switcher', () => {
-    it('starts with Sell more and updates the copy and primary action', () => {
-        render(<Welcome canRegister />);
+const type = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const press = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }));
 
-        expect(
-            screen.getByRole('button', { name: 'Sell more' }),
-        ).toHaveAttribute('aria-pressed', 'true');
-        expect(
-            screen.getByText('Find, qualify and convert better leads.'),
-        ).toBeInTheDocument();
-
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Organize operations' }),
-        );
-
-        expect(
-            screen.getByText(
-                'Plan projects, teams and delivery from one shared place.',
-            ),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByRole('link', { name: 'Explore solutions' }),
-        ).toBeInTheDocument();
+describe('Homepage invoice book', () => {
+    beforeEach(() => {
+        post.mockClear();
+        Element.prototype.scrollIntoView = vi.fn(); // jsdom has none
     });
 
-    it('uses Explore solutions when registration is unavailable', () => {
-        render(<Welcome canRegister={false} />);
+    it('carries one entry through to the books and sends it with the enquiry', () => {
+        render(<Welcome canRegister />);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Sell more' }));
+        type('Your business', 'Wanjiku Electricals');
+        type('Your customer', 'Mwangaza School');
+        type('What you did', 'Wiring');
+        type('Price in KES', '142,500 bob');
+        expect(screen.getAllByText('KES 142,500')).toHaveLength(2);
 
+        press('Record the payment');
+        expect(screen.getByText('Paid')).toBeInTheDocument();
+
+        press('Open the books');
+        expect(screen.getByText('-142,500')).toBeInTheDocument();
+
+        type('Your name', 'Wanjiku');
+        type('Your email', 'w@example.com');
+        press('Show me how');
+
+        const [, sent] = post.mock.calls[0];
+        expect(sent).toMatchObject({
+            name: 'Wanjiku',
+            email: 'w@example.com',
+            company: 'Wanjiku Electricals',
+            website: '',
+        });
+        expect(sent.message).toContain('"Wiring" at KES 142,500');
+        // The form does not say the customer's name is sent, so it must not be.
+        expect(JSON.stringify(sent)).not.toContain('Mwangaza');
+    });
+
+    it('offers an account only when registration is open', () => {
+        const { unmount } = render(<Welcome canRegister={false} />);
+        press('Books');
         expect(
-            screen.getByRole('link', { name: 'Explore solutions' }),
-        ).toBeInTheDocument();
-        expect(
-            screen.queryByRole('link', { name: 'Get started' }),
+            screen.queryByRole('link', { name: 'Create an account' }),
         ).not.toBeInTheDocument();
+        unmount();
+
+        render(<Welcome canRegister />);
+        press('Books');
+        expect(
+            screen.getByRole('link', { name: 'Create an account' }),
+        ).toBeInTheDocument();
     });
 });

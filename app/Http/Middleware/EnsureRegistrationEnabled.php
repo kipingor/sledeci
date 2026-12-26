@@ -17,14 +17,14 @@ class EnsureRegistrationEnabled
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('register') && ! $this->registrationOpen()) {
+        if ($request->is('register') && ! self::registrationOpen()) {
             abort($request->isMethod('GET') || $request->isMethod('HEAD') ? 404 : 403);
         }
 
         return $next($request);
     }
 
-    private function registrationOpen(): bool
+    public static function registrationOpen(): bool
     {
         if (! User::query()->exists()) {
             return true;
