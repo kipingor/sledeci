@@ -8,6 +8,7 @@ vi.mock('@inertiajs/react', async () => {
 
     return {
         Head: () => null,
+        usePage: () => ({ props: {} }),
         Link: ({ children, ...props }: any) => <a {...props}>{children}</a>,
         useForm: (initial: any) => {
             const [data, set] = useState(initial);
@@ -86,4 +87,66 @@ describe('Homepage invoice book', () => {
             screen.getByRole('link', { name: 'Create an account' }),
         ).toBeInTheDocument();
     });
+});
+
+describe('Company homepage quote request', () => {
+    const company = {
+        name: 'Jua Solar',
+        services: ['Rooftop solar', 'Battery backup'],
+        industries: [],
+        regions: ['Nairobi'],
+    };
+
+    beforeEach(() => post.mockClear());
+
+    it.each(['business', 'spotlight'] as const)(
+        'sends the chosen services from the %s template',
+        (template) => {
+            render(<Welcome template={template} company={company} />);
+
+            fireEvent.click(screen.getByLabelText('Rooftop solar'));
+            fireEvent.click(screen.getByLabelText('Battery backup'));
+            fireEvent.click(screen.getByLabelText('Rooftop solar')); // changed their mind
+            type('Your name', 'Otieno');
+            type('Your email', 'o@example.com');
+            type('Anything we should know', 'Three bedrooms');
+            press('Send request');
+
+            const [, sent] = post.mock.calls[0];
+            expect(sent).toMatchObject({
+                name: 'Otieno',
+                email: 'o@example.com',
+                subject: 'Quote request: Battery backup',
+            });
+            expect(sent.message).toContain('Services: Battery backup\n');
+            expect(sent.message).toContain('Three bedrooms');
+        },
+    );
+
+    it('sends the letter from the minimal template', () => {
+        render(<Welcome template="minimal" company={company} />);
+
+        type('What you need', 'Rooftop solar');
+        type('Where', 'Nairobi');
+        press('Send request');
+
+        expect(post.mock.calls[0][1].message).toContain(
+            'Services: Rooftop solar\nWhere: Nairobi',
+        );
+    });
+
+    it.each(['business', 'spotlight', 'minimal'] as const)(
+        'lets visitors ask on the %s template when no services are listed',
+        (template) => {
+            render(
+                <Welcome
+                    template={template}
+                    company={{ ...company, services: [], regions: [] }}
+                />,
+            );
+            press('Send request');
+
+            expect(post.mock.calls[0][1].subject).toBe('Quote request');
+        },
+    );
 });
