@@ -122,7 +122,7 @@ export default function PosIndex({ products, categories, openShift, currency, va
         setMpesaStatus('Sending STK push…');
         const { ok, json } = await postJson('/pos/mpesa-push', { phone: mpesaPhone, amount: total });
         setMpesaStatus(ok ? '✅ Sent — ask customer to check their phone' : `❌ ${json.error}`);
-        if (ok) setMpesaCode(json.reference ?? '');
+        // The sale stays locked until the cashier enters the receipt code: a sent prompt is not a payment.
     }
 
     async function completeSale() {

@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Sledeci\Accounting\Models\Invoice;
 use Sledeci\KenyaPayments\Models\MobileMoneyRequest;
 use Sledeci\Accounting\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
@@ -112,6 +114,24 @@ class MobileMoneyWebhookTest extends TestCase
     {
         $this->postJson('/webhooks/mpesa/pos-callback?token=test-secret', $this->stkPayload('unknown'))
             ->assertOk()->assertJson(['ResultCode' => 0]);
+    }
+
+    public function test_the_till_sends_a_prompt_whose_callback_carries_the_token(): void
+    {
+        Http::fake([
+            '*/oauth/*' => Http::response(['access_token' => 't']),
+            '*/stkpush/*' => Http::response(['ResponseCode' => '0', 'CheckoutRequestID' => 'ws_CO_POS', 'MerchantRequestID' => 'm-2']),
+        ]);
+        config(['services.mpesa.consumer_key' => 'k', 'services.mpesa.consumer_secret' => 's']);
+        $cashier = User::factory()->create();
+        $cashier->assignRole('sales');
+
+        $this->actingAs($cashier)->postJson('/pos/mpesa-push', ['phone' => '0700000000', 'amount' => 99.5])
+            ->assertOk()->assertJson(['success' => true, 'checkout_request_id' => 'ws_CO_POS']);
+
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'stkpush')
+            && $request['CallBackURL'] === route('webhooks.mpesa.pos-callback', ['token' => 'test-secret'])
+            && $request['PhoneNumber'] === '254700000000' && $request['Amount'] === 100);
     }
 
     public function test_fails_closed_in_production_without_secret(): void
