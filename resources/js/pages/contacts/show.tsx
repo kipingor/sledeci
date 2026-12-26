@@ -1,24 +1,20 @@
-/**
- * contacts/show.tsx — Amber Obsidian redesign
- * All fetch() API calls preserved exactly (mark-initial-sent, send follow-up,
- * regenerate-email, convert-to-lead). Only the layout and styling are updated.
- */
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { type BreadcrumbItem } from '@/types';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
     Mail, Phone, Building2, MapPin, Calendar, Sparkles,
     CheckCircle2, Clock, RotateCcw, TrendingUp, Send,
-    Tag, ChevronDown, ChevronUp, Edit, User, AlertTriangle,
+    Tag, Target, ChevronDown, ChevronUp, Edit, AlertTriangle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { toast } from 'sonner';
 
 interface FollowUp {
     id: number; sequence: number; subject: string; body: string;
@@ -32,10 +28,12 @@ interface Contact {
     status: string; follow_up_count: number;
     last_contact_at?: string; next_follow_up_at?: string;
     key_topics?: string[];
-    ai_email_draft?: string;
+    ai_email_draft?: string | null;
+    ai_email_subject?: string | null;
+    email_sent_at?: string | null;
     ai_context_summary?: { summary?: string; pain_points?: string[]; opportunities?: string[]; next_step_suggestion?: string };
     follow_ups: FollowUp[];
-    lead?: { id: number; title: string; status: string } | null;
+    lead?: { id: number; title: string; status: string; opportunity?: { id: number } | null } | null;
 }
 
 const STATUS: Record<string, { label: string; dot: string; pill: string }> = {
@@ -47,7 +45,7 @@ const STATUS: Record<string, { label: string; dot: string; pill: string }> = {
     dropped:      { label: 'Dropped',      dot: 'bg-red-400',     pill: 'bg-red-50 text-red-600 ring-red-200' },
 };
 const FU_STATUS: Record<string, { label: string; icon: React.ComponentType<any>; pill: string }> = {
-    scheduled: { label: 'Scheduled', icon: Clock,         pill: 'bg-amber-50 text-amber-700 ring-amber-200' },
+    scheduled: { label: 'Draft', icon: Clock,         pill: 'bg-amber-50 text-amber-700 ring-amber-200' },
     sent:      { label: 'Sent',      icon: Send,          pill: 'bg-blue-50 text-blue-700 ring-blue-200' },
     replied:   { label: 'Replied',   icon: CheckCircle2,  pill: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
     skipped:   { label: 'Skipped',   icon: ChevronDown,   pill: 'bg-gray-50 text-gray-500 ring-gray-200' },
@@ -58,20 +56,70 @@ function avCls(name: string) {
     return p[name.charCodeAt(0) % p.length];
 }
 
-function csrfToken() {
-    return (document.querySelector('meta[name=csrf-token]') as any)?.content ?? '';
+/** One drafted email: edit it, then approve and send exactly what is on screen. */
+function EmailEditor({ contact, followUp, canSend, isOwner, error, onSend, children }: {
+    contact: Contact; followUp?: FollowUp; canSend: boolean; isOwner: boolean;
+    error?: string; onSend: () => void; children?: React.ReactNode;
+}) {
+    const [subject, setSubject] = useState(followUp?.subject ?? contact.ai_email_subject ?? 'Good to meet you');
+    const [body, setBody] = useState(followUp?.body ?? contact.ai_email_draft ?? '');
+    const [busy, setBusy] = useState(false);
+    const id = followUp ? `follow-up-${followUp.id}` : 'first-email';
+    const options = { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) };
+
+    function send() {
+        onSend();
+        router.post(`/contacts/${contact.id}/send-email${followUp ? `/${followUp.id}` : ''}`, { subject, body }, options);
+    }
+
+    return (
+        <div className="space-y-3">
+            <p className="text-sm text-muted-foreground break-all">To {contact.email}</p>
+            <div className="space-y-1.5">
+                <Label htmlFor={`${id}-subject`}>Subject</Label>
+                <Input id={`${id}-subject`} value={subject} onChange={e => setSubject(e.target.value)} maxLength={255} className="bg-card" />
+            </div>
+            <div className="space-y-1.5">
+                <Label htmlFor={`${id}-body`}>Email</Label>
+                <Textarea id={`${id}-body`} value={body} onChange={e => setBody(e.target.value)} rows={10} maxLength={5000} className="bg-card" />
+            </div>
+            {children}
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            {!canSend && isOwner && (
+                <p className="text-sm text-muted-foreground">
+                    <Link href="/settings/email" className="underline">Connect your mailbox</Link> to send from here with one tap.
+                </p>
+            )}
+            <div className="flex flex-col gap-2 sm:flex-row">
+                {canSend && (
+                    <Button size="lg" onClick={send} disabled={busy || !subject.trim() || !body.trim()}>
+                        <Send /> {busy ? 'Sending…' : 'Approve and send'}
+                    </Button>
+                )}
+                <Button asChild size="lg" variant={canSend ? 'outline' : 'default'}>
+                    <a href={`mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}>
+                        <Mail /> Open in my mail app
+                    </a>
+                </Button>
+                <Button
+                    size="lg" variant="ghost" disabled={busy}
+                    onClick={() => router.post(`/contacts/${contact.id}/${followUp ? `follow-ups/${followUp.id}/send` : 'mark-initial-sent'}`, {}, options)}
+                >
+                    <CheckCircle2 /> I sent it myself
+                </Button>
+            </div>
+        </div>
+    );
 }
 
 export default function ContactShow() {
-    const { props } = usePage<{ contact: Contact }>();
-    const [contact,       setContact]       = useState(props.contact);
-    const [emailDraft,    setEmailDraft]    = useState(contact.ai_email_draft ?? '');
-    const [tone,          setTone]          = useState('professional');
-    const [regenLoading,  setRegenLoading]  = useState(false);
-    const [regenTakingLong, setRegenTakingLong] = useState(false);
-    const [sendingId,     setSendingId]     = useState<number | null>(null);
-    const [sendingInit,   setSendingInit]   = useState(false);
+    const { contact, isOwner, mailConnected, errors } = usePage<{
+        contact: Contact; isOwner: boolean; mailConnected: boolean; errors: { send?: string };
+    }>().props;
+    const [tone,          setTone]          = useState('warm');
+    const [drafting,      setDrafting]      = useState(false);
     const [converting,    setConverting]    = useState(false);
+    const [lastSent,      setLastSent]      = useState<number | null>(null);
     const [expandedFU,    setExpandedFU]    = useState<number | null>(null);
     const [activeTab,     setActiveTab]     = useState<'email' | 'followups' | 'insights'>('email');
 
@@ -86,81 +134,35 @@ export default function ContactShow() {
         && !['converted', 'dropped'].includes(contact.status);
     const sentCount = contact.follow_ups.filter(f => f.status !== 'scheduled').length;
 
-    // ── API calls (all preserved from original) ────────────────────────────
-    async function regenerateEmail() {
-        setRegenLoading(true);
-        setRegenTakingLong(false);
-        const slowTimer = window.setTimeout(() => setRegenTakingLong(true), 8000);
-        try {
-            const res = await fetch(`/contacts/${contact.id}/regenerate-email`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
-                body: JSON.stringify({ tone }),
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                if (data.code === 'ai_provider_timeout') {
-                    toast.error('AI service is taking longer than expected', { description: data.message });
-                } else {
-                    toast.error(data.message ?? 'Could not generate the email draft.');
-                }
-                return;
-            }
-            if (data.draft) setEmailDraft(data.draft);
-        } catch {
-            toast.error('Could not reach the application. Check your connection and try again.');
-        } finally {
-            window.clearTimeout(slowTimer);
-            setRegenLoading(false);
-            setRegenTakingLong(false);
+    function writeDraft() {
+        router.post(`/contacts/${contact.id}/regenerate-email`, { tone }, {
+            preserveScroll: true,
+            onStart: () => setDrafting(true),
+            onFinish: () => setDrafting(false),
+        });
+    }
+
+    // A person just added has no draft yet: ask for it once, now that they are safely saved.
+    const asked = useRef(false);
+    const needsDraft = isOwner && contact.status === 'new' && Boolean(contact.email) && !contact.ai_email_draft && !contact.email_sent_at;
+    useEffect(() => {
+        if (needsDraft && !asked.current) {
+            asked.current = true;
+            writeDraft();
         }
-    }
+    });
 
-    async function markInitialSent() {
-        setSendingInit(true);
-        try {
-            const res = await fetch(`/contacts/${contact.id}/mark-initial-sent`, {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': csrfToken() },
-            });
-            const data = await res.json();
-            if (data.success) setContact(c => ({ ...c, status: data.status }));
-        } finally { setSendingInit(false); }
-    }
-
-    async function sendFollowUp(followUp: FollowUp) {
-        setSendingId(followUp.id);
-        try {
-            const res = await fetch(`/contacts/${contact.id}/follow-ups/${followUp.id}/send`, {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': csrfToken() },
-            });
-            const data = await res.json();
-            if (data.success) {
-                setContact(c => ({
-                    ...c, status: data.status,
-                    follow_ups: c.follow_ups.map(f => f.id === followUp.id ? { ...f, status: 'sent' as const } : f),
-                }));
-            }
-        } finally { setSendingId(null); }
-    }
-
-    async function convertToLead() {
-        setConverting(true);
-        try {
-            const res = await fetch(`/contacts/${contact.id}/convert-to-lead`, {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': csrfToken() },
-            });
-            const data = await res.json();
-            if (data.lead_url) router.visit(data.lead_url);
-        } finally { setConverting(false); }
+    function convert(as: 'lead' | 'opportunity') {
+        router.post(`/contacts/${contact.id}/convert-to-lead`, { as }, {
+            onStart: () => setConverting(true),
+            onFinish: () => setConverting(false),
+        });
     }
 
     const tabs = [
-        { id: 'email',    label: 'Outreach Email' },
-        { id: 'followups',label: `Follow-up Trail (${sentCount}/${contact.follow_ups.length})` },
-        { id: 'insights', label: 'AI Insights' },
+        { id: 'email',    label: 'Follow-up email' },
+        { id: 'followups',label: `If no reply (${sentCount}/${contact.follow_ups.length})` },
+        { id: 'insights', label: 'Notes' },
     ];
 
     return (
@@ -170,8 +172,8 @@ export default function ContactShow() {
 
                 {/* ── Record header ── */}
                 <div className="bg-card border-b border-border">
-                    <div className="px-6 pt-5 pb-0">
-                        <div className="flex items-start justify-between gap-4 mb-3">
+                    <div className="px-4 pt-4 pb-0 md:px-6 md:pt-5">
+                        <div className="flex flex-col gap-3 mb-3 md:flex-row md:items-start md:justify-between md:gap-4">
                             <div className="flex items-center gap-3 min-w-0">
                                 <Avatar className="h-12 w-12 shrink-0">
                                     <AvatarFallback className={cn('text-lg font-bold', avCls(contact.name))}>
@@ -201,29 +203,30 @@ export default function ContactShow() {
                                     </div>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                                {!contact.lead && contact.status !== 'dropped' && (
-                                    <Button size="sm" variant="outline" onClick={convertToLead} disabled={converting} className="gap-1.5">
-                                        <TrendingUp className="h-3.5 w-3.5" />
-                                        {converting ? 'Converting…' : 'Convert to Lead'}
+                            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                                {contact.lead ? (
+                                    <Button asChild size="sm" variant="outline"><Link href={`/leads/${contact.lead.id}`}>View lead</Link></Button>
+                                ) : (
+                                    <Button size="sm" variant="outline" onClick={() => convert('lead')} disabled={converting}>
+                                        <TrendingUp /> Make a lead
                                     </Button>
                                 )}
-                                {contact.lead && (
-                                    <Button asChild size="sm" variant="outline">
-                                        <Link href={`/leads/${contact.lead.id}`}>View Lead</Link>
+                                {contact.lead?.opportunity ? (
+                                    <Button asChild size="sm" variant="outline"><Link href={`/opportunities/${contact.lead.opportunity.id}`}>View opportunity</Link></Button>
+                                ) : (
+                                    <Button size="sm" variant="outline" onClick={() => convert('opportunity')} disabled={converting}>
+                                        <Target /> Make an opportunity
                                     </Button>
                                 )}
-                                <Button asChild size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                                    <Link href={`/contacts/${contact.id}/edit`}>
-                                        <Edit className="h-3.5 w-3.5 mr-1.5" /> Edit
-                                    </Link>
+                                <Button asChild size="sm" variant="ghost">
+                                    <Link href={`/contacts/${contact.id}/edit`}><Edit /> Edit</Link>
                                 </Button>
                             </div>
                         </div>
                     </div>
 
                     {/* Highlights bar */}
-                    <div className="flex divide-x divide-border/60 border-t border-border bg-muted/20">
+                    <div className="hidden divide-x divide-border/60 border-t border-border bg-muted/20 md:flex">
                         {[
                             { label: 'Email',         value: contact.email ?? '—',    icon: Mail },
                             { label: 'Phone',         value: contact.phone ?? '—',    icon: Phone },
@@ -243,82 +246,66 @@ export default function ContactShow() {
                 </div>
 
                 {/* ── Body: left tabs + right sidebar ── */}
-                <div className="flex flex-1 min-h-0 overflow-hidden">
+                <div className="flex flex-1 min-h-0 flex-col md:flex-row md:overflow-hidden">
 
                     {/* Main tabs */}
-                    <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-                        <div className="flex border-b border-border bg-card">
+                    <div className="flex-1 min-w-0 flex flex-col md:overflow-hidden">
+                        <div className="flex overflow-x-auto border-b border-border bg-card">
                             {tabs.map(tab => (
                                 <button key={tab.id} onClick={() => setActiveTab(tab.id as any)}
-                                    className={cn('px-5 py-3 text-sm font-medium transition-colors whitespace-nowrap',
-                                        activeTab === tab.id ? 'sf-tab-active' : 'sf-tab-inactive')}>
+                                    className={cn('px-4 py-3 text-sm font-medium md:px-5 transition-colors whitespace-nowrap',
+                                        activeTab === tab.id ? 'border-b-2 border-primary text-foreground' : 'border-b-2 border-transparent text-muted-foreground hover:text-foreground')}>
                                     {tab.label}
                                 </button>
                             ))}
                         </div>
 
-                        <div className="flex-1 overflow-y-auto bg-card p-5">
+                        <div className="flex-1 overflow-y-auto bg-card p-4 md:p-5">
 
-                            {/* Outreach email */}
+                            {/* First email */}
                             {activeTab === 'email' && (
-                                <div className="max-w-2xl space-y-4">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <div className="flex items-center gap-1.5 text-sm font-medium text-primary">
-                                            <Sparkles className="h-4 w-4" /> Initial Outreach Email
+                                <div className="max-w-2xl">
+                                    {contact.email_sent_at ? (
+                                        <div className="space-y-3">
+                                            <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                                                <CheckCircle2 className="h-4 w-4" /> Sent {format(new Date(contact.email_sent_at), 'MMM d, yyyy')}
+                                            </p>
+                                            {contact.ai_email_subject && <p className="text-sm font-semibold">{contact.ai_email_subject}</p>}
+                                            <p className="text-sm whitespace-pre-wrap">{contact.ai_email_draft}</p>
                                         </div>
-                                        {contact.status === 'email_sent' && (
-                                            <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
-                                                Sent ✓
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="text-xs text-muted-foreground">AI-drafted from your meeting notes. Edit freely before sending.</p>
-                                    <Textarea
-                                        value={emailDraft}
-                                        onChange={e => setEmailDraft(e.target.value)}
-                                        rows={10}
-                                        className="font-mono text-sm resize-none"
-                                        placeholder="AI email draft will appear here…"
-                                    />
-                                    <div className="flex items-center gap-2 flex-wrap justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <Select value={tone} onValueChange={setTone}>
-                                                <SelectTrigger className="w-36 h-8 text-xs">
-                                                    <SelectValue placeholder="Tone" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="professional">Professional</SelectItem>
-                                                    <SelectItem value="warm">Warm & Friendly</SelectItem>
-                                                    <SelectItem value="concise">Brief & Direct</SelectItem>
-                                                    <SelectItem value="formal">Formal</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                            <Button variant="outline" size="sm" onClick={regenerateEmail} disabled={regenLoading} className="gap-1.5 h-8 text-xs">
-                                                <RotateCcw className={cn('h-3 w-3', regenLoading && 'animate-spin')} />
-                                                Regenerate
-                                            </Button>
-                                            {regenTakingLong && (
-                                                <span role="status" className="text-xs text-muted-foreground">
-                                                    AI is taking longer than usual; the application is still working.
-                                                </span>
-                                            )}
+                                    ) : !contact.email ? (
+                                        <div className="space-y-3">
+                                            <p className="text-sm text-muted-foreground">Add {contact.name}&apos;s email address and Sledeci writes a follow-up for you to approve.</p>
+                                            <Button asChild><Link href={`/contacts/${contact.id}/edit`}><Mail /> Add email address</Link></Button>
                                         </div>
-                                        <div className="flex gap-2">
-                                            {contact.email && (
-                                                <Button asChild size="sm" variant="outline" className="gap-1.5 h-8 text-xs">
-                                                    <a href={`mailto:${contact.email}?body=${encodeURIComponent(emailDraft)}`} target="_blank">
-                                                        <Mail className="h-3 w-3" /> Open in Mail
-                                                    </a>
+                                    ) : drafting && !contact.ai_email_draft ? (
+                                        <p role="status" className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+                                            <Sparkles className="h-4 w-4 animate-pulse text-primary" />
+                                            {contact.name} is saved. Writing your follow-up email…
+                                        </p>
+                                    ) : (
+                                        <EmailEditor
+                                            key={`${contact.ai_email_subject}|${contact.ai_email_draft}`}
+                                            contact={contact} isOwner={isOwner} canSend={mailConnected}
+                                            error={lastSent === 0 ? errors.send : undefined} onSend={() => setLastSent(0)}
+                                        >
+                                            <div className="flex items-center gap-2">
+                                                <Select value={tone} onValueChange={setTone}>
+                                                    <SelectTrigger className="w-40" aria-label="Tone"><SelectValue /></SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="warm">Warm</SelectItem>
+                                                        <SelectItem value="professional">Professional</SelectItem>
+                                                        <SelectItem value="concise">Short and direct</SelectItem>
+                                                        <SelectItem value="formal">Formal</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                                <Button variant="outline" onClick={writeDraft} disabled={drafting}>
+                                                    <RotateCcw className={cn(drafting && 'animate-spin')} />
+                                                    {drafting ? 'Writing…' : 'Write again'}
                                                 </Button>
-                                            )}
-                                            <Button size="sm" onClick={markInitialSent}
-                                                disabled={sendingInit || contact.status === 'email_sent'}
-                                                className="gap-1.5 h-8 text-xs bg-primary text-primary-foreground hover:bg-primary/90">
-                                                <Send className="h-3 w-3" />
-                                                {contact.status === 'email_sent' ? 'Sent ✓' : sendingInit ? 'Marking…' : 'Mark as Sent'}
-                                            </Button>
-                                        </div>
-                                    </div>
+                                            </div>
+                                        </EmailEditor>
+                                    )}
                                 </div>
                             )}
 
@@ -326,10 +313,10 @@ export default function ContactShow() {
                             {activeTab === 'followups' && (
                                 <div className="max-w-2xl space-y-3">
                                     <p className="text-xs text-muted-foreground">
-                                        {contact.follow_ups.length} follow-up emails · {sentCount} sent so far
+                                        Nothing here goes out on its own. Send one when its date comes and they have not replied.
                                     </p>
                                     {contact.follow_ups.length === 0 && (
-                                        <p className="text-sm text-muted-foreground text-center py-10">No follow-ups scheduled yet.</p>
+                                        <p className="text-sm text-muted-foreground text-center py-10">No later follow-ups drafted yet.</p>
                                     )}
                                     {contact.follow_ups.map((fu, i) => {
                                         const fCfg    = FU_STATUS[fu.status] ?? FU_STATUS.scheduled;
@@ -360,23 +347,14 @@ export default function ContactShow() {
                                                 </button>
                                                 {isExp && (
                                                     <div className="border-t border-border p-3 bg-muted/20 space-y-3">
-                                                        <Textarea defaultValue={fu.body} rows={5} className="text-sm font-mono bg-card resize-none" />
-                                                        <div className="flex gap-2 justify-end flex-wrap">
-                                                            {contact.email && (
-                                                                <Button asChild size="sm" variant="outline" className="gap-1.5 h-7 text-xs">
-                                                                    <a href={`mailto:${contact.email}?subject=${encodeURIComponent(fu.subject)}&body=${encodeURIComponent(fu.body)}`} target="_blank">
-                                                                        <Mail className="h-3 w-3" /> Open in Mail
-                                                                    </a>
-                                                                </Button>
-                                                            )}
-                                                            {fu.status === 'scheduled' && (
-                                                                <Button size="sm" onClick={() => sendFollowUp(fu)} disabled={sendingId === fu.id}
-                                                                    className="gap-1.5 h-7 text-xs bg-primary text-primary-foreground hover:bg-primary/90">
-                                                                    <Send className="h-3 w-3" />
-                                                                    {sendingId === fu.id ? 'Marking…' : 'Mark as Sent'}
-                                                                </Button>
-                                                            )}
-                                                        </div>
+                                                        {fu.status === 'scheduled' && contact.email ? (
+                                                            <EmailEditor
+                                                                contact={contact} followUp={fu} isOwner={isOwner} canSend={mailConnected}
+                                                                error={lastSent === fu.id ? errors.send : undefined} onSend={() => setLastSent(fu.id)}
+                                                            />
+                                                        ) : (
+                                                            <p className="text-sm whitespace-pre-wrap">{fu.body}</p>
+                                                        )}
                                                     </div>
                                                 )}
                                             </div>
@@ -389,7 +367,7 @@ export default function ContactShow() {
                             {activeTab === 'insights' && (
                                 <div className="max-w-xl space-y-4">
                                     {!contact.ai_context_summary ? (
-                                        <p className="text-sm text-muted-foreground text-center py-10">No AI insights available yet.</p>
+                                        <p className="text-sm text-muted-foreground text-center py-10">No summary yet.</p>
                                     ) : (
                                         <>
                                             {contact.ai_context_summary.summary && (
@@ -439,7 +417,7 @@ export default function ContactShow() {
                     </div>
 
                     {/* Right sidebar */}
-                    <div className="w-60 shrink-0 border-l border-border bg-muted/20 p-4 space-y-4 overflow-y-auto">
+                    <div className="shrink-0 border-t border-border bg-muted/20 p-4 space-y-4 md:w-60 md:overflow-y-auto md:border-t-0 md:border-l">
                         <div>
                             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Contact</p>
                             <div className="space-y-1.5">

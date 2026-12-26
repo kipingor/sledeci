@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Contact;
 use App\Models\ContactFollowUp;
+use App\Models\Mailbox;
 use App\Services\Contact\ContactAgentService;
-use App\Support\AiProviderTimeout;
-use Illuminate\Http\Client\ConnectionException;
+use App\Services\Contact\ContactMailer;
+use App\Services\Outreach\OutreachException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class ContactController extends Controller
@@ -75,26 +77,21 @@ class ContactController extends Controller
             'status'   => 'new',
         ]);
 
-        // AI onboarding: extract context, draft email, schedule follow-ups
-        try {
-            $this->agent->onboard($contact);
-        } catch (ConnectionException $e) {
-            return redirect()
-                ->route('web.contacts.show', $contact)
-                ->with('error', AiProviderTimeout::MESSAGE);
-        }
-
-        return redirect()
-            ->route('web.contacts.show', $contact)
-            ->with('success', 'Contact saved — AI has drafted your follow-up emails.');
+        // Saved first, so a slow connection or AI never loses the person; the page then asks for the draft.
+        return redirect()->route('web.contacts.show', $contact);
     }
 
     public function show(Contact $contact)
     {
         $this->authorize('view', $contact);
-        $contact->load(['lead:id,title,status', 'followUps']);
+        $contact->load(['lead:id,title,status', 'lead.opportunity:id,lead_id', 'followUps']);
+        $isOwner = $contact->owner_id === Auth::id();
 
-        return Inertia::render('contacts/show', ['contact' => $contact]);
+        return Inertia::render('contacts/show', [
+            'contact' => $contact,
+            'isOwner' => $isOwner,
+            'mailConnected' => $isOwner && (bool) Mailbox::for(Auth::user())?->connected(),
+        ]);
     }
 
     public function edit(Contact $contact)
@@ -138,28 +135,47 @@ class ContactController extends Controller
     public function regenerateEmail(Request $request, Contact $contact)
     {
         $this->authorize('update', $contact);
+        abort_if($contact->email_sent_at, 422, 'This email has already been sent.');
+        $tone = $request->validate(['tone' => 'nullable|in:warm,professional,concise,formal'])['tone'] ?? 'warm';
+
+        return $this->agent->draft($contact, $tone)
+            ? back()
+            : back()->with('error', 'AI could not write this one, so here is a simple email you can edit.');
+    }
+
+    /** Sends the email as approved on screen, from the contact owner's own mailbox. */
+    public function sendEmail(Request $request, Contact $contact, ContactMailer $mailer, ?ContactFollowUp $followUp = null)
+    {
+        abort_unless($contact->owner_id === Auth::id(), 403);
+        $data = $request->validate(['subject' => 'required|string|max:255', 'body' => 'required|string|max:5000']);
 
         try {
-            $draft = $this->agent->regenerateEmail($contact, $request->input('tone', 'professional'));
-
-            return response()->json(['draft' => $draft]);
-        } catch (ConnectionException $e) {
-            return AiProviderTimeout::response($e, 'contact email drafting');
+            $mailer->send($contact, $followUp, $data['subject'], $data['body']);
+        } catch (OutreachException $e) {
+            throw ValidationException::withMessages(['send' => $e->getMessage()]);
         }
+
+        return back()->with('success', "Email sent to {$contact->email}.");
     }
 
     public function markInitialSent(Contact $contact)
     {
         $this->authorize('update', $contact);
-        $this->agent->markInitialEmailSent($contact);
-        return response()->json(['success' => true, 'status' => $contact->fresh()->status]);
+        if (! $contact->email_sent_at) {
+            $this->agent->markInitialEmailSent($contact);
+        }
+
+        return back();
     }
 
-    public function sendFollowUp(Request $request, Contact $contact, ContactFollowUp $followUp)
+    public function sendFollowUp(Contact $contact, ContactFollowUp $followUp)
     {
         $this->authorize('update', $contact);
-        $this->agent->markFollowUpSent($followUp);
-        return response()->json(['success' => true, 'status' => $contact->fresh()->status]);
+        if ($followUp->status === 'scheduled') {
+            $this->agent->markFollowUpSent($followUp);
+        }
+
+        return back();
     }
 
     public function updateFollowUp(Request $request, Contact $contact, ContactFollowUp $followUp)
@@ -181,16 +197,12 @@ class ContactController extends Controller
     {
         $this->authorize('update', $contact);
 
-        if ($contact->lead_id) {
-            return response()->json(['error' => 'Already converted to a lead.'], 422);
+        if (($request->validate(['as' => 'nullable|in:lead,opportunity'])['as'] ?? 'lead') === 'opportunity') {
+            return redirect()->route('web.opportunities.show', $this->agent->convertToOpportunity($contact))
+                ->with('success', "{$contact->name} is now an opportunity.");
         }
 
-        $lead = $this->agent->convertToLead($contact);
-
-        return response()->json([
-            'success'  => true,
-            'lead_id'  => $lead->id,
-            'lead_url' => route('web.leads.show', $lead),
-        ]);
+        return redirect()->route('web.leads.show', $contact->lead ?? $this->agent->convertToLead($contact))
+            ->with('success', "{$contact->name} is now a lead.");
     }
 }

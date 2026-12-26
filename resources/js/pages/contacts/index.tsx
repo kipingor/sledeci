@@ -47,7 +47,7 @@ interface Contact {
 }
 
 interface Props {
-    contacts: { data: Contact[]; meta: any };
+    contacts: { data: Contact[]; current_page: number; last_page: number };
     counts: { total: number; new: number; in_progress: number; responded: number; converted: number; due_today: number };
 }
 
@@ -100,10 +100,10 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                                 <Users className="h-4 w-4 text-primary" />
                             </div>
                             <div>
-                                <h1 className="text-base font-bold tracking-tight">Networking Contacts</h1>
-                                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                <h1 className="text-base font-bold tracking-tight">People you met</h1>
+                                <p className="hidden text-xs text-muted-foreground items-center gap-1 md:flex">
                                     <Sparkles className="h-3 w-3 text-primary" />
-                                    AI drafts personalised emails and plans your follow-up trail
+                                    Sledeci writes the follow-up emails, you approve them
                                 </p>
                             </div>
                         </div>
@@ -116,7 +116,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                             )}
                             <Button
                                 size="sm"
-                                className="h-8 text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
+                                className="hidden h-8 text-xs gap-1.5 md:inline-flex bg-primary text-primary-foreground hover:bg-primary/90"
                                 asChild
                             >
                                 <Link href="/contacts/create">
@@ -127,7 +127,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                     </div>
 
                     {/* Stats strip */}
-                    <div className="flex divide-x divide-border/60 border-b border-border/60">
+                    <div className="hidden divide-x divide-border/60 border-b border-border/60 md:flex">
                         {statStrip.map((s, i) => (
                             <button
                                 key={i}
@@ -155,7 +155,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                                 onClick={() => filterStatus(tab.key)}
                                 className={cn(
                                     'px-4 py-2.5 text-xs font-medium whitespace-nowrap transition-colors',
-                                    activeStatus === tab.key ? 'sf-tab-active' : 'sf-tab-inactive'
+                                    activeStatus === tab.key ? 'border-b-2 border-primary text-foreground' : 'border-b-2 border-transparent text-muted-foreground hover:text-foreground'
                                 )}
                             >
                                 {tab.label}
@@ -184,7 +184,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                             <Users className="h-10 w-10 mx-auto mb-3 text-muted-foreground/20" />
                             <p className="font-medium text-muted-foreground">No contacts found</p>
                             <p className="text-xs text-muted-foreground/60 mt-1 mb-5">
-                                Add your first networking contact and let AI handle the follow-up
+                                Add someone you met and Sledeci writes the follow-up
                             </p>
                             <Button size="sm" asChild>
                                 <Link href="/contacts/create">
@@ -196,8 +196,8 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="bg-muted/40 border-b border-border">
-                                    {['Contact', 'Status', 'Company / Role', 'Touchpoints', 'Next Follow-up', 'Linked Lead', ''].map(h => (
-                                        <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                                    {['Contact', 'Status', 'Company / Role', 'Touchpoints', 'Next Follow-up', 'Linked Lead', ''].map((h, i) => (
+                                        <th key={h} className={cn(i > 1 && 'hidden md:table-cell', 'px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap')}>
                                             {h}
                                         </th>
                                     ))}
@@ -231,7 +231,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                                                             {contact.name}
                                                         </p>
                                                         {contact.email && (
-                                                            <p className="text-xs text-muted-foreground flex items-center gap-1">
+                                                            <p className="text-xs text-muted-foreground flex items-center gap-1 break-all">
                                                                 <Mail className="h-3 w-3" />
                                                                 {contact.email}
                                                             </p>
@@ -260,7 +260,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                                             </td>
 
                                             {/* Company / role */}
-                                            <td className="px-4 py-2.5">
+                                            <td className="hidden md:table-cell px-4 py-2.5">
                                                 {contact.company ? (
                                                     <div>
                                                         <p className="text-xs text-muted-foreground flex items-center gap-1">
@@ -275,7 +275,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                                             </td>
 
                                             {/* Touchpoints */}
-                                            <td className="px-4 py-2.5">
+                                            <td className="hidden md:table-cell px-4 py-2.5">
                                                 <span className="text-xs text-muted-foreground">
                                                     {contact.follow_up_count > 0
                                                         ? `${contact.follow_up_count} email${contact.follow_up_count !== 1 ? 's' : ''}`
@@ -284,7 +284,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                                             </td>
 
                                             {/* Next follow-up */}
-                                            <td className="px-4 py-2.5">
+                                            <td className="hidden md:table-cell px-4 py-2.5">
                                                 {contact.next_follow_up_at ? (
                                                     <span className={cn(
                                                         'text-xs',
@@ -296,7 +296,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                                             </td>
 
                                             {/* Linked lead */}
-                                            <td className="px-4 py-2.5" onClick={e => e.stopPropagation()}>
+                                            <td className="hidden md:table-cell px-4 py-2.5" onClick={e => e.stopPropagation()}>
                                                 {contact.lead ? (
                                                     <Link
                                                         href={`/leads/${contact.lead.id}`}
@@ -308,7 +308,7 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                                             </td>
 
                                             {/* Actions */}
-                                            <td className="px-3 py-2.5" onClick={e => e.stopPropagation()}>
+                                            <td className="hidden md:table-cell px-3 py-2.5" onClick={e => e.stopPropagation()}>
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
                                                         <button className="h-6 w-6 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-muted transition-all">
@@ -334,18 +334,18 @@ export default function ContactsIndex({ contacts, counts }: Props) {
                 </div>
 
                 {/* ── Pagination ── */}
-                {contacts.meta?.last_page > 1 && (
+                {contacts.last_page > 1 && (
                     <div className="flex items-center justify-between px-6 py-2.5 border-t border-border bg-card text-xs text-muted-foreground">
-                        <span>Page {contacts.meta.current_page} of {contacts.meta.last_page}</span>
+                        <span>Page {contacts.current_page} of {contacts.last_page}</span>
                         <div className="flex items-center gap-1">
                             <Button variant="ghost" size="icon" className="h-7 w-7"
-                                disabled={contacts.meta.current_page === 1}
-                                onClick={() => router.visit(`/contacts?page=${contacts.meta.current_page - 1}`)}>
+                                disabled={contacts.current_page === 1}
+                                onClick={() => router.visit(`/contacts?page=${contacts.current_page - 1}`)}>
                                 <ChevronLeft className="h-3.5 w-3.5" />
                             </Button>
                             <Button variant="ghost" size="icon" className="h-7 w-7"
-                                disabled={contacts.meta.current_page === contacts.meta.last_page}
-                                onClick={() => router.visit(`/contacts?page=${contacts.meta.current_page + 1}`)}>
+                                disabled={contacts.current_page === contacts.last_page}
+                                onClick={() => router.visit(`/contacts?page=${contacts.current_page + 1}`)}>
                                 <ChevronRight className="h-3.5 w-3.5" />
                             </Button>
                         </div>
