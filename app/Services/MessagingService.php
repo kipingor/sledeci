@@ -107,7 +107,7 @@ class MessagingService
 
         if ($route['channel'] === 'email') {
             $body = $text ?? "This is a reminder that {$amount} on invoice {$invoice->number} was due on {$invoice->due_date->format('j F Y')} and has not been paid yet. The invoice is attached. If you have already paid, please let us know.";
-            Mail::to($route['to'], $invoice->client->name)->send(new InvoiceMail($invoice, $body, reminder: true));
+            Mail::to($route['to'], $invoice->client->name)->send((new InvoiceMail($invoice, $body, reminder: true))->afterCommit());
 
             return MessageLog::create([
                 'messageable_type' => Invoice::class, 'messageable_id' => $invoice->id, 'sent_by' => auth()->id(),

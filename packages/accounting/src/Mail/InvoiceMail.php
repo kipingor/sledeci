@@ -27,7 +27,12 @@ class InvoiceMail extends Mailable implements ShouldQueue
     {
         $company = $this->documentCompany();
         $name = $company['name'] ?? config('app.name');
-        $subject = (($this->reminder ?? false) ? 'Reminder: invoice' : 'Invoice')." {$this->invoice->number} from {$name}";
+        $service = $this->invoice->expires_on ? $this->invoice->recurring?->name : null;
+        $subject = match (true) {
+            $service && $this->expired() => "Expired: {$service}, invoice {$this->invoice->number} from {$name}",
+            $service && ($this->reminder ?? false) => "Renewal: {$service}, invoice {$this->invoice->number} from {$name}",
+            default => (($this->reminder ?? false) ? 'Reminder: invoice' : 'Invoice')." {$this->invoice->number} from {$name}",
+        };
 
         return new Envelope(
             subject: $subject,
@@ -42,9 +47,16 @@ class InvoiceMail extends Mailable implements ShouldQueue
             with: [
                 'invoice'  => $this->invoice,
                 'company'  => $this->documentCompany(),
+                'expired'  => $this->expired(),
                 'customMessage'  => $this->message, // "$message" is reserved for the mail Message in views
             ],
         );
+    }
+
+    /** Red notice: a reminder for a renewal that was not paid by its expiry date. */
+    private function expired(): bool
+    {
+        return ($this->reminder ?? false) && $this->invoice->isExpired();
     }
 
     public function attachments(): array

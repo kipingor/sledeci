@@ -67,6 +67,13 @@ class EnforceModuleAccess
         return $next($request);
     }
 
+    /** Whether the user may change things in a module, not only look. Same rule as handle(). */
+    public static function canWrite(User $user, string $module): bool
+    {
+        return $user->hasRole(config('access.admin_role', ['super-admin', 'admin']))
+            || array_diff(array_intersect($user->getRoleNames()->all(), config("access.modules.{$module}", [])), config('access.read_only_roles')) !== [];
+    }
+
     /**
      * Which modules the user may open, for hiding navigation they would be refused.
      * Keys are the config/access.php module names; '*' covers unlisted modules and

@@ -172,7 +172,7 @@ export const navGroups: NavGroup[] = [
     {
         label: 'Money',
         items: [
-            { title: 'Invoices', area: 'finance', icon: Receipt, pages: [page('Invoices', web.invoices.index().url, 'invoices'), page('Reminders', '/invoices/reminders', 'invoices')] },
+            { title: 'Invoices', area: 'finance', icon: Receipt, pages: [page('Invoices', web.invoices.index().url, 'invoices'), page('Recurring', '/invoices/recurring', 'invoices'), page('Reminders', '/invoices/reminders', 'invoices')] },
             { title: 'Payments', area: 'finance', icon: Banknote, pages: [page('Payments', web.payments.index().url, 'payments')] },
             { title: 'Expenses', area: 'finance', icon: Wallet, pages: [page('Expenses', web.expenses.index().url, 'expenses')] },
             {

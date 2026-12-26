@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\InvoiceReminderController;
+use App\Http\Controllers\Web\RecurringInvoiceController;
 use Sledeci\Accounting\Http\Controllers\AccountingController;
 use Sledeci\Accounting\Http\Controllers\BankReconciliationController;
 use Sledeci\Accounting\Http\Controllers\ChartOfAccountsController;
@@ -27,6 +28,10 @@ Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invo
 Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
 Route::get('/invoices/forex-rates', [InvoiceController::class, 'forexRates'])->name('invoices.forex-rates');
 Route::get('/invoices/reminders', [InvoiceReminderController::class, 'index'])->name('invoices.reminders');
+Route::get('/invoices/recurring', [RecurringInvoiceController::class, 'index'])->name('invoices.recurring');
+Route::post('/invoices/recurring', [RecurringInvoiceController::class, 'store'])->name('invoices.recurring.store');
+Route::put('/invoices/recurring/{recurring}', [RecurringInvoiceController::class, 'update'])->name('invoices.recurring.update');
+Route::post('/invoices/recurring/{recurring}/stop', [RecurringInvoiceController::class, 'stop'])->name('invoices.recurring.stop');
 Route::post('/invoices/{invoice}/reminders/send', [InvoiceReminderController::class, 'send'])->name('invoices.reminders.send');
 Route::post('/invoices/{invoice}/reminders/skip', [InvoiceReminderController::class, 'skip'])->name('invoices.reminders.skip');
 Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit');
