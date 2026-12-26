@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Briefcase, Check, Info, Mail, MapPin, Phone } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { about, contact, solutions } from '@/routes';
+import { Check, Mail, MapPin, Phone } from 'lucide-react';
+import { QuoteFields, QuoteForm, QuoteInput, QuoteSelect, ServicePicker, useQuoteRequest } from '@/components/site/quote-request';
+import { cn } from '@/lib/utils';
 import * as careers from '@/routes/careers';
 
 /** Company content for the public pages. Built by App\Support\PublicSite. */
@@ -28,26 +28,6 @@ function useLogo() {
     return (usePage().props as { brand?: { logo_url?: string | null } }).brand?.logo_url ?? null;
 }
 
-function CallToAction({ inverted = false }: { inverted?: boolean }) {
-    return (
-        <div className="flex flex-wrap items-center gap-3">
-            <Button asChild size="lg" variant={inverted ? 'secondary' : 'default'}>
-                <Link href={contact().url}>
-                    Get in touch <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-            </Button>
-            <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className={inverted ? 'border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground' : ''}
-            >
-                <Link href={about().url}>About us</Link>
-            </Button>
-        </div>
-    );
-}
-
 function ContactDetails({ company }: { company: SiteCompany }) {
     const rows = [
         { icon: Mail, value: company.email, href: company.email ? `mailto:${company.email}` : undefined },
@@ -61,7 +41,7 @@ function ContactDetails({ company }: { company: SiteCompany }) {
         <ul className="grid gap-3 text-sm">
             {rows.map(({ icon: Icon, value, href }) => (
                 <li key={value} className="flex items-center gap-3">
-                    <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden />
                     {href ? (
                         <a href={href} className="hover:underline">
                             {value}
@@ -88,144 +68,159 @@ export function ServiceGrid({ services }: { services: string[] }) {
     );
 }
 
-function ServicesPreview({ company }: { company: SiteCompany }) {
-    if (company.services.length === 0) return null;
+/** Why clients choose the company, who it serves and where, plus open roles. Empty answers are left out. */
+function Facts({ company, openRoles }: Props) {
+    const lists = [
+        { title: 'Who we work with', items: company.industries },
+        { title: 'Where we work', items: company.regions },
+    ].filter((list) => list.items.length > 0);
+
+    if (!company.differentiators && lists.length === 0 && openRoles === 0) return null;
 
     return (
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <h2 className="text-2xl font-bold tracking-tight">What we do</h2>
-                <Link href={solutions().url} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-                    All services <ArrowRight className="h-4 w-4" />
-                </Link>
+        <section className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-16 sm:px-6 md:grid-cols-[1.4fr_1fr]">
+            {company.differentiators && (
+                <div>
+                    <h2 className="text-lg font-semibold">Why clients choose {company.name}</h2>
+                    <p className="mt-3 max-w-2xl text-2xl leading-snug whitespace-pre-line">{company.differentiators}</p>
+                </div>
+            )}
+            <div className="grid content-start gap-6">
+                {lists.map(({ title, items }) => (
+                    <div key={title}>
+                        <h2 className="text-lg font-semibold">{title}</h2>
+                        <p className="mt-1 text-lg text-muted-foreground">{items.join(', ')}</p>
+                    </div>
+                ))}
+                {openRoles > 0 && (
+                    <Link href={careers.index().url} className="w-fit text-lg font-semibold underline underline-offset-4">
+                        See {openRoles} open {openRoles === 1 ? 'role' : 'roles'}
+                    </Link>
+                )}
             </div>
-            <ServiceGrid services={company.services.slice(0, 6)} />
         </section>
     );
 }
 
-/** Split hero with the logo, quick links and a contact panel. */
+/** Headline beside a quote form in the main colour. */
 export function BusinessHome({ company, openRoles }: Props) {
-    const logo = useLogo();
-    const links = [
-        { icon: Info, title: 'About us', text: `Who ${company.name} is and how we work.`, href: about().url },
-        {
-            icon: Briefcase,
-            title: 'Careers',
-            text: openRoles > 0 ? `${openRoles} open ${openRoles === 1 ? 'role' : 'roles'}. Come work with us.` : 'See how to join the team.',
-            href: careers.index().url,
-        },
-        { icon: Mail, title: 'Contact', text: 'Ask a question or request a quote.', href: contact().url },
-    ];
+    const request = useQuoteRequest();
 
     return (
         <>
-            <section className="border-b border-border bg-gradient-to-br from-primary/10 via-background to-background">
-                <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-2 md:py-28">
-                    <div>
-                        <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-primary">{company.name}</p>
-                        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{headlineOf(company)}</h1>
-                        <p className="mt-5 max-w-xl text-lg text-muted-foreground">{introOf(company)}</p>
-                        <div className="mt-8">
-                            <CallToAction />
-                        </div>
-                    </div>
-                    <div className="flex aspect-[4/3] items-center justify-center rounded-2xl border border-border bg-card p-10 shadow-sm">
-                        {logo ? (
-                            <img src={logo} alt={`${company.name} logo`} className="max-h-full max-w-full object-contain" />
-                        ) : (
-                            <span className="text-5xl font-bold tracking-tight text-primary">{company.name}</span>
-                        )}
+            <section className="lg:grid lg:min-h-[calc(100vh-4rem)] lg:grid-cols-2">
+                <div className="flex flex-col justify-center gap-6 px-4 py-14 sm:px-6 lg:ml-auto lg:w-full lg:max-w-[36rem] lg:pr-14">
+                    <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-6xl">{headlineOf(company)}</h1>
+                    <p className="text-lg text-muted-foreground">{introOf(company)}</p>
+                    <ContactDetails company={company} />
+                </div>
+                <div className="flex flex-col justify-center bg-primary px-4 py-14 text-primary-foreground sm:px-6 lg:pl-14">
+                    <div className="lg:max-w-[33rem]">
+                        <h2 className="mb-5 text-3xl font-semibold tracking-tight">Ask {company.name} for a quote</h2>
+                        <QuoteForm request={request} company={company} onBrand className="grid gap-6">
+                            <ServicePicker request={request} services={company.services} className="flex flex-wrap gap-2" itemClassName="rounded-md border-2 px-4 py-2.5 font-medium" />
+                            <QuoteFields request={request} />
+                        </QuoteForm>
                     </div>
                 </div>
             </section>
-
-            <ServicesPreview company={company} />
-
-            <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-16 sm:px-6 md:grid-cols-3">
-                {links.map(({ icon: Icon, title, text, href }) => (
-                    <Link key={title} href={href} className="group rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/50">
-                        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                            <Icon className="h-5 w-5" />
-                        </div>
-                        <h2 className="font-semibold group-hover:text-primary">{title}</h2>
-                        <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-                    </Link>
-                ))}
-            </section>
-
-            <ContactBand company={company} />
+            <Facts company={company} openRoles={openRoles} />
         </>
     );
 }
 
-/** Bold full-width colour hero in the primary colour. */
+/** The services are the headline: visitors tap the ones they need, in type as big as the screen allows. */
 export function SpotlightHome({ company, openRoles }: Props) {
+    const request = useQuoteRequest();
+    const count = request.services.length;
+
     return (
         <>
             <section className="bg-primary text-primary-foreground">
-                <div className="mx-auto max-w-5xl px-4 py-24 text-center sm:px-6 sm:py-32">
-                    <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">{headlineOf(company)}</h1>
-                    <p className="mx-auto mt-6 max-w-2xl text-lg opacity-90">{introOf(company)}</p>
-                    <div className="mt-10 flex justify-center">
-                        <CallToAction inverted />
+                <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl flex-col justify-between gap-12 px-4 py-12 sm:px-6">
+                    <div className="grid gap-x-16 gap-y-4 md:grid-cols-2">
+                        <h1 className="text-2xl font-semibold text-balance sm:text-3xl">{headlineOf(company)}</h1>
+                        <p className="text-lg">{introOf(company)}</p>
                     </div>
+                    <ServicePicker
+                        request={request}
+                        services={company.services}
+                        className="-mx-3 flex flex-col items-start"
+                        itemClassName={cn(
+                            'rounded-md px-3 py-1 leading-tight font-semibold tracking-tight hover:opacity-85',
+                            company.services.length > 6 ? 'text-2xl sm:text-4xl' : 'text-4xl sm:text-7xl',
+                        )}
+                    />
+                    <a href="#quote" className="flex min-h-12 w-fit items-center rounded-md bg-primary-foreground px-6 font-semibold text-primary outline-none focus-visible:ring-4 focus-visible:ring-current/40">
+                        {count === 0 ? 'Ask for a quote' : `Ask for a quote on ${count} ${count === 1 ? 'service' : 'services'}`}
+                    </a>
                 </div>
             </section>
 
-            <ServicesPreview company={company} />
-
-            {openRoles > 0 && (
-                <section className="border-y border-border">
-                    <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
-                        <p className="font-medium">
-                            We are hiring: {openRoles} open {openRoles === 1 ? 'role' : 'roles'}
-                        </p>
-                        <Button asChild variant="outline">
-                            <Link href={careers.index().url}>See open roles</Link>
-                        </Button>
+            <section id="quote" className="scroll-mt-16 border-b border-border">
+                <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-4 py-16 sm:px-6 md:grid-cols-[1fr_1.4fr]">
+                    <div className="grid content-start gap-6">
+                        <h2 className="text-3xl font-semibold tracking-tight text-balance" aria-live="polite">
+                            {count === 0 ? `Tell ${company.name} what you need` : `Ask for a quote on ${request.services.join(', ')}`}
+                        </h2>
+                        <ContactDetails company={company} />
                     </div>
-                </section>
-            )}
+                    <QuoteForm request={request} company={company} className="grid gap-6">
+                        <QuoteFields request={request} />
+                    </QuoteForm>
+                </div>
+            </section>
 
-            <ContactBand company={company} />
+            <Facts company={company} openRoles={openRoles} />
         </>
     );
 }
 
-/** Logo, headline and contact details on one quiet screen. */
+/** One quiet screen: a letter to the company with the blanks left for the visitor. */
 export function MinimalHome({ company }: Props) {
     const logo = useLogo();
+    const request = useQuoteRequest();
+    const blank = 'field-sizing-content h-[1.5em] min-w-40 max-w-full border-primary px-0 py-0 align-baseline leading-none font-semibold';
 
     return (
-        <section className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center gap-6 px-4 py-20 text-center sm:px-6">
-            {logo && <img src={logo} alt={`${company.name} logo`} className="h-20 w-auto max-w-60 object-contain" />}
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{headlineOf(company)}</h1>
-            <p className="text-lg text-muted-foreground">{introOf(company)}</p>
-            <div className="h-px w-16 bg-primary" />
-            <ContactDetails company={company} />
-            <Button asChild>
-                <Link href={contact().url}>Send us a message</Link>
-            </Button>
-        </section>
-    );
-}
-
-function ContactBand({ company }: { company: SiteCompany }) {
-    return (
-        <section className="border-t border-border bg-muted/30">
-            <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-2 md:items-center">
-                <div>
-                    <h2 className="text-2xl font-bold tracking-tight">Talk to {company.name}</h2>
-                    <p className="mt-2 text-muted-foreground">Questions, quotes or partnerships: we would like to hear from you.</p>
-                </div>
-                <div className="flex flex-col gap-5 md:items-end">
-                    <ContactDetails company={company} />
-                    <Button asChild>
-                        <Link href={contact().url}>Contact us</Link>
-                    </Button>
-                </div>
+        <section className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-3xl flex-col justify-center gap-10 px-4 py-14 sm:px-6">
+            <div>
+                {logo && <img src={logo} alt={`${company.name} logo`} className="mb-6 h-14 w-auto max-w-60 object-contain" />}
+                <h1 className="text-xl font-semibold">{headlineOf(company)}</h1>
+                <p className="mt-1 max-w-xl text-lg text-muted-foreground">{introOf(company)}</p>
             </div>
+            <QuoteForm request={request} company={company} className="grid gap-8">
+                <div className="grid gap-6 text-2xl leading-[1.7] sm:text-3xl sm:leading-[1.7]">
+                    <p>Hello {company.name},</p>
+                    <p>
+                        I need{' '}
+                        {company.services.length > 0 ? (
+                            <select
+                                aria-label="What you need"
+                                value={request.services[0] ?? ''}
+                                onChange={(e) => request.setServices(e.target.value ? [e.target.value] : [])}
+                                className={cn('cursor-pointer border-b-2 bg-transparent outline-none *:text-base *:text-black focus-visible:bg-primary/10', blank)}
+                            >
+                                <option value="">some help</option>
+                                {company.services.map((service) => (
+                                    <option key={service}>{service}</option>
+                                ))}
+                            </select>
+                        ) : (
+                            <QuoteInput request={request} name="details" aria-label="What you need" placeholder="some help" className={blank} />
+                        )}
+                        {company.regions.length > 0 && (
+                            <>
+                                {' '}
+                                in <QuoteSelect request={request} name="place" options={company.regions} blank="my area" aria-label="Where" className={cn('*:text-base', blank)} />
+                            </>
+                        )}
+                        . My name is <QuoteInput request={request} name="name" aria-label="Your name" placeholder="your name" required className={blank} /> and you can reach
+                        me at <QuoteInput request={request} name="email" aria-label="Your email" placeholder="your email" required className={blank} />.
+                    </p>
+                </div>
+            </QuoteForm>
+            <ContactDetails company={company} />
         </section>
     );
 }

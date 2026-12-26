@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureRegistrationEnabled;
 use App\Http\Requests\Careers\StoreContactMessageRequest;
 use App\Models\CompanySetting;
 use App\Models\ContactMessage;
@@ -36,7 +37,7 @@ class SiteController extends Controller
         }
 
         return Inertia::render('welcome', [
-            'canRegister' => Features::enabled(Features::registration()),
+            'canRegister' => Features::enabled(Features::registration()) && EnsureRegistrationEnabled::registrationOpen(),
             'openRoles' => JobPosting::open()->count(),
             'template' => $template,
             'company' => PublicSite::company($template),

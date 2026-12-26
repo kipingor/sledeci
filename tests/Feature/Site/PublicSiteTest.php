@@ -28,6 +28,15 @@ class PublicSiteTest extends TestCase
             ->assertRedirect(route('web.dashboard'));
     }
 
+    public function test_home_offers_an_account_only_while_registration_is_open(): void
+    {
+        config(['fortify.registration_enabled' => false]);
+        $this->get('/')->assertInertia(fn ($page) => $page->where('canRegister', true)); // nobody has signed up yet
+
+        \App\Models\User::factory()->create();
+        $this->get('/')->assertInertia(fn ($page) => $page->where('canRegister', false));
+    }
+
     public function test_contact_form_saves_the_message(): void
     {
         $this->post('/contact', [

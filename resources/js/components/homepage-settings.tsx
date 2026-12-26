@@ -29,41 +29,44 @@ const TEMPLATES: { key: string; name: string; text: string; sketch: React.ReactN
     {
         key: 'business',
         name: 'Business',
-        text: 'Headline beside your logo, quick links and contact details.',
+        text: 'Your headline beside a quote form in your main colour.',
         sketch: (
-            <div className="grid h-full grid-cols-2 items-center gap-2 p-2">
-                <div className="grid gap-1">
-                    <div className="h-1.5 w-full rounded bg-foreground/50" />
+            <div className="grid h-full grid-cols-2">
+                <div className="grid content-center gap-1 p-2">
+                    <div className="h-2 w-full rounded bg-foreground/50" />
                     <div className="h-1 w-3/4 rounded bg-muted-foreground/40" />
-                    <div className="h-2 w-1/2 rounded bg-primary" />
                 </div>
-                <div className="h-full rounded border border-border bg-card" />
+                <div className="grid content-center gap-2 bg-primary p-2">
+                    <div className="flex gap-1">{[0, 1, 2].map((i) => <div key={i} className="h-2 flex-1 rounded-sm bg-primary-foreground/70" />)}</div>
+                    <div className="h-px bg-primary-foreground/60" />
+                    <div className="h-px bg-primary-foreground/60" />
+                </div>
             </div>
         ),
     },
     {
         key: 'spotlight',
         name: 'Spotlight',
-        text: 'A bold full-width banner in your main colour.',
+        text: 'Your services in very large type. Visitors tap the ones they need, then ask for a quote.',
         sketch: (
-            <div className="flex h-full flex-col">
-                <div className="flex flex-[2] flex-col items-center justify-center gap-1 bg-primary">
-                    <div className="h-1.5 w-2/3 rounded bg-primary-foreground/80" />
-                    <div className="h-1 w-1/2 rounded bg-primary-foreground/50" />
-                </div>
-                <div className="flex-1 bg-muted/50" />
+            <div className="flex h-full flex-col justify-center gap-1.5 bg-primary px-3">
+                <div className="h-2.5 w-1/2 rounded-sm bg-primary-foreground/50" />
+                <div className="h-2.5 w-3/4 rounded-sm bg-primary-foreground" />
+                <div className="h-2.5 w-2/5 rounded-sm bg-primary-foreground/50" />
             </div>
         ),
     },
     {
         key: 'minimal',
         name: 'Minimal',
-        text: 'Logo, a short message and how to reach you. Nothing else.',
+        text: 'One short letter to you, with blanks the visitor fills in.',
         sketch: (
-            <div className="flex h-full flex-col items-center justify-center gap-1.5">
-                <div className="size-4 rounded-full bg-muted-foreground/30" />
-                <div className="h-1.5 w-1/2 rounded bg-foreground/50" />
-                <div className="h-px w-4 bg-primary" />
+            <div className="mx-auto flex h-full w-3/4 flex-col justify-center gap-2">
+                <div className="h-1.5 w-1/3 rounded bg-foreground/50" />
+                <div className="flex items-end gap-1.5">
+                    <div className="h-1.5 w-1/4 rounded bg-foreground/50" />
+                    <div className="h-0.5 flex-1 bg-primary" />
+                </div>
                 <div className="h-2 w-1/4 rounded bg-primary" />
             </div>
         ),
