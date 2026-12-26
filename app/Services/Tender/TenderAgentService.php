@@ -222,6 +222,7 @@ PROMPT;
             'start_date'  => now()->toDateString(),
             'end_date'    => $extracted['project_timeline']['end_date'] ?? null,
             'budget'      => $tender->estimated_value,
+            'currency'    => $tender->currency,
             'metadata'    => [
                 'source'           => 'tender',
                 'tender_id'        => $tender->id,
