@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use App\Models\MarketingPost;
 use App\Models\ApprovalRequest;
 use App\Models\AutomationLog;
 use App\Models\BusinessProfile;
@@ -239,6 +240,13 @@ class DailyBriefingService
             $items[] = ['key' => 'project_updates', 'tone' => 'soon', 'count' => $updates,
                 'label' => $updates === 1 ? 'client update is ready to check and send' : 'client updates are ready to check and send',
                 'href' => route('web.projects.updates')];
+        }
+
+        $posts = EnforceModuleAccess::canWrite($user, 'marketing') ? MarketingPost::where('status', 'draft')->count() : 0;
+        if ($posts) {
+            $items[] = ['key' => 'marketing_posts', 'tone' => 'soon', 'count' => $posts,
+                'label' => $posts === 1 ? 'marketing post is ready to check' : 'marketing posts are ready to check',
+                'href' => route('web.marketing.index')];
         }
 
         $overdue = Task::where('assigned_to', $user->id)->where('status', '!=', 'done')

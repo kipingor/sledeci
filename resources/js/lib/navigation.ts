@@ -109,6 +109,7 @@ export const navGroups: NavGroup[] = [
                 icon: Radar,
                 pages: [
                     page('Prospects', web.prospects.index().url, 'prospects'),
+                    page('Marketing posts', '/marketing', 'marketing'),
                     page('Outreach settings', '/settings/outreach-agent', '@admin'),
                 ],
             },

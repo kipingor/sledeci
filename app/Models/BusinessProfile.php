@@ -30,6 +30,7 @@ class BusinessProfile extends Model
         'prospector' => ['business_name', 'services', 'ideal_client', 'target_regions'],
         'outreach'   => ['business_name', 'services', 'tone_of_voice', 'email_signature'],
         'follow-up'  => ['business_name', 'tone_of_voice', 'email_signature'],
+        'marketing'  => ['business_name', 'description', 'services', 'ideal_client', 'tone_of_voice'],
         'tender'     => ['services', 'target_regions', 'tender_sources'],
     ];
 
@@ -46,6 +47,7 @@ class BusinessProfile extends Model
             'tenders_enabled'         => 'boolean',
             'tender_last_run'         => 'array',
             'outreach_enabled'        => 'boolean',
+            'marketing_enabled'       => 'boolean',
             'morning_brief_enabled'   => 'boolean',
             'morning_brief'           => 'array',
             'agents_off'              => 'array',

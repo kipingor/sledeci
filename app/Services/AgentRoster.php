@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AuditLog;
 use App\Models\BusinessProfile;
 use App\Models\Mailbox;
+use App\Models\MarketingPost;
 use App\Models\Project;
 use App\Models\Prospect;
 use App\Models\ProspectEmail;
@@ -24,6 +25,7 @@ class AgentRoster
         'brief' => 'morning_brief_enabled',
         'tenders' => 'tenders_enabled',
         'outreach' => 'outreach_enabled',
+        'marketing' => 'marketing_enabled',
         'invoice_chaser' => null,
         'quiet_customers' => null,
         'project_updates' => null,
@@ -37,6 +39,7 @@ class AgentRoster
         private InvoiceChaser $chaser,
         private QuietCustomers $quiet,
         private ProjectUpdates $updates,
+        private PostWriter $writer,
     ) {}
 
     public function forAdmin(User $user): array
@@ -71,6 +74,14 @@ class AgentRoster
                 'It cannot send. Companies that opt out are never contacted again.', '/prospects', $profile->outreach_enabled,
                 [$this->did(Prospect::class, 'agent_ready', 'drafted'), $this->did(Prospect::class, 'outreach_sent', 'sent by you'), $this->did(Prospect::class, 'outreach_replied', 'replied')],
                 ProspectEmail::readyToSend()->count(), $this->outreachProblem($profile), '/settings/outreach-agent'),
+            $this->agent('marketing', 'Post writer', 'Drafts a social media post every working day from your business profile.',
+                'It cannot post, make an offer or claim something your profile does not say.', '/marketing', $profile->marketing_enabled,
+                [$this->did(MarketingPost::class, 'agent_drafted', 'drafted'), $this->did(MarketingPost::class, 'post_posted', 'posted by you'), $this->did(MarketingPost::class, 'post_skipped', 'skipped')],
+                MarketingPost::where('status', 'draft')->count(), ! $profile->marketing_enabled ? null : match ($this->writer->problem()) {
+                    'not_ready' => 'It cannot run: your business profile is incomplete.',
+                    'no_ai' => 'It cannot run: no AI key is set up.',
+                    default => null,
+                }),
             // Each person decides for their own mailbox, so there is no switch for it here.
             $this->agent('email_leads', 'Email lead finder', 'Suggests a lead when an email in your mailbox looks like new business.',
                 "It reads only the mailboxes of people who switched it on. On now for: {$mailboxes}.", '/email-leads', $mailboxes > 0, []),

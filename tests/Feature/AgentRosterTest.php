@@ -30,7 +30,7 @@ test('the page shows each agent, what waits and what it did this week', function
     ActivityService::log('reminder_sent', $this->late);
     AuditLog::where('event', 'reminder_sent')->sole()->replicate()->forceFill(['created_at' => now()->subDays(8)])->save();
 
-    expect(roster())->toHaveCount(7)
+    expect(roster())->toHaveCount(8)
         ->and(roster()['invoice_chaser'])->on->toBeTrue()->waiting->toBe(1)->did->toBe(['1 sent by your team']);
 });
 
@@ -49,7 +49,7 @@ test('an agent that is switched off drafts and sends nothing until it is switche
 });
 
 test('every switch reaches its agent', function () {
-    foreach (['brief' => 'morning_brief_enabled', 'tenders' => 'tenders_enabled', 'outreach' => 'outreach_enabled'] as $agent => $column) {
+    foreach (['brief' => 'morning_brief_enabled', 'tenders' => 'tenders_enabled', 'outreach' => 'outreach_enabled', 'marketing' => 'marketing_enabled'] as $agent => $column) {
         switchAgent($agent, true);
         expect(BusinessProfile::current()->{$column})->toBeTrue();
         switchAgent($agent, false);
