@@ -296,7 +296,7 @@ class InvoiceController extends Controller
     }
 
     /** Drafts made before the VAT setting was respected must not go out charging VAT. */
-    private function draftVatError(Invoice $invoice): ?string
+    public static function draftVatError(Invoice $invoice): ?string
     {
         if ($invoice->status !== 'draft' || (float) $invoice->tax <= 0 || CompanySetting::current()->vat_registered) {
             return null;

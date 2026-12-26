@@ -35,6 +35,12 @@
   <div class="accent"></div>
 
   <div class="body">
+    @if($expired ?? false)
+    <p style="margin:0 0 20px;padding:14px 18px;background:#fef2f2;border:1px solid #dc2626;border-left-width:6px;border-radius:6px;color:#991b1b;font-weight:bold">
+      {{ $invoice->recurring?->name }}: {{ $invoice->expires_on->isToday() ? 'expires today' : 'expired on '.$invoice->expires_on->format('j F Y') }}
+    </p>
+    @endif
+
     <p>Dear {{ $invoice->client->name ?? 'Valued Client' }},</p>
 
     @if(!empty($customMessage))

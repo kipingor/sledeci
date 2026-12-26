@@ -7,6 +7,7 @@ use App\Jobs\SendMorningBriefJob;
 use App\Models\Mailbox;
 use App\Services\Outreach\OutreachSender;
 use App\Services\Outreach\ProspectScout;
+use App\Services\RecurringInvoiceService;
 use App\Services\Tender\TenderScout;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -27,6 +28,9 @@ Schedule::job(new RunTenderAgentJob)->dailyAt('06:00')->timezone('Africa/Nairobi
 Artisan::command('tenders:scout', function (TenderScout $scout) {
     $this->info(json_encode($scout->run()));
 })->purpose('Run the tender agent now');
+
+// Renewal invoices: a draft about a month before each recurring service expires. Before the brief, so it counts them.
+Schedule::call(fn (RecurringInvoiceService $service) => $service->renewDue())->dailyAt('05:30')->timezone('Africa/Nairobi')->name('renewal-invoices')->withoutOverlapping();
 
 // Morning brief: runs after the other agents so it can report what they found.
 Schedule::job(new SendMorningBriefJob)->dailyAt('07:00')->timezone('Africa/Nairobi');

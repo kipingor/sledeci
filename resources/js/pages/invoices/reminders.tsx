@@ -22,6 +22,12 @@ interface Reminder {
     currency: string;
     days_late: number;
     tone: string;
+    renewal: {
+        name: string;
+        expires_on: string;
+        expired: boolean;
+        issues: boolean;
+    } | null;
     text: string;
     route: { channel: 'message' | 'email'; to: string } | null;
     last_sent: string | null;
@@ -33,6 +39,16 @@ const day = (value: string) =>
         day: 'numeric',
         month: 'long',
     });
+
+function timing(r: Reminder): string {
+    const days = `${Math.abs(r.days_late)} ${Math.abs(r.days_late) === 1 ? 'day' : 'days'}`;
+    if (!r.renewal) return `${days} late`;
+    if (r.days_late === 0) return `${r.renewal.name} expires today`;
+
+    return r.days_late > 0
+        ? `${r.renewal.name} expired ${days} ago`
+        : `${r.renewal.name} expires in ${days}, on ${day(r.renewal.expires_on)}`;
+}
 
 function ReminderCard({
     reminder: r,
@@ -52,11 +68,20 @@ function ReminderCard({
     const byEmail = r.route?.channel === 'email';
 
     return (
-        <article className="space-y-4 rounded-xl border bg-card p-5 text-sm">
+        <article
+            className={`space-y-4 rounded-xl border bg-card p-5 text-sm ${r.renewal?.expired ? 'border-destructive' : ''}`}
+        >
             <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
-                <div>
+                <div className="min-w-0 flex-1 basis-64">
                     <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold">
-                        {r.client} <Badge variant="secondary">{r.tone}</Badge>
+                        {r.client}{' '}
+                        <Badge
+                            variant={
+                                r.renewal?.expired ? 'destructive' : 'secondary'
+                            }
+                        >
+                            {r.tone}
+                        </Badge>
                     </h2>
                     <p className="text-muted-foreground">
                         <Link
@@ -65,8 +90,7 @@ function ReminderCard({
                         >
                             {r.number}
                         </Link>
-                        , {r.days_late} {r.days_late === 1 ? 'day' : 'days'}{' '}
-                        late.{' '}
+                        , {timing(r)}.{' '}
                         {r.last_sent
                             ? `Last reminder sent on ${day(r.last_sent)}.`
                             : 'No reminder sent yet.'}
@@ -93,6 +117,8 @@ function ReminderCard({
                         {byEmail
                             ? 'Sledeci adds the greeting, your payment details and the invoice as a PDF.'
                             : 'Sledeci adds the greeting, your company name and the online payment link if you have one.'}
+                        {r.renewal?.issues &&
+                            ` This also issues ${r.number}, which is still a draft.`}
                     </p>
                 </div>
             ) : (
@@ -155,8 +181,8 @@ export default function InvoiceReminders({
                 <div>
                     <h1 className="text-lg font-bold">Invoice reminders</h1>
                     <p className="text-sm text-muted-foreground">
-                        A draft for each late invoice, firmer the longer it
-                        waits. Change the words if you like. Nothing is sent
+                        A draft for each late invoice and each renewal coming
+                        up. Change the words if you like. Nothing is sent
                         until you press Send.
                     </p>
                 </div>
@@ -164,7 +190,7 @@ export default function InvoiceReminders({
                     <EmptyState
                         icon={BellRing}
                         title="No reminders to send"
-                        description="When an invoice is late and due a reminder, a draft will wait for you here."
+                        description="When an invoice is late or a renewal is coming up, a draft will wait for you here."
                     />
                 ) : (
                     // The text is part of the key so an edited draft gives way when the invoice changes.

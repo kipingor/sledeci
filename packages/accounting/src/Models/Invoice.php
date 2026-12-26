@@ -24,6 +24,8 @@ class Invoice extends Model
         // Core invoice fields
         'project_id',
         'client_id',
+        'recurring_invoice_id',
+        'expires_on',           // renewal invoices only: the day the service runs out unless this is paid
         'buyer_kra_pin',
         'buyer_name',
         'number',
@@ -55,6 +57,7 @@ class Invoice extends Model
         'exchange_rate'    => 'decimal:10',
         'issue_date'       => 'date',
         'due_date'         => 'date',
+        'expires_on'       => 'date',
         'sent_at'          => 'datetime',
     ];
 
@@ -66,6 +69,12 @@ class Invoice extends Model
             && $this->status !== 'cancelled'
             && $this->due_date
             && $this->due_date->isPast();
+    }
+
+    /** A renewal that is not paid although its service has run out. */
+    public function isExpired(): bool
+    {
+        return $this->expires_on !== null && $this->expires_on->lte(today()) && ! in_array($this->status, ['paid', 'cancelled'], true);
     }
 
     public function amountPaid(): float
@@ -125,6 +134,11 @@ class Invoice extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(config('accounting.project_model'));
+    }
+
+    public function recurring(): BelongsTo
+    {
+        return $this->belongsTo(RecurringInvoice::class, 'recurring_invoice_id');
     }
 
     public function payments(): HasMany

@@ -10,8 +10,10 @@ use App\Services\MessagingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Sledeci\Accounting\Http\Controllers\InvoiceController;
 use Sledeci\Accounting\Models\Invoice;
 
 /** The invoice chaser's page. Who may open it and who may send follow the "invoices" module. */
@@ -21,12 +23,9 @@ class InvoiceReminderController extends Controller
 
     public function index(Request $request): Response
     {
-        $user = $request->user();
-
         return Inertia::render('invoices/reminders', [
             'reminders' => $this->chaser->waiting(),
-            'canSend' => EnforceModuleAccess::navigationAccess($user)['@admin']
-                || array_diff(array_intersect($user->getRoleNames()->all(), config('access.modules.invoices')), config('access.read_only_roles')) !== [],
+            'canSend' => EnforceModuleAccess::canWrite($request->user(), 'invoices'),
         ]);
     }
 
@@ -47,8 +46,23 @@ class InvoiceReminderController extends Controller
             if (abs($invoice->amountDue() - (float) $data['owed']) >= 0.01) {
                 return back()->with('error', "The amount owed on {$invoice->number} has changed. Check the new draft before you send it.");
             }
+            if ($error = InvoiceController::draftVatError($invoice)) {
+                return back()->with('error', $error);
+            }
 
-            $log = $messaging->sendPaymentReminder($invoice, $data['text']);
+            // The first renewal reminder also issues its draft invoice: both happen, or neither.
+            $log = DB::transaction(function () use ($invoice, $messaging, $data) {
+                $draft = $invoice->status === 'draft';
+                if ($draft) {
+                    $invoice->fill(['status' => 'issued', 'issue_date' => today(), 'sent_at' => now()]);
+                }
+                $log = $messaging->sendPaymentReminder($invoice, $data['text']);
+                if ($draft && $log->status === 'sent') {
+                    $invoice->save();
+                }
+
+                return $log;
+            });
         } finally {
             $lock->release();
         }
