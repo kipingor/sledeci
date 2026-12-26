@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\MilestoneController;
 use App\Http\Controllers\Web\ProjectController;
+use App\Http\Controllers\Web\ProjectUpdateController;
 use App\Http\Controllers\Web\ProjectStakeholderController;
 use App\Http\Controllers\Web\TenderController;
 use App\Http\Controllers\Web\TimeLogController;
@@ -28,6 +29,9 @@ Route::post('/time-logs', [TimeLogController::class, 'store'])->name('time-logs.
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
 Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
+Route::get('/projects/updates', [ProjectUpdateController::class, 'index'])->name('projects.updates');
+Route::post('/projects/{project}/updates/send', [ProjectUpdateController::class, 'send'])->name('projects.updates.send');
+Route::post('/projects/{project}/updates/skip', [ProjectUpdateController::class, 'skip'])->name('projects.updates.skip');
 Route::get('/projects/at-risk', [ProjectController::class, 'atRisk'])->name('projects.at-risk');
 Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
 Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');

@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use App\Models\MarketingPost;
 use App\Models\ApprovalRequest;
 use App\Models\AutomationLog;
 use App\Models\BusinessProfile;
@@ -14,7 +15,11 @@ use App\Models\Task;
 use App\Models\Tender;
 use App\Models\ProspectEmail;
 use App\Models\User;
+use App\Http\Middleware\EnforceModuleAccess;
 use App\Services\InvoiceChaser;
+use App\Services\ProjectUpdates;
+use App\Services\Proposal\CallProposals;
+use App\Services\QuietCustomers;
 use App\Services\Tender\TenderScout;
 use App\Services\Zoho\ZohoMailClient;
 use Illuminate\Support\Carbon;
@@ -220,6 +225,36 @@ class DailyBriefingService
                     'label' => $reminders === 1 ? 'invoice reminder is ready to send' : 'invoice reminders are ready to send',
                     'href' => route('web.invoices.reminders')];
             }
+        }
+
+        if (EnforceModuleAccess::canWrite($user, 'clients')) {
+            $quiet = app(QuietCustomers::class)->waiting()->whereNotNull('route')->count();
+            if ($quiet) {
+                $items[] = ['key' => 'quiet_customers', 'tone' => 'soon', 'count' => $quiet,
+                    'label' => $quiet === 1 ? 'customer has gone quiet' : 'customers have gone quiet',
+                    'href' => route('web.clients.quiet')];
+            }
+        }
+
+        $updates = app(ProjectUpdates::class)->waiting($user)->whereNotNull('route')->count();
+        if ($updates) {
+            $items[] = ['key' => 'project_updates', 'tone' => 'soon', 'count' => $updates,
+                'label' => $updates === 1 ? 'client update is ready to check and send' : 'client updates are ready to check and send',
+                'href' => route('web.projects.updates')];
+        }
+
+        $proposals = EnforceModuleAccess::canWrite($user, 'proposals') ? app(CallProposals::class)->drafts($user)->count() : 0;
+        if ($proposals) {
+            $items[] = ['key' => 'proposal_drafts', 'tone' => 'soon', 'count' => $proposals,
+                'label' => $proposals === 1 ? 'proposal needs a price and your check' : 'proposals need a price and your check',
+                'href' => route('web.proposals.index')];
+        }
+
+        $posts = EnforceModuleAccess::canWrite($user, 'marketing') ? MarketingPost::where('status', 'draft')->count() : 0;
+        if ($posts) {
+            $items[] = ['key' => 'marketing_posts', 'tone' => 'soon', 'count' => $posts,
+                'label' => $posts === 1 ? 'marketing post is ready to check' : 'marketing posts are ready to check',
+                'href' => route('web.marketing.index')];
         }
 
         $overdue = Task::where('assigned_to', $user->id)->where('status', '!=', 'done')

@@ -29,7 +29,7 @@
   </div>
   <div class="accent"></div>
   <div class="body">
-    <p>Dear {{ $proposal->lead?->title ?? $proposal->opportunity?->title ?? 'Valued Client' }},</p>
+    <p>{{ filled($proposal->lead?->metadata['contact_name'] ?? null) ? 'Dear '.$proposal->lead->metadata['contact_name'] : 'Hello' }},</p>
 
     @if(!empty($customMessage))
     <p>{{ $customMessage }}</p>

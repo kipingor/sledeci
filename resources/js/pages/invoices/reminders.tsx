@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
+import { AGENT_OFF } from '@/lib/agents';
 import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -170,9 +171,11 @@ function ReminderCard({
 export default function InvoiceReminders({
     reminders,
     canSend,
+    off,
 }: {
     reminders: Reminder[];
     canSend: boolean;
+    off: boolean;
 }) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -189,8 +192,12 @@ export default function InvoiceReminders({
                 {reminders.length === 0 ? (
                     <EmptyState
                         icon={BellRing}
-                        title="No reminders to send"
-                        description="When an invoice is late or a renewal is coming up, a draft will wait for you here."
+                        title={off ? AGENT_OFF.title : 'No reminders to send'}
+                        description={
+                            off
+                                ? AGENT_OFF.description
+                                : 'When an invoice is late or a renewal is coming up, a draft will wait for you here.'
+                        }
                     />
                 ) : (
                     // The text is part of the key so an edited draft gives way when the invoice changes.

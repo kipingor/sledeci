@@ -78,7 +78,7 @@ export const navGroups: NavGroup[] = [
     {
         label: 'Home',
         items: [
-            { title: 'Dashboard', icon: LayoutGrid, pages: [page('Dashboard', web.dashboard().url, 'dashboard')] },
+            { title: 'Dashboard', icon: LayoutGrid, pages: [page('Dashboard', web.dashboard().url, 'dashboard'), page('AI agents', '/agents', '@admin')] },
             {
                 title: 'Inbox',
                 icon: Inbox,
@@ -109,6 +109,7 @@ export const navGroups: NavGroup[] = [
                 icon: Radar,
                 pages: [
                     page('Prospects', web.prospects.index().url, 'prospects'),
+                    page('Marketing posts', '/marketing', 'marketing'),
                     page('Outreach settings', '/settings/outreach-agent', '@admin'),
                 ],
             },
@@ -117,6 +118,7 @@ export const navGroups: NavGroup[] = [
                 icon: Handshake,
                 pages: [
                     page('Opportunities', web.opportunities.index().url, 'opportunities'),
+                    page('Proposals', '/proposals', 'proposals'),
                     page('Pipelines', web.pipelines.index().url, 'pipelines'),
                     page('Performance', web.analytics.performance().url, 'analytics'),
                 ],
@@ -126,6 +128,7 @@ export const navGroups: NavGroup[] = [
                 icon: Building2,
                 pages: [
                     page('Clients', web.clients.index().url, 'clients'),
+                    page('Gone quiet', '/clients/quiet', 'clients'),
                     page('Contacts', web.contacts.index().url, 'contacts'),
                     page('Client reports', web.clientReports.index().url, 'client-reports'),
                 ],
@@ -153,6 +156,7 @@ export const navGroups: NavGroup[] = [
                 pages: [
                     page('All projects', web.projects.index().url, 'projects'),
                     page('At risk', web.projects.atRisk().url, 'projects'),
+                    page('Client updates', '/projects/updates', 'projects'),
                     page('Milestones', web.milestones.index().url, 'milestones'),
                 ],
             },

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\BusinessProfile;
 use App\Models\MessageLog;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
@@ -30,6 +31,10 @@ class InvoiceChaser
     /** @return Collection<int, array> longest overdue first */
     public function waiting(): Collection
     {
+        if (! BusinessProfile::current()->agentOn('invoice_chaser')) {
+            return collect();
+        }
+
         $invoices = Invoice::with('client:id,name,email,phone')->withSum('payments', 'amount')
             ->with('recurring')
             ->where(fn ($q) => $q

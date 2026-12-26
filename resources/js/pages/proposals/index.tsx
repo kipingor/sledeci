@@ -1,48 +1,290 @@
-import AppLayout from '@/layouts/app-layout';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { FileText } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import ProposalCard from '@/pages/proposals/proposal-card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { FileText, Plus } from 'lucide-react';
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Proposals', href: '/proposals' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Proposals', href: '/proposals' },
+];
 
-export default function ProposalsIndex() {
-    const { props } = usePage<any>();
-    const proposals = props.proposals?.data ?? [];
+const day = (value: string) =>
+    new Date(value).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+    });
 
+interface Call {
+    id: number;
+    lead_id: number;
+    lead: string;
+    type: string;
+    at: string;
+    notes: string;
+}
+interface Draft {
+    id: number;
+    lead_id: number;
+    lead: string;
+    title: string;
+    content: string;
+    email: string;
+    at: string;
+}
+
+function DraftCard({ draft }: { draft: Draft }) {
+    const [title, setTitle] = useState(draft.title);
+    const [content, setContent] = useState(draft.content);
+    const [email, setEmail] = useState(draft.email);
+    const [busy, setBusy] = useState(false);
+    const options = {
+        preserveScroll: true,
+        onStart: () => setBusy(true),
+        onFinish: () => setBusy(false),
+    };
+    const gaps = [...new Set(content.match(/\[[^\]\n]+\](?!\()/g) ?? [])];
+    const changed = title !== draft.title || content !== draft.content;
+
+    return (
+        <form
+            className="space-y-4 rounded-xl border bg-card p-5 text-sm"
+            onSubmit={(e) => {
+                e.preventDefault();
+                router.post(
+                    `/proposals/${draft.id}/send`,
+                    { title, content, email },
+                    options,
+                );
+            }}
+        >
+            <p className="text-muted-foreground">
+                Drafted on {day(draft.at)} for{' '}
+                <Link
+                    href={`/leads/${draft.lead_id}`}
+                    className="underline underline-offset-2"
+                >
+                    {draft.lead}
+                </Link>
+            </p>
+            <div className="space-y-1.5">
+                <label htmlFor={`title-${draft.id}`} className="font-medium">
+                    Title
+                </label>
+                <Input
+                    id={`title-${draft.id}`}
+                    value={title}
+                    maxLength={255}
+                    required
+                    onChange={(e) => setTitle(e.target.value)}
+                />
+            </div>
+            <div className="space-y-1.5">
+                <label htmlFor={`text-${draft.id}`} className="font-medium">
+                    Proposal
+                </label>
+                <Textarea
+                    id={`text-${draft.id}`}
+                    value={content}
+                    maxLength={50000}
+                    required
+                    className="max-h-96"
+                    onChange={(e) => setContent(e.target.value)}
+                />
+                {gaps.length > 0 && (
+                    <p className="text-amber-700 dark:text-amber-400">
+                        Fill in or remove before sending: {gaps.join(', ')}
+                    </p>
+                )}
+            </div>
+            <div className="space-y-1.5">
+                <label htmlFor={`email-${draft.id}`} className="font-medium">
+                    Send to
+                </label>
+                <Input
+                    id={`email-${draft.id}`}
+                    type="email"
+                    value={email}
+                    required
+                    placeholder="Client's email address"
+                    onChange={(e) => setEmail(e.target.value)}
+                />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+                <Button
+                    size="sm"
+                    type="submit"
+                    disabled={busy || gaps.length > 0}
+                >
+                    {busy ? 'Working…' : 'Send as PDF'}
+                </Button>
+                <Button
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                    disabled={busy || !changed}
+                    onClick={() =>
+                        router.patch(
+                            `/proposals/${draft.id}`,
+                            { title, content },
+                            options,
+                        )
+                    }
+                >
+                    Save
+                </Button>
+                {!changed && (
+                    <Button size="sm" variant="outline" asChild>
+                        <a
+                            href={`/proposals/${draft.id}/pdf`}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            See the PDF
+                        </a>
+                    </Button>
+                )}
+                <Button
+                    size="sm"
+                    type="button"
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() =>
+                        confirm('Discard this proposal?') &&
+                        router.delete(`/proposals/${draft.id}`, options)
+                    }
+                >
+                    Discard
+                </Button>
+            </div>
+        </form>
+    );
+}
+
+function CallRow({ call, disabled }: { call: Call; disabled: boolean }) {
+    const [busy, setBusy] = useState(false);
+
+    return (
+        <li className="flex flex-wrap items-start justify-between gap-3 p-4">
+            <div className="min-w-0 max-w-2xl">
+                <Link
+                    href={`/leads/${call.lead_id}`}
+                    className="font-medium underline-offset-2 hover:underline"
+                >
+                    {call.lead}
+                </Link>
+                <p className="line-clamp-2 text-muted-foreground">
+                    {call.type === 'meeting' ? 'Meeting' : 'Call'},{' '}
+                    {day(call.at)}: {call.notes}
+                </p>
+            </div>
+            <Button
+                size="sm"
+                variant="outline"
+                disabled={busy || disabled}
+                onClick={() =>
+                    router.post(
+                        '/proposals',
+                        { activity_id: call.id },
+                        {
+                            preserveScroll: true,
+                            onStart: () => setBusy(true),
+                            onFinish: () => setBusy(false),
+                        },
+                    )
+                }
+            >
+                {busy ? 'Writing…' : 'Draft proposal'}
+            </Button>
+        </li>
+    );
+}
+
+export default function Proposals({
+    on,
+    problem,
+    calls,
+    drafts,
+    sent,
+}: {
+    on: boolean;
+    problem: string | null;
+    calls: Call[];
+    drafts: Draft[];
+    sent: { id: number; title: string; at: string }[];
+}) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Proposals" />
-            <div className="flex flex-col h-full">
-                <div className="bg-card border-b border-border">
-                    <div className="flex items-center justify-between px-6 py-3.5">
-                        <div className="flex items-center gap-3">
-                            <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center">
-                                <FileText className="h-4 w-4 text-primary" />
-                            </div>
-                            <div>
-                                <h1 className="text-base font-bold tracking-tight">Proposals</h1>
-                                <p className="text-xs text-muted-foreground">{proposals.length} proposals</p>
-                            </div>
-                        </div>
-                        <Button size="sm" className="h-8 text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90" asChild>
-                            <Link href="/proposals/create"><Plus className="h-3.5 w-3.5" /> New Proposal</Link>
-                        </Button>
-                    </div>
+            <div className="mx-auto w-full max-w-4xl space-y-5 p-4 md:p-6">
+                <div className="max-w-2xl text-sm text-muted-foreground">
+                    <h1 className="text-lg font-bold text-foreground">
+                        Proposals
+                    </h1>
+                    <p>
+                        Written from the notes you log on a call or meeting. You
+                        set the price and fill the gaps, then press Send.
+                    </p>
+                    <p>
+                        {on
+                            ? 'A draft appears here within half an hour of logging a call.'
+                            : 'Automatic drafts are off. An administrator can switch them on under AI agents.'}
+                    </p>
                 </div>
-                <div className="flex-1 overflow-auto p-6 bg-background">
-                    <div className="grid gap-4 sm:grid-cols-2 max-w-4xl">
-                        {proposals.map((p: any) => <ProposalCard key={p.id} proposal={p} />)}
-                        {proposals.length === 0 && (
-                            <div className="col-span-2 text-center py-16 text-muted-foreground">
-                                <FileText className="h-10 w-10 mx-auto mb-3 opacity-20" />
-                                <p className="font-medium">No proposals yet</p>
-                                <Button size="sm" className="mt-4" asChild><Link href="/proposals/create">Create Proposal</Link></Button>
-                            </div>
-                        )}
-                    </div>
-                </div>
+                {problem && (
+                    <p className="text-sm text-amber-700 dark:text-amber-400">
+                        {problem}
+                    </p>
+                )}
+                {drafts.length + calls.length === 0 && (
+                    <EmptyState
+                        icon={FileText}
+                        title="No proposals waiting"
+                        description="Log a call or meeting on a lead, with notes on what the client needs."
+                    />
+                )}
+                {drafts.map((d) => (
+                    <DraftCard key={`${d.id}-${d.title}-${d.content}`} draft={d} />
+                ))}
+                {calls.length > 0 && (
+                    <section className="space-y-2 text-sm">
+                        <h2 className="font-semibold">
+                            Calls without a proposal
+                        </h2>
+                        <ul className="divide-y rounded-xl border bg-card">
+                            {calls.map((call) => (
+                                <CallRow
+                                    key={call.id}
+                                    call={call}
+                                    disabled={!!problem}
+                                />
+                            ))}
+                        </ul>
+                    </section>
+                )}
+                {sent.length > 0 && (
+                    <section className="space-y-2 text-sm">
+                        <h2 className="font-semibold">Sent</h2>
+                        <ul className="divide-y rounded-xl border bg-card">
+                            {sent.map((p) => (
+                                <li key={p.id} className="p-4">
+                                    <a
+                                        href={`/proposals/${p.id}/pdf`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="underline underline-offset-2"
+                                    >
+                                        {p.title}
+                                    </a>
+                                    , {day(p.at)}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
             </div>
         </AppLayout>
     );

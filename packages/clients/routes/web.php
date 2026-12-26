@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\QuietCustomerController;
 use Sledeci\Clients\Http\Controllers\ClientController;
 use Sledeci\Clients\Http\Controllers\ClientFollowUpController;
 use Sledeci\Clients\Http\Controllers\ClientReportController;
@@ -11,6 +12,10 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+// Before the resource, so "quiet" is not read as {client}.
+Route::get('clients/quiet', [QuietCustomerController::class, 'index'])->name('clients.quiet');
+Route::post('clients/{client}/check-in', [QuietCustomerController::class, 'send'])->name('clients.check-in');
+Route::post('clients/{client}/check-in/decide', [QuietCustomerController::class, 'decide'])->name('clients.check-in.decide');
 Route::resource('clients', ClientController::class);
 Route::get('leads/{lead}/convert-to-client', [ClientController::class, 'convertFromLead'])->name('leads.convert-to-client');
 Route::get('opportunities/{opportunity}/convert-to-client', [ClientController::class, 'convertFromOpportunity'])->name('opportunities.convert-to-client');

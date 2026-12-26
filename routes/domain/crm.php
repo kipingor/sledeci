@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\EmailLeadController;
 use App\Http\Controllers\Web\OpportunityController;
 use App\Http\Controllers\Web\PipelineController;
+use App\Http\Controllers\Web\ProposalController;
 use App\Http\Controllers\Web\ProspectController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,10 @@ Route::post('contacts/{contact}/convert-to-lead', [ContactController::class, 'co
 Route::post('contacts/{contact}/send-email/{followUp?}', [ContactController::class, 'sendEmail'])->scopeBindings()->name('contacts.send-email');
 Route::post('contacts/{contact}/follow-ups/{followUp}/send', [ContactController::class, 'sendFollowUp'])->scopeBindings()->name('contacts.follow-ups.send');
 Route::patch('contacts/{contact}/follow-ups/{followUp}', [ContactController::class, 'updateFollowUp'])->scopeBindings()->name('contacts.follow-ups.update');
+
+Route::resource('proposals', ProposalController::class)->only(['index', 'store', 'update', 'destroy']);
+Route::get('proposals/{proposal}/pdf', [ProposalController::class, 'pdf'])->name('proposals.pdf');
+Route::post('proposals/{proposal}/send', [ProposalController::class, 'send'])->name('proposals.send');
 
 Route::get('prospects', [ProspectController::class, 'index'])->name('prospects.index');
 Route::post('prospects', [ProspectController::class, 'store'])->name('prospects.store');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnforceModuleAccess;
+use App\Models\BusinessProfile;
 use App\Services\ActivityService;
 use App\Services\InvoiceChaser;
 use App\Services\MessagingService;
@@ -24,6 +25,7 @@ class InvoiceReminderController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('invoices/reminders', [
+            'off' => ! BusinessProfile::current()->agentOn('invoice_chaser'),
             'reminders' => $this->chaser->waiting(),
             'canSend' => EnforceModuleAccess::canWrite($request->user(), 'invoices'),
         ]);

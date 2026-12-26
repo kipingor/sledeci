@@ -7,6 +7,8 @@ use App\Jobs\SendMorningBriefJob;
 use App\Models\Mailbox;
 use App\Services\Outreach\OutreachSender;
 use App\Services\Outreach\ProspectScout;
+use App\Services\PostWriter;
+use App\Services\Proposal\CallProposals;
 use App\Services\RecurringInvoiceService;
 use App\Services\Tender\TenderScout;
 use Illuminate\Foundation\Inspiring;
@@ -41,6 +43,10 @@ Artisan::command('brief:send', function () {
 // Outreach agent: find companies and draft emails on working days. Sending is always a person's click.
 Schedule::job(new RunOutreachAgentJob)->weekdays()->dailyAt('06:30')->timezone('Africa/Nairobi');
 Schedule::call(fn (OutreachSender $sender) => $sender->checkInbox())->hourly()->name('outreach-replies')->withoutOverlapping();
+// Post writer: one social media draft each working day, where it is switched on. A person posts it.
+Schedule::call(fn (PostWriter $writer) => $writer->run())->weekdays()->dailyAt('06:45')->timezone('Africa/Nairobi')->name('marketing-post')->withoutOverlapping();
+// Proposal writer: a draft soon after a call or meeting is logged, where it is switched on.
+Schedule::call(fn (CallProposals $proposals) => $proposals->run())->everyFifteenMinutes()->name('call-proposals')->withoutOverlapping();
 // Email leads: ask people about emails in their own mailbox that look like new business, where they switched it on.
 Schedule::call(fn () => Mailbox::where('leads_enabled', true)->each(fn (Mailbox $m) => ScanEmailLeadsJob::dispatch($m)))->hourlyAt(20)->name('email-leads');
 Artisan::command('outreach:scout', function (ProspectScout $scout) {

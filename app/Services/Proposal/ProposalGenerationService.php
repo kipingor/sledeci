@@ -308,7 +308,7 @@ class ProposalGenerationService
                 'sent_to' => $email,
             ]);
 
-            event(new ProposalSent($proposal));
+            event(new ProposalSent($proposal->id));
         });
     }
 
