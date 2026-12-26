@@ -76,8 +76,27 @@ function ago(iso: string | null) {
     return iso ? formatDistanceToNow(new Date(iso), { addSuffix: true }) : '';
 }
 
-/** Personal briefing shown at the top of the dashboard. */
-export function DailyBriefing({ briefing }: { briefing?: Briefing }) {
+/** One quiet line of date and weather, for when the money timeline is the headline. */
+export function DayLine({ briefing }: { briefing?: Briefing }) {
+    const { auth } = usePage<{ auth: { user: { name: string } | null } }>().props;
+    const now = new Date();
+    const weather = briefing?.weather;
+
+    return (
+        <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+            {greeting(now.getHours())}, {auth.user?.name?.split(' ')[0] ?? 'there'}. It is{' '}
+            {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')}
+            {weather && (
+                <span className="flex items-center gap-1.5">
+                    <WeatherIcon code={weather.code} className="size-4" /> {weather.temperature}°C in {weather.city}
+                </span>
+            )}
+        </p>
+    );
+}
+
+/** Personal briefing shown on the dashboard, with its own banner unless something else opens the page. */
+export function DailyBriefing({ briefing, banner = true }: { briefing?: Briefing; banner?: boolean }) {
     const { auth } = usePage<{ auth: { user: { name: string } | null } }>().props;
     const firstName = auth.user?.name?.split(' ')[0] ?? 'there';
     const now = new Date();
@@ -96,7 +115,7 @@ export function DailyBriefing({ briefing }: { briefing?: Briefing }) {
     return (
         <section className="space-y-4" aria-label="Your daily briefing">
             {/* Hero */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary/90 to-primary/70 p-6 text-primary-foreground shadow-lg md:p-8">
+            {banner && <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary/90 to-primary/70 p-6 text-primary-foreground shadow-lg md:p-8">
                 <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-white/10 blur-2xl" />
                 <div className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-white/5 blur-3xl" />
                 <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -144,7 +163,7 @@ export function DailyBriefing({ briefing }: { briefing?: Briefing }) {
                         </button>
                     </div>
                 </div>
-            </div>
+            </div>}
 
             <Deferred data="briefing" fallback={<BriefingSkeleton />}>
                 {briefing ? <BriefingCards briefing={briefing} /> : <BriefingSkeleton />}

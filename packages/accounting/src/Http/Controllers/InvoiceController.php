@@ -324,11 +324,19 @@ class InvoiceController extends Controller
 
     public function sendReminder(Invoice $invoice)
     {
-        if ($invoice->status !== 'overdue') {
-            return response()->json(['error' => 'Only overdue invoices can be reminded.'], 422);
+        // The status only turns to "overdue" when someone opens the invoice list, so go by the date.
+        if (! in_array($invoice->status, ['issued', 'overdue'], true) || ! $invoice->due_date?->lt(today()) || $invoice->amountDue() <= 0) {
+            return back()->with('error', 'Only overdue invoices can be reminded.');
         }
+
         $log = $this->messaging->sendPaymentReminder($invoice);
-        return response()->json(['success' => $log->status === 'sent']);
+        if ($log->status !== 'sent') {
+            return back()->with('error', $log->exists
+                ? "The reminder for {$invoice->number} could not be sent. Check your WhatsApp or SMS settings."
+                : "{$invoice->number} has no phone number or email to send to. Add one to the client first.");
+        }
+
+        return back()->with('success', "Reminder for {$invoice->number} sent to ".($log->to_email ?? $log->to_phone).'.');
     }
 
     // ── Record Payment (supports mobile money channels) ────────────────────

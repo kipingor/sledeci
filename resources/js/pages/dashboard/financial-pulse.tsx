@@ -41,7 +41,7 @@ const CURRENCY_FLAGS: Record<string, string> = {
 const fmt = (n: number, c = 'KES') =>
     new Intl.NumberFormat('en-KE', { style: 'currency', currency: c, notation: 'compact', maximumFractionDigits: 1 }).format(n);
 
-export function FinancialPulse() {
+export function FinancialPulse({ showForecast = true }: { showForecast?: boolean }) {
     const [data, setData] = useState<FinancialPulseData | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
@@ -97,12 +97,14 @@ export function FinancialPulse() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
                 {/* Cash flow forecast — spans 2 cols */}
-                <div className="lg:col-span-2">
-                    <CashflowForecast forecast={forecast} />
-                </div>
+                {showForecast && (
+                    <div className="lg:col-span-2">
+                        <CashflowForecast forecast={forecast} />
+                    </div>
+                )}
 
                 {/* Right column: forex exposure + mobile money */}
-                <div className="space-y-4">
+                <div className={showForecast ? 'space-y-4' : 'grid items-start gap-4 lg:col-span-3 lg:grid-cols-2'}>
 
                     {/* Multi-currency exposure */}
                     <div className="bg-card border border-border rounded-xl overflow-hidden">

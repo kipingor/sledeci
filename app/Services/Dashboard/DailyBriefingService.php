@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Sledeci\Accounting\Models\Invoice;
 
 /**
  * The "good morning" briefing on the dashboard: weather, news, inbox and the
@@ -197,6 +198,15 @@ class DailyBriefingService
             $items[] = ['key' => 'approvals', 'tone' => 'urgent', 'count' => $approvals,
                 'label' => $approvals === 1 ? 'request waiting for your approval' : 'requests waiting for your approval',
                 'href' => route('web.approvals.index')];
+        }
+
+        if (CashRunwayService::visibleTo($user)) {
+            $late = Invoice::whereIn('status', ['issued', 'overdue'])->whereDate('due_date', '<', today())->count();
+            if ($late) {
+                $items[] = ['key' => 'late_invoices', 'tone' => 'urgent', 'count' => $late,
+                    'label' => $late === 1 ? 'invoice is late and not paid' : 'invoices are late and not paid',
+                    'href' => route('web.invoices.index')];
+            }
         }
 
         $overdue = Task::where('assigned_to', $user->id)->where('status', '!=', 'done')
