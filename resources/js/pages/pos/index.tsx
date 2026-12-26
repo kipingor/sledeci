@@ -7,7 +7,7 @@ import {
     ShoppingCart, Search, Plus, Minus, Trash2, ScanLine,
     Smartphone, Banknote, CreditCard, X, Receipt, Lock, Unlock,
 } from 'lucide-react';
-import { useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Point of Sale', href: '/pos' }];
@@ -55,6 +55,11 @@ export default function PosIndex({ products, categories, openShift, currency, va
     const [mpesaPhone, setMpesaPhone] = useState('');
     const [mpesaStatus, setMpesaStatus] = useState<string | null>(null);
     const [mpesaCode,  setMpesaCode]  = useState('');
+    const [paystackRef, setPaystackRef] = useState<string | null>(null);
+    const [waiting, setWaiting] = useState(false);
+    const watching = useRef<string | null>(null); // reference being polled; cleared to stop
+
+    useEffect(() => () => { watching.current = null; }, []);
     const [processing, setProcessing] = useState(false);
     const [lastReceipt, setLastReceipt] = useState<string | null>(null);
 
@@ -121,8 +126,39 @@ export default function PosIndex({ products, categories, openShift, currency, va
     async function initiateMpesa() {
         setMpesaStatus('Sending STK push…');
         const { ok, json } = await postJson('/pos/mpesa-push', { phone: mpesaPhone, amount: total });
+        if (ok && json.paystack_reference) {
+            setMpesaCode('');
+            setPaystackRef(json.paystack_reference);
+            waitForPayment(json.paystack_reference);
+            return;
+        }
         setMpesaStatus(ok ? '✅ Sent — ask customer to check their phone' : `❌ ${json.error}`);
         // The sale stays locked until the cashier enters the receipt code: a sent prompt is not a payment.
+    }
+
+    /** Paystack confirms the payment itself, so the cashier has no code to type. The prompt lasts 3 minutes. */
+    async function waitForPayment(ref: string) {
+        watching.current = ref;
+        setWaiting(true);
+        setMpesaStatus('Prompt sent. Waiting for the customer to pay…');
+        const deadline = Date.now() + 180_000;
+
+        while (Date.now() < deadline) {
+            const { status } = await fetch(`/pos/mpesa-status/${ref}`).then(r => r.json()).catch(() => ({ status: 'pending' }));
+            if (watching.current !== ref) return;
+            if (status === 'paid' || status === 'failed') {
+                setWaiting(false);
+                setMpesaStatus(status === 'paid' ? '✅ Paid. You can complete the sale.' : '❌ The customer did not pay. You can send it again.');
+                setPaystackRef(null);
+                if (status === 'paid') setMpesaCode(ref);
+                return;
+            }
+            await new Promise(resolve => setTimeout(resolve, 4000));
+            if (watching.current !== ref) return;
+        }
+
+        setWaiting(false);
+        setMpesaStatus('No payment yet. Check again before sending another prompt.');
     }
 
     async function completeSale() {
@@ -147,6 +183,9 @@ export default function PosIndex({ products, categories, openShift, currency, va
             setAmountTendered('');
             setMpesaCode('');
             setMpesaStatus(null);
+            setPaystackRef(null);
+            setWaiting(false);
+            watching.current = null;
             router.reload({ only: ['products'] });
         } else {
             alert(json.error ?? 'Checkout failed');
@@ -352,11 +391,14 @@ export default function PosIndex({ products, categories, openShift, currency, va
                                     <div className="flex gap-2">
                                         <Input placeholder="254712345678" value={mpesaPhone}
                                             onChange={e => setMpesaPhone(e.target.value)} className="font-mono" />
-                                        <Button variant="outline" onClick={initiateMpesa} disabled={!mpesaPhone}>
+                                        <Button variant="outline" onClick={initiateMpesa} disabled={!mpesaPhone || waiting}>
                                             Send STK
                                         </Button>
                                     </div>
-                                    {mpesaStatus && <p className="text-xs">{mpesaStatus}</p>}
+                                    {mpesaStatus && <p className="text-xs" role="status">{mpesaStatus}</p>}
+                                    {paystackRef && !waiting && (
+                                        <Button variant="outline" size="sm" onClick={() => waitForPayment(paystackRef)}>Check payment again</Button>
+                                    )}
                                     <Input placeholder="Transaction code (after confirmation)" value={mpesaCode}
                                         onChange={e => setMpesaCode(e.target.value.toUpperCase())} className="font-mono text-xs" />
                                 </div>
