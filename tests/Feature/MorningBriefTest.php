@@ -98,7 +98,7 @@ test('late money is a risk with its total and largest debtor, and a found tender
     expect(briefKeys($brief)['at_risk'])->toBe(['late_invoices'])
         ->and($brief['sections']['at_risk'][0]['text'])->toBe('1 invoice is late and not paid, KES 80,000 in total')
         ->and($brief['sections']['at_risk'][0]['detail'])->toBe('Largest: Acme Builders, KES 80,000, 12 days late')
-        ->and(briefKeys($brief)['decide'])->toBe(['new_tenders'])
+        ->and(briefKeys($brief)['decide'])->toBe(['new_tenders', 'invoice_reminders'])
         ->and($brief['first']['key'])->toBe('late_invoices');
 });
 
@@ -122,7 +122,7 @@ test('the AI picks where to start without seeing any names, and the choice is lo
     expect(sendBrief())->toBe('sent')
         ->and($seen->prompt)->toContain('late_invoices')->not->toContain('Acme')->not->toContain('Fibre');
 
-    Notification::assertSentTo($this->owner, MorningBriefNotification::class, fn ($n) => $n->subject === 'Your morning brief: 1 thing to decide, 1 at risk'
+    Notification::assertSentTo($this->owner, MorningBriefNotification::class, fn ($n) => $n->subject === 'Your morning brief: 2 things to decide, 1 at risk'
         && str_contains($n->lines[0], '1 tender to pursue or dismiss. It closes soon.')
         && str_contains(implode("\n", $n->lines), 'Acme Builders'));
     expect(AuditLog::where('event', 'agent_morning_brief')->sole()->new_values)->toMatchArray(['start_with' => 'new_tenders', 'chosen_by' => 'ai'])

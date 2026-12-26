@@ -19,6 +19,7 @@ class InvoiceMail extends Mailable implements ShouldQueue
     public function __construct(
         public readonly Invoice $invoice,
         public readonly string  $message = '',
+        public readonly bool    $reminder = false,
     ) {
     }
 
@@ -26,7 +27,7 @@ class InvoiceMail extends Mailable implements ShouldQueue
     {
         $company = $this->documentCompany();
         $name = $company['name'] ?? config('app.name');
-        $subject = "Invoice {$this->invoice->number} from {$name}";
+        $subject = (($this->reminder ?? false) ? 'Reminder: invoice' : 'Invoice')." {$this->invoice->number} from {$name}";
 
         return new Envelope(
             subject: $subject,

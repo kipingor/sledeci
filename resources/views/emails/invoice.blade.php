@@ -38,7 +38,7 @@
     <p>Dear {{ $invoice->client->name ?? 'Valued Client' }},</p>
 
     @if(!empty($customMessage))
-    <p>{{ $customMessage }}</p>
+    <p style="white-space:pre-line">{{ $customMessage }}</p>
     @else
     <p>
       Please find attached your invoice <strong>{{ $invoice->number }}</strong>
@@ -77,9 +77,16 @@
           <td>{{ $invoice->currency }} {{ number_format((float)$invoice->tax, 2) }}</td>
         </tr>
         @endif
+        @php $paid = $invoice->amountPaid(); @endphp
+        @if($paid > 0)
+        <tr>
+          <td style="color:#6b7280">Paid so far</td>
+          <td>{{ $invoice->currency }} {{ number_format($paid, 2) }}</td>
+        </tr>
+        @endif
         <tr class="total">
           <td>Total Due</td>
-          <td>{{ $invoice->currency }} {{ number_format((float)$invoice->total, 2) }}</td>
+          <td>{{ $invoice->currency }} {{ number_format($invoice->amountDue(), 2) }}</td>
         </tr>
       </table>
     </div>

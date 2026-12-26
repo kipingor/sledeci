@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Web\InvoiceReminderController;
 use Sledeci\Accounting\Http\Controllers\AccountingController;
 use Sledeci\Accounting\Http\Controllers\BankReconciliationController;
 use Sledeci\Accounting\Http\Controllers\ChartOfAccountsController;
@@ -25,6 +26,9 @@ Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.ind
 Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
 Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
 Route::get('/invoices/forex-rates', [InvoiceController::class, 'forexRates'])->name('invoices.forex-rates');
+Route::get('/invoices/reminders', [InvoiceReminderController::class, 'index'])->name('invoices.reminders');
+Route::post('/invoices/{invoice}/reminders/send', [InvoiceReminderController::class, 'send'])->name('invoices.reminders.send');
+Route::post('/invoices/{invoice}/reminders/skip', [InvoiceReminderController::class, 'skip'])->name('invoices.reminders.skip');
 Route::get('/invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit');
 Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
 Route::put('/invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update');
