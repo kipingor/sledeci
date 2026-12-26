@@ -57,6 +57,21 @@ class CashRunwayTest extends TestCase
         $this->assertStringNotContainsString('monthly_spending', $response->getContent());
     }
 
+    public function test_only_people_who_may_see_invoices_get_the_financial_totals(): void
+    {
+        foreach (['admin' => 200, 'accountant' => 200, 'manager' => 200, 'sales' => 403] as $role => $status) {
+            $this->actingAs($this->user($role))->getJson('/api/v1/dashboard/financial-pulse')->assertStatus($status);
+        }
+
+        $noRole = User::factory()->create();
+        $this->actingAs($noRole)->getJson('/api/v1/dashboard/financial-pulse')->assertForbidden();
+        // The page itself used to carry revenue and recent leads in its source for everyone.
+        $props = $this->actingAs($noRole)->get(route('web.dashboard'))->assertOk()->viewData('page')['props'];
+        $this->assertArrayNotHasKey('overview', $props);
+        $this->assertArrayNotHasKey('metrics', $props);
+        $this->assertArrayNotHasKey('recentLeads', $props);
+    }
+
     public function test_it_lists_what_is_still_owed_with_the_days_from_today(): void
     {
         $part = $this->invoice(['due_date' => today()->subDays(3)]);

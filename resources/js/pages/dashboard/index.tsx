@@ -20,7 +20,7 @@ export default function DashboardPage({ briefing, showRunway, runway }: { briefi
                     </div>
                 )}
                 <DailyBriefing briefing={briefing} banner={!showRunway} />
-                <Dashboard showForecast={!showRunway} />
+                <Dashboard showFinances={showRunway} />
             </div>
         </AppLayout>
     );
