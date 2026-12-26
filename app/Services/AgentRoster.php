@@ -7,6 +7,7 @@ use App\Models\BusinessProfile;
 use App\Models\Mailbox;
 use App\Models\MarketingPost;
 use App\Models\Project;
+use App\Models\Proposal;
 use App\Models\Prospect;
 use App\Models\ProspectEmail;
 use App\Models\Tender;
@@ -14,6 +15,7 @@ use App\Models\User;
 use App\Services\AI\AiClientInterface;
 use App\Services\AI\NullOpenAIClient;
 use App\Services\Dashboard\DailyBriefingService;
+use App\Services\Proposal\CallProposals;
 use Illuminate\Support\Collection;
 use Sledeci\Accounting\Models\Invoice;
 
@@ -26,6 +28,7 @@ class AgentRoster
         'tenders' => 'tenders_enabled',
         'outreach' => 'outreach_enabled',
         'marketing' => 'marketing_enabled',
+        'proposals' => 'proposals_enabled',
         'invoice_chaser' => null,
         'quiet_customers' => null,
         'project_updates' => null,
@@ -40,6 +43,7 @@ class AgentRoster
         private QuietCustomers $quiet,
         private ProjectUpdates $updates,
         private PostWriter $writer,
+        private CallProposals $proposals,
     ) {}
 
     public function forAdmin(User $user): array
@@ -77,11 +81,11 @@ class AgentRoster
             $this->agent('marketing', 'Post writer', 'Drafts a social media post every working day from your business profile.',
                 'It cannot post, make an offer or claim something your profile does not say.', '/marketing', $profile->marketing_enabled,
                 [$this->did(MarketingPost::class, 'agent_drafted', 'drafted'), $this->did(MarketingPost::class, 'post_posted', 'posted by you'), $this->did(MarketingPost::class, 'post_skipped', 'skipped')],
-                MarketingPost::where('status', 'draft')->count(), ! $profile->marketing_enabled ? null : match ($this->writer->problem()) {
-                    'not_ready' => 'It cannot run: your business profile is incomplete.',
-                    'no_ai' => 'It cannot run: no AI key is set up.',
-                    default => null,
-                }),
+                MarketingPost::where('status', 'draft')->count(), $profile->marketing_enabled ? $this->aiProblem($this->writer->problem()) : null),
+            $this->agent('proposals', 'Proposal writer', 'Drafts a proposal from your notes soon after you log a call or meeting.',
+                'It cannot set a price or send. Numbers and claims it cannot trace are marked for you to check.', '/proposals', $profile->proposals_enabled,
+                [$this->did(Proposal::class, 'agent_drafted', 'drafted'), $this->did(Proposal::class, 'proposal_sent', 'sent by your team'), $this->did(Proposal::class, 'proposal_discarded', 'discarded')],
+                $this->proposals->drafts($user)->count(), $profile->proposals_enabled ? $this->aiProblem($this->proposals->problem()) : null),
             // Each person decides for their own mailbox, so there is no switch for it here.
             $this->agent('email_leads', 'Email lead finder', 'Suggests a lead when an email in your mailbox looks like new business.',
                 "It reads only the mailboxes of people who switched it on. On now for: {$mailboxes}.", '/email-leads', $mailboxes > 0, []),
@@ -101,6 +105,15 @@ class AgentRoster
         $count = $this->events->where('auditable_type', $model)->where('event', $event)->sum('n');
 
         return $count ? "{$count} {$label}" : null;
+    }
+
+    private function aiProblem(?string $problem): ?string
+    {
+        return match ($problem) {
+            'not_ready' => 'It cannot run: your business profile is incomplete.',
+            'no_ai' => 'It cannot run: no AI key is set up.',
+            default => null,
+        };
     }
 
     private function outreachProblem(BusinessProfile $profile): ?string

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Project;
 use App\Services\ActivityService;
 use App\Services\MessagingService;
+use App\Support\DraftGaps;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
@@ -133,9 +134,9 @@ class ClientReportController extends Controller
             }
             $clientReport->update($data);
 
-            // The starter text has gaps to fill in, such as [Add mitigation steps here]. Links are not gaps.
-            if (preg_match('/\[[^\]\n]+\](?!\()/', $data['content'], $gap)) {
-                return back()->with('error', "Not sent. Fill in or remove {$gap[0]} first.");
+            // The starter text has gaps to fill in, such as [Add mitigation steps here].
+            if ($gap = DraftGaps::first($data['content'])) {
+                return back()->with('error', "Not sent. Fill in or remove {$gap} first.");
             }
             $client = $clientReport->client;
             if (blank($client?->email)) {

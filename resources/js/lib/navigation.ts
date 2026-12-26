@@ -118,6 +118,7 @@ export const navGroups: NavGroup[] = [
                 icon: Handshake,
                 pages: [
                     page('Opportunities', web.opportunities.index().url, 'opportunities'),
+                    page('Proposals', '/proposals', 'proposals'),
                     page('Pipelines', web.pipelines.index().url, 'pipelines'),
                     page('Performance', web.analytics.performance().url, 'analytics'),
                 ],

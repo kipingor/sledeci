@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Http\Middleware\EnforceModuleAccess;
 use App\Services\InvoiceChaser;
 use App\Services\ProjectUpdates;
+use App\Services\Proposal\CallProposals;
 use App\Services\QuietCustomers;
 use App\Services\Tender\TenderScout;
 use App\Services\Zoho\ZohoMailClient;
@@ -240,6 +241,13 @@ class DailyBriefingService
             $items[] = ['key' => 'project_updates', 'tone' => 'soon', 'count' => $updates,
                 'label' => $updates === 1 ? 'client update is ready to check and send' : 'client updates are ready to check and send',
                 'href' => route('web.projects.updates')];
+        }
+
+        $proposals = EnforceModuleAccess::canWrite($user, 'proposals') ? app(CallProposals::class)->drafts($user)->count() : 0;
+        if ($proposals) {
+            $items[] = ['key' => 'proposal_drafts', 'tone' => 'soon', 'count' => $proposals,
+                'label' => $proposals === 1 ? 'proposal needs a price and your check' : 'proposals need a price and your check',
+                'href' => route('web.proposals.index')];
         }
 
         $posts = EnforceModuleAccess::canWrite($user, 'marketing') ? MarketingPost::where('status', 'draft')->count() : 0;

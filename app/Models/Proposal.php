@@ -27,6 +27,7 @@ class Proposal extends Model
     protected $fillable = [
         'opportunity_id',
         'lead_id',
+        'title',
         'content',
         'generated_by_ai',
         'status',
