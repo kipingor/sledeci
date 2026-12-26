@@ -93,8 +93,9 @@ class MessagingService
 
     /**
      * Send payment reminder for an overdue invoice, by WhatsApp/SMS or, without those, by email with the invoice attached.
+     * $text replaces the standard wording; the greeting, pay link and company name are still added around it.
      */
-    public function sendPaymentReminder(Invoice $invoice): MessageLog
+    public function sendPaymentReminder(Invoice $invoice, ?string $text = null): MessageLog
     {
         $route = $this->reminderRoute($invoice);
         if (! $route) {
@@ -105,8 +106,8 @@ class MessagingService
         $amount = $this->formatMoney($invoice->amountDue(), $invoice->currency);
 
         if ($route['channel'] === 'email') {
-            $body = "This is a reminder that {$amount} on invoice {$invoice->number} was due on {$invoice->due_date->format('j F Y')} and has not been paid yet. The invoice is attached. If you have already paid, please let us know.";
-            Mail::to($route['to'], $invoice->client->name)->send(new InvoiceMail($invoice, $body));
+            $body = $text ?? "This is a reminder that {$amount} on invoice {$invoice->number} was due on {$invoice->due_date->format('j F Y')} and has not been paid yet. The invoice is attached. If you have already paid, please let us know.";
+            Mail::to($route['to'], $invoice->client->name)->send(new InvoiceMail($invoice, $body, reminder: true));
 
             return MessageLog::create([
                 'messageable_type' => Invoice::class, 'messageable_id' => $invoice->id, 'sent_by' => auth()->id(),
@@ -115,14 +116,22 @@ class MessagingService
             ]);
         }
 
+        $payLink = InvoicePayLink::for($invoice, $company);
+        $companyName = $company['name'] ?? config('app.name');
+        if ($text !== null) {
+            $body = "Hi {$invoice->client->name}, {$text}".($payLink ? "\n\nPay now: {$payLink}" : '')."\n— {$companyName}";
+
+            return $this->send($route['to'], $body, 'payment_reminder', $invoice);
+        }
+
         $body = $this->renderTemplate('payment_reminder', [
             'client_name'    => $invoice->client->name,
             'invoice_number' => $invoice->number,
             'amount_due'     => $amount,
             'days_overdue'   => (int) $invoice->due_date->diffInDays(today()),
             'due_date'       => $invoice->due_date->format('d M Y'),
-            'company_name'   => $company['name'] ?? config('app.name'),
-            'pay_link'       => InvoicePayLink::for($invoice, $company),
+            'company_name'   => $companyName,
+            'pay_link'       => $payLink,
         ]);
 
         return $this->send($route['to'], $body, 'payment_reminder', $invoice);
@@ -143,6 +152,7 @@ class MessagingService
     private function send(string $phone, string $body, string $template, ?object $subject): MessageLog
     {
         $log = new MessageLog([
+            'sent_by'    => auth()->id(),
             'to_phone'   => $phone,
             'template'   => $template,
             'body'       => $body,

@@ -14,6 +14,7 @@ use App\Models\Task;
 use App\Models\Tender;
 use App\Models\ProspectEmail;
 use App\Models\User;
+use App\Services\InvoiceChaser;
 use App\Services\Tender\TenderScout;
 use App\Services\Zoho\ZohoMailClient;
 use Illuminate\Support\Carbon;
@@ -31,13 +32,18 @@ use Sledeci\Accounting\Models\Invoice;
  */
 class DailyBriefingService
 {
+    public function __construct(private MorningBriefService $brief) {}
+
     public function forUser(User $user): array
     {
+        $attention = $this->safely('attention', fn () => $this->attention($user)) ?? [];
+
         return [
+            'brief' => $this->safely('brief', fn () => $this->brief->forDashboard($user, $attention)),
             'weather' => $this->safely('weather', fn () => $this->weather()),
             'news' => $this->safely('news', fn () => $this->news()) ?? [],
             'mail' => $this->safely('mail', fn () => $this->mail($user)),
-            'attention' => $this->safely('attention', fn () => $this->attention($user)) ?? [],
+            'attention' => $attention,
             'tenders' => $this->safely('tenders', fn () => $this->tenderSearch($user)),
             'agents' => $this->safely('agents', fn () => $this->agentActivity()) ?? [],
         ];
@@ -206,6 +212,13 @@ class DailyBriefingService
                 $items[] = ['key' => 'late_invoices', 'tone' => 'urgent', 'count' => $late,
                     'label' => $late === 1 ? 'invoice is late and not paid' : 'invoices are late and not paid',
                     'href' => route('web.invoices.index')];
+            }
+
+            $reminders = app(InvoiceChaser::class)->waiting()->whereNotNull('route')->count();
+            if ($reminders) {
+                $items[] = ['key' => 'invoice_reminders', 'tone' => 'soon', 'count' => $reminders,
+                    'label' => $reminders === 1 ? 'invoice reminder is ready to send' : 'invoice reminders are ready to send',
+                    'href' => route('web.invoices.reminders')];
             }
         }
 

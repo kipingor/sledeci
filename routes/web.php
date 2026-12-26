@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\CompanySettingsController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\MorningBriefController;
 use App\Http\Controllers\Web\DeliveryController;
 use App\Http\Controllers\Web\MailgunWebhookController;
 use App\Http\Controllers\OutreachOptOutController;
@@ -26,6 +27,7 @@ Route::middleware(['auth', 'verified', 'onboarding.complete', 'module.access'])
     ->name('web.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::patch('/dashboard/morning-brief', MorningBriefController::class)->name('dashboard.morning-brief');
 
         // Load authenticated domain routes from routes/domain/*.php.
         foreach (glob(__DIR__.'/domain/*.php') as $routeFile) {

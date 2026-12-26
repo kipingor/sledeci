@@ -3,6 +3,7 @@
 use App\Jobs\RunOutreachAgentJob;
 use App\Jobs\RunTenderAgentJob;
 use App\Jobs\ScanEmailLeadsJob;
+use App\Jobs\SendMorningBriefJob;
 use App\Models\Mailbox;
 use App\Services\Outreach\OutreachSender;
 use App\Services\Outreach\ProspectScout;
@@ -26,6 +27,12 @@ Schedule::job(new RunTenderAgentJob)->dailyAt('06:00')->timezone('Africa/Nairobi
 Artisan::command('tenders:scout', function (TenderScout $scout) {
     $this->info(json_encode($scout->run()));
 })->purpose('Run the tender agent now');
+
+// Morning brief: runs after the other agents so it can report what they found.
+Schedule::job(new SendMorningBriefJob)->dailyAt('07:00')->timezone('Africa/Nairobi');
+Artisan::command('brief:send', function () {
+    SendMorningBriefJob::dispatchSync();
+})->purpose('Send the morning brief now');
 
 // Outreach agent: find companies and draft emails on working days. Sending is always a person's click.
 Schedule::job(new RunOutreachAgentJob)->weekdays()->dailyAt('06:30')->timezone('Africa/Nairobi');

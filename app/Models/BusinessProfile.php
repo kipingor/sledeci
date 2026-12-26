@@ -46,6 +46,8 @@ class BusinessProfile extends Model
             'tenders_enabled'         => 'boolean',
             'tender_last_run'         => 'array',
             'outreach_enabled'        => 'boolean',
+            'morning_brief_enabled'   => 'boolean',
+            'morning_brief'           => 'array',
             'pricing_min'             => 'decimal:2',
             'pricing_max'             => 'decimal:2',
             'tender_min_value'        => 'decimal:2',
