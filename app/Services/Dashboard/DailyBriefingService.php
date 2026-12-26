@@ -31,13 +31,18 @@ use Sledeci\Accounting\Models\Invoice;
  */
 class DailyBriefingService
 {
+    public function __construct(private MorningBriefService $brief) {}
+
     public function forUser(User $user): array
     {
+        $attention = $this->safely('attention', fn () => $this->attention($user)) ?? [];
+
         return [
+            'brief' => $this->safely('brief', fn () => $this->brief->forDashboard($user, $attention)),
             'weather' => $this->safely('weather', fn () => $this->weather()),
             'news' => $this->safely('news', fn () => $this->news()) ?? [],
             'mail' => $this->safely('mail', fn () => $this->mail($user)),
-            'attention' => $this->safely('attention', fn () => $this->attention($user)) ?? [],
+            'attention' => $attention,
             'tenders' => $this->safely('tenders', fn () => $this->tenderSearch($user)),
             'agents' => $this->safely('agents', fn () => $this->agentActivity()) ?? [],
         ];

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Builder;
 use App\Policies\OpportunityPolicy;
+use App\Services\ActivityService;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 
 #[UsePolicy(OpportunityPolicy::class)]
@@ -59,6 +60,13 @@ class Opportunity extends Model
      * Appended so it serialises in toArray() / JSON responses.
      */
     protected $appends = ['weighted_value', 'closed_at'];
+
+    protected static function booted(): void
+    {
+        // The morning brief reads this: updated_at also moves when a closed deal is merely edited.
+        static::updated(fn (Opportunity $deal) => $deal->wasChanged('stage')
+            && ActivityService::log('stage_changed', $deal, [], ['stage' => $deal->stage?->value]));
+    }
 
     public function getWeightedValueAttribute(): float
     {

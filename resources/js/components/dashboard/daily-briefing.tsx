@@ -24,10 +24,12 @@ import {
     Wind,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { MorningBrief, type MorningBriefData } from '@/components/dashboard/morning-brief';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 export interface Briefing {
+    brief: MorningBriefData | null;
     weather: {
         city: string;
         temperature: number;
@@ -196,11 +198,12 @@ function Panel({ icon: Icon, title, action, children, className }: {
 }
 
 function BriefingCards({ briefing }: { briefing: Briefing }) {
-    const { attention, agents, mail, news, tenders } = briefing;
+    const { attention, agents, brief, mail, news, tenders } = briefing;
     const TenderIcon = tenders?.tone === 'problem' ? AlertTriangle : Radar;
 
     return (
         <>
+            {brief && <MorningBrief brief={brief} />}
             {tenders && (
                 <div
                     className={cn(
@@ -221,8 +224,8 @@ function BriefingCards({ briefing }: { briefing: Briefing }) {
                     )}
                 </div>
             )}
-            <div className="grid gap-4 lg:grid-cols-3">
-                <Panel icon={CheckCircle2} title="Needs your attention">
+            <div className={cn('grid gap-4', brief ? 'lg:grid-cols-2' : 'lg:grid-cols-3')}>
+                {!brief && <Panel icon={CheckCircle2} title="Needs your attention">
                     {attention.length === 0 ? (
                         <p className="flex items-center gap-2 rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-400">
                             <CheckCircle2 className="size-4" aria-hidden /> You are all caught up.
@@ -252,7 +255,7 @@ function BriefingCards({ briefing }: { briefing: Briefing }) {
                             ))}
                         </ul>
                     )}
-                </Panel>
+                </Panel>}
 
                 <Panel
                     icon={Mail}

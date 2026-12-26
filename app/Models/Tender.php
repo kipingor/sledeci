@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ActivityService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +26,13 @@ class Tender extends Model
         'checklist', 'information_gaps', 'generated_documents',
         'agent_conversation', 'notes', 'metadata',
     ];
+
+    protected static function booted(): void
+    {
+        // The morning brief reads this to say which tenders were won since yesterday.
+        static::updated(fn (Tender $tender) => $tender->wasChanged('status')
+            && ActivityService::log('stage_changed', $tender, [], ['status' => $tender->status]));
+    }
 
     protected $casts = [
         'submission_deadline'    => 'date',
