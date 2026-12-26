@@ -25,7 +25,8 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { FinancialPulse } from '@/pages/dashboard/financial-pulse';
 
-export function Dashboard() {
+/** showForecast is off when the page already opens with the money timeline: two forecasts would disagree. */
+export function Dashboard({ showForecast = true }: { showForecast?: boolean }) {
     const [data, setData] = useState<DashboardData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -177,7 +178,7 @@ export function Dashboard() {
             </div>
 
             {/* Financial Pilse */}
-            <FinancialPulse />
+            <FinancialPulse showForecast={showForecast} />
 
             {/* Charts Row 1 */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

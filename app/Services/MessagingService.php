@@ -3,10 +3,14 @@
 namespace App\Services;
 
 use Sledeci\Accounting\Models\Invoice;
+use App\Models\CompanySetting;
 use App\Models\MessageLog;
+use App\Support\InvoicePayLink;
+use Sledeci\Accounting\Mail\InvoiceMail;
 use Sledeci\Accounting\Models\Payment;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * MessagingService
@@ -73,27 +77,55 @@ class MessagingService
     }
 
     /**
-     * Send payment reminder for an overdue invoice.
+     * How a payment reminder would reach this client, or null when there is no way to.
+     *
+     * @return array{channel: 'message'|'email', to: string}|null
+     */
+    public function reminderRoute(Invoice $invoice): ?array
+    {
+        $client = $invoice->client;
+        if (filled($client?->phone) && (config('services.whatsapp.token') || config('services.africas_talking.api_key'))) {
+            return ['channel' => 'message', 'to' => $client->phone];
+        }
+
+        return filled($client?->email) ? ['channel' => 'email', 'to' => $client->email] : null;
+    }
+
+    /**
+     * Send payment reminder for an overdue invoice, by WhatsApp/SMS or, without those, by email with the invoice attached.
      */
     public function sendPaymentReminder(Invoice $invoice): MessageLog
     {
-        $phone = $invoice->client?->phone ?? null;
-        if (! $phone) {
-            return new MessageLog(['status' => 'failed', 'provider_error' => 'No phone number']);
+        $route = $this->reminderRoute($invoice);
+        if (! $route) {
+            return new MessageLog(['status' => 'failed', 'provider_error' => 'No phone number or email address']);
         }
 
-        $daysOverdue = now()->diffInDays($invoice->due_date);
+        $company = CompanySetting::current()->documentCompany();
+        $amount = $this->formatMoney($invoice->amountDue(), $invoice->currency);
+
+        if ($route['channel'] === 'email') {
+            $body = "This is a reminder that {$amount} on invoice {$invoice->number} was due on {$invoice->due_date->format('j F Y')} and has not been paid yet. The invoice is attached. If you have already paid, please let us know.";
+            Mail::to($route['to'], $invoice->client->name)->send(new InvoiceMail($invoice, $body));
+
+            return MessageLog::create([
+                'messageable_type' => Invoice::class, 'messageable_id' => $invoice->id, 'sent_by' => auth()->id(),
+                'channel' => 'email', 'to_email' => $route['to'], 'to_name' => $invoice->client->name,
+                'template' => 'payment_reminder', 'body' => $body, 'status' => 'sent', 'sent_at' => now(),
+            ]);
+        }
+
         $body = $this->renderTemplate('payment_reminder', [
-            'client_name'    => $invoice->client?->name,
+            'client_name'    => $invoice->client->name,
             'invoice_number' => $invoice->number,
-            'amount_due'     => $this->formatMoney($invoice->amountDue(), $invoice->currency),
-            'days_overdue'   => $daysOverdue,
-            'due_date'       => $invoice->due_date?->format('d M Y'),
-            'company_name'   => config('company.name'),
-            'pay_link'       => route('web.invoices.show', $invoice),
+            'amount_due'     => $amount,
+            'days_overdue'   => (int) $invoice->due_date->diffInDays(today()),
+            'due_date'       => $invoice->due_date->format('d M Y'),
+            'company_name'   => $company['name'] ?? config('app.name'),
+            'pay_link'       => InvoicePayLink::for($invoice, $company),
         ]);
 
-        return $this->send($phone, $body, 'payment_reminder', $invoice);
+        return $this->send($route['to'], $body, 'payment_reminder', $invoice);
     }
 
     /**
@@ -235,7 +267,8 @@ class MessagingService
                 "\n— {$vars['company_name']}",
 
             'payment_reminder' =>
-                "⚠️ REMINDER: Hi {$vars['client_name']}, Invoice #{$vars['invoice_number']} for {$vars['amount_due']} was due on {$vars['due_date']} ({$vars['days_overdue']} days overdue).\n\nPay now: {$vars['pay_link']}\n— {$vars['company_name']}",
+                "⚠️ REMINDER: Hi {$vars['client_name']}, Invoice #{$vars['invoice_number']} for {$vars['amount_due']} was due on {$vars['due_date']} ({$vars['days_overdue']} days overdue)." .
+                ($vars['pay_link'] ? "\n\nPay now: {$vars['pay_link']}" : '') . "\n— {$vars['company_name']}",
 
             default => $vars['body'] ?? '',
         };
