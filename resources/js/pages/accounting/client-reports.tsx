@@ -10,6 +10,7 @@ import { type BreadcrumbItem } from '@/types';
 import { Plus, Send, Trash2, Eye, BarChart3 } from 'lucide-react';
 import { useDeleteConfirmation } from '@/components/ui/confirm-dialog';
 import { cn } from '@/lib/utils';
+import { reportMoney as money } from '@/lib/report-money';
 import { format } from 'date-fns';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -34,16 +35,6 @@ interface Props {
 
 export default function ClientReports({ reports, clients, projects }: Props) {
     const { confirmDelete, ConfirmDialog } = useDeleteConfirmation();
-
-    const handleSend = async (reportId: number) => {
-        await confirmDelete({
-            itemName: 'Mark as Sent',
-            customDescription: 'This will mark the report as sent to the client.',
-            onConfirm: async () => {
-                router.post(`/client-reports/${reportId}/send`, {}, { preserveScroll: true });
-            },
-        });
-    };
 
     const handleDelete = async (reportId: number, title: string) => {
         await confirmDelete({
@@ -124,10 +115,10 @@ export default function ClientReports({ reports, clients, projects }: Props) {
                                                         <span>{r.metrics.invoices_paid}/{r.metrics.invoices_total} invoices paid</span>
                                                     )}
                                                     {r.metrics.billed > 0 && (
-                                                        <span>Billed: ${Number(r.metrics.billed).toLocaleString()}</span>
+                                                        <span>Billed: {money(r.metrics.billed, r.metrics.currency)}</span>
                                                     )}
                                                     {r.metrics.outstanding > 0 && (
-                                                        <span className="text-red-600 font-medium">Outstanding: ${Number(r.metrics.outstanding).toLocaleString()}</span>
+                                                        <span className="text-red-600 font-medium">Outstanding: {money(r.metrics.outstanding, r.metrics.currency)}</span>
                                                     )}
                                                 </div>
                                             )}
@@ -139,9 +130,10 @@ export default function ClientReports({ reports, clients, projects }: Props) {
                                                 </Link>
                                             </Button>
                                             {r.status === 'draft' && (
-                                                <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-blue-600 hover:text-blue-700"
-                                                    onClick={() => handleSend(r.id)}>
-                                                    <Send className="h-3.5 w-3.5" />
+                                                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1.5" asChild>
+                                                    <Link href={`/client-reports/${r.id}`}>
+                                                        <Send className="h-3.5 w-3.5" /> Review and send
+                                                    </Link>
                                                 </Button>
                                             )}
                                             <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"

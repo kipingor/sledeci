@@ -18,6 +18,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { ChevronRight, BarChart3, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import api from '@/lib/axios';
+import { reportMoney } from '@/lib/report-money';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Accounting',      href: '/accounting' },
@@ -25,8 +26,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'New Report',      href: '/client-reports/create' },
 ];
 
-const fmt = (n: number) =>
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n ?? 0);
 const fmtDate = (d?: string | null) =>
     d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
 const periodLabel = (start: string) =>
@@ -49,7 +48,7 @@ interface ProjectMetrics {
 interface Metrics {
     type: 'project' | 'general';
     invoices_total: number; invoices_paid: number;
-    billed: number; collected: number; outstanding: number;
+    billed: number; collected: number; outstanding: number; currency: string | null;
     projects: ProjectMetrics[];
 }
 interface Props {
@@ -59,6 +58,10 @@ interface Props {
 }
 
 // ── Content generators (preserved verbatim) ────────────────────────────────
+/** Invoices in several currencies cannot be added up, so that leaves a gap to fill in by hand. */
+const billingMoney = (metrics: Metrics) => (n: number) =>
+    metrics.currency ? reportMoney(n, metrics.currency) : '[several currencies, add the amounts]';
+
 function buildProjectContent(clientName: string, label: string, metrics: Metrics): string {
     const L: string[] = [];
     L.push(`# ${label} – Project Report`);
@@ -102,6 +105,7 @@ function buildProjectContent(clientName: string, label: string, metrics: Metrics
             }
         }
     }
+    const fmt = billingMoney(metrics);
     L.push(''); L.push('## 💳 Billing Summary');
     L.push(`- **Invoiced:** ${fmt(metrics.billed)}`);
     L.push(`- **Collected:** ${fmt(metrics.collected)}`);
@@ -113,6 +117,7 @@ function buildProjectContent(clientName: string, label: string, metrics: Metrics
 }
 
 function buildGeneralTemplate(clientName: string, label: string, metrics: Metrics): string {
+    const fmt = billingMoney(metrics);
     return `# ${label} – Client Update
 
 Dear ${clientName},
@@ -388,10 +393,10 @@ export default function ClientReportCreate({ clientsWithProjects, allClients, pr
                                         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Data Snapshot</h3>
                                         <div className="space-y-1.5 text-xs">
                                             <div className="flex justify-between"><span className="text-muted-foreground">Invoices</span><span>{metrics.invoices_paid}/{metrics.invoices_total} paid</span></div>
-                                            <div className="flex justify-between"><span className="text-muted-foreground">Billed</span><span className="font-semibold">{fmt(metrics.billed)}</span></div>
-                                            <div className="flex justify-between"><span className="text-muted-foreground">Collected</span><span className="font-semibold text-emerald-600">{fmt(metrics.collected)}</span></div>
+                                            <div className="flex justify-between"><span className="text-muted-foreground">Billed</span><span className="font-semibold">{reportMoney(metrics.billed, metrics.currency)}</span></div>
+                                            <div className="flex justify-between"><span className="text-muted-foreground">Collected</span><span className="font-semibold text-emerald-600">{reportMoney(metrics.collected, metrics.currency)}</span></div>
                                             {metrics.outstanding > 0 && (
-                                                <div className="flex justify-between"><span className="text-muted-foreground">Overdue</span><span className="font-semibold text-red-600">{fmt(metrics.outstanding)}</span></div>
+                                                <div className="flex justify-between"><span className="text-muted-foreground">Overdue</span><span className="font-semibold text-red-600">{reportMoney(metrics.outstanding, metrics.currency)}</span></div>
                                             )}
                                             {metrics.projects?.map(p => (
                                                 <div key={p.id} className="border-t border-border pt-2 mt-2">

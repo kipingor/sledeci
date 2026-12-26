@@ -20,7 +20,8 @@ class WorkflowEmail extends Mailable
     public function __construct(
         public string $emailSubject,
         public string $body,
-        public ?Lead $lead = null
+        public ?Lead $lead = null,
+        public bool $formatted = false, // the body is Markdown
     ) {
     }
 

@@ -154,20 +154,31 @@ class MessagingService
 
         $company = CompanySetting::current()->documentCompany();
         if ($route['channel'] === 'email') {
-            $mail = new WorkflowEmail($subject, "Hi {$client->name},\n\n{$text}");
-            if (filled($company['email'] ?? null)) {
-                $mail->replyTo($company['email']);
-            }
-            Mail::to($route['to'], $client->name)->queue($mail);
-
-            return MessageLog::create([
-                'messageable_type' => get_class($about ?? $client), 'messageable_id' => ($about ?? $client)->id, 'sent_by' => auth()->id(),
-                'channel' => 'email', 'to_email' => $route['to'], 'to_name' => $client->name,
-                'template' => $template, 'body' => $text, 'status' => 'sent', 'sent_at' => now(),
-            ]);
+            return $this->emailClient($client, new WorkflowEmail($subject, "Hi {$client->name},\n\n{$text}"), $text, $template, $about ?? $client);
         }
 
         return $this->send($route['to'], "Hi {$client->name}, {$text}\n— ".($company['name'] ?? config('app.name')), $template, $about ?? $client);
+    }
+
+    /** Email a client a Markdown document, too long for WhatsApp or SMS. The caller checks that the client has an email address. */
+    public function emailDocument(User $client, string $subject, string $markdown, string $template, object $about): MessageLog
+    {
+        return $this->emailClient($client, new WorkflowEmail($subject, $markdown, formatted: true), $markdown, $template, $about);
+    }
+
+    private function emailClient(User $client, WorkflowEmail $mail, string $text, string $template, object $about): MessageLog
+    {
+        $replyTo = CompanySetting::current()->documentCompany()['email'] ?? null;
+        if (filled($replyTo)) {
+            $mail->replyTo($replyTo);
+        }
+        Mail::to($client->email, $client->name)->queue($mail);
+
+        return MessageLog::create([
+            'messageable_type' => get_class($about), 'messageable_id' => $about->id, 'sent_by' => auth()->id(),
+            'channel' => 'email', 'to_email' => $client->email, 'to_name' => $client->name,
+            'template' => $template, 'body' => $text, 'status' => 'sent', 'sent_at' => now(),
+        ]);
     }
 
     /**

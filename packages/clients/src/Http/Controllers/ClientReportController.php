@@ -5,11 +5,16 @@ namespace Sledeci\Clients\Http\Controllers;
 use Sledeci\Core\Contracts\ClientFinancialSummary;
 use Sledeci\Core\Http\Controller;
 use Sledeci\Clients\Models\ClientReport;
+use App\Models\CompanySetting;
 use App\Models\User;
 use App\Models\Project;
+use App\Services\ActivityService;
+use App\Services\MessagingService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 class ClientReportController extends Controller
@@ -111,10 +116,40 @@ class ClientReportController extends Controller
         return Inertia::render('accounting/client-report-show', ['report' => $clientReport]);
     }
 
-    public function send(ClientReport $clientReport)
+    /** Emails the report to the client. Changes to the text are kept even when it cannot be sent yet. */
+    public function send(Request $request, ClientReport $clientReport, MessagingService $messaging)
     {
-        $clientReport->update(['status' => 'sent', 'sent_at' => now()]);
-        return back()->with('success', 'Report marked as sent.');
+        $data = $request->validate(['content' => 'required|string|max:50000']);
+
+        // One at a time per report, so a double click cannot email the client twice.
+        $lock = Cache::lock("client-report:{$clientReport->id}", 60);
+        if (! $lock->get()) {
+            return back()->with('error', 'This report is already being sent.');
+        }
+
+        try {
+            if ($clientReport->refresh()->status !== 'draft') {
+                return back()->with('error', 'This report was already sent.');
+            }
+            $clientReport->update($data);
+
+            // The starter text has gaps to fill in, such as [Add mitigation steps here]. Links are not gaps.
+            if (preg_match('/\[[^\]\n]+\](?!\()/', $data['content'], $gap)) {
+                return back()->with('error', "Not sent. Fill in or remove {$gap[0]} first.");
+            }
+            $client = $clientReport->client;
+            if (blank($client?->email)) {
+                return back()->with('error', 'Not sent. This client has no email address. Add one first.');
+            }
+
+            $log = $messaging->emailDocument($client, $clientReport->title, $data['content'], 'client_report', $clientReport);
+            $clientReport->update(['status' => 'sent', 'sent_at' => now()]);
+        } finally {
+            $lock->release();
+        }
+        ActivityService::log('client_report_sent', $clientReport, [], ['channel' => 'email', 'message_log_id' => $log->id]);
+
+        return back()->with('success', "Report sent to {$client->email}.");
     }
 
     public function destroy(ClientReport $clientReport)
@@ -223,11 +258,7 @@ class ClientReportController extends Controller
 
         return [
             'type'           => 'project',
-            'invoices_total' => $invoices->count(),
-            'invoices_paid'  => $invoices->where('status', 'paid')->count(),
-            'billed'         => (float) $invoices->whereNotIn('status', ['draft', 'cancelled'])->sum('total'),
-            'collected'      => (float) $invoices->sum(fn($i) => $i->payments->sum('amount')),
-            'outstanding'    => (float) $invoices->where('status', 'overdue')->sum('total'),
+            ...$this->billing($invoices),
             'projects'       => $projects->values()->all(),
             'generated_at'   => now()->toDateTimeString(),
         ];
@@ -239,13 +270,24 @@ class ClientReportController extends Controller
 
         return [
             'type'           => 'general',
+            ...$this->billing($invoices),
+            'projects'       => [],
+            'generated_at'   => now()->toDateTimeString(),
+        ];
+    }
+
+    private function billing(Collection $invoices): array
+    {
+        $currencies = $invoices->pluck('currency')->filter()->unique();
+
+        return [
             'invoices_total' => $invoices->count(),
             'invoices_paid'  => $invoices->where('status', 'paid')->count(),
+            // Null when invoices are in several currencies, because the sums below then mean nothing.
+            'currency'       => $currencies->count() > 1 ? null : ($currencies->first() ?? CompanySetting::current()->default_currency ?? 'KES'),
             'billed'         => (float) $invoices->whereNotIn('status', ['draft', 'cancelled'])->sum('total'),
             'collected'      => (float) $invoices->sum(fn($i) => $i->payments->sum('amount')),
             'outstanding'    => (float) $invoices->where('status', 'overdue')->sum('total'),
-            'projects'       => [],
-            'generated_at'   => now()->toDateTimeString(),
         ];
     }
 }

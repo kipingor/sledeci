@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button';
 import { type BreadcrumbItem } from '@/types';
 import { Send, Trash2, ArrowLeft, CheckCircle2, BarChart3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { reportMoney } from '@/lib/report-money';
+import { Textarea } from '@/components/ui/textarea';
+import { useState } from 'react';
 import { format } from 'date-fns';
 
 const STATUS_PILL: Record<string, string> = {
@@ -17,14 +20,16 @@ const STATUS_PILL: Record<string, string> = {
 };
 
 const fmtDate = (d: string) => format(new Date(d), 'MMMM d, yyyy');
-const fmt = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
 
 function renderContent(text: string) {
+    // Shown as text, the same as in the email.
     return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/^### (.+)$/gm, '<h3 class="text-base font-semibold mt-4 mb-1">$1</h3>')
         .replace(/^## (.+)$/gm,  '<h2 class="text-lg font-semibold mt-5 mb-2">$1</h2>')
         .replace(/^# (.+)$/gm,   '<h1 class="text-xl font-bold mt-6 mb-2">$1</h1>')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(\S.*?)\*/g, '<em>$1</em>')
         .replace(/^- (.+)$/gm, '<li class="ml-4 list-disc">$1</li>')
         .replace(/^---$/gm, '<hr class="my-4 border-border" />')
         .replace(/\n\n/g, '</p><p class="mb-3">')
@@ -44,6 +49,10 @@ interface Props {
 }
 
 export default function ClientReportShow({ report }: Props) {
+    const [content, setContent] = useState(report.content);
+    const [sending, setSending] = useState(false);
+    const draft = report.status === 'draft';
+    const fmt = (n: number) => reportMoney(n, report.metrics?.currency);
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Accounting',      href: '/accounting' },
         { title: 'Client Reports',  href: '/client-reports' },
@@ -82,13 +91,16 @@ export default function ClientReportShow({ report }: Props) {
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
-                                {report.status === 'draft' && (
+                                {draft && (
                                     <Button size="sm" className="gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
+                                        disabled={sending || !content.trim() || !report.client?.email}
                                         onClick={() => {
-                                            if (confirm('Mark as sent to client?'))
-                                                router.post(`/client-reports/${report.id}/send`, {}, { preserveScroll: true });
+                                            if (confirm(`Email this report to ${report.client?.email}?`))
+                                                router.post(`/client-reports/${report.id}/send`, { content }, {
+                                                    preserveScroll: true, onStart: () => setSending(true), onFinish: () => setSending(false),
+                                                });
                                         }}>
-                                        <Send className="h-3.5 w-3.5" /> Mark as Sent
+                                        <Send className="h-3.5 w-3.5" /> {sending ? 'Sending…' : 'Send by email'}
                                     </Button>
                                 )}
                                 <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive/90 h-8 w-8 p-0"
@@ -107,11 +119,20 @@ export default function ClientReportShow({ report }: Props) {
                     <div className="max-w-4xl mx-auto grid lg:grid-cols-3 gap-5">
 
                         {/* Content */}
-                        <div className="lg:col-span-2">
+                        <div className="lg:col-span-2 space-y-5">
+                            {draft && (
+                                <div className="space-y-1.5 text-sm">
+                                    <label htmlFor="content" className="font-medium">
+                                        {report.client?.email ? `Email to ${report.client.email}` : 'This client has no email address. Add one to send the report.'}
+                                    </label>
+                                    <Textarea id="content" value={content} maxLength={50000} className="max-h-96" onChange={e => setContent(e.target.value)} />
+                                    <p className="text-muted-foreground">Fill in or remove anything in [square brackets]. Changes are saved when you press Send by email. The client gets the text shown below.</p>
+                                </div>
+                            )}
                             <div className="bg-card border border-border rounded-lg p-8">
                                 <div
                                     className="prose prose-sm max-w-none text-foreground leading-relaxed"
-                                    dangerouslySetInnerHTML={{ __html: `<p class="mb-3">${renderContent(report.content)}</p>` }}
+                                    dangerouslySetInnerHTML={{ __html: `<p class="mb-3">${renderContent(draft ? content : report.content)}</p>` }}
                                 />
                             </div>
                         </div>
