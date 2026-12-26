@@ -25,6 +25,8 @@ use Sledeci\Core\Contracts\PaymentGateway;
  */
 class MobileMoneyService implements PaymentGateway
 {
+    use PosStkPushAddendum;
+
     // ── PaymentGateway contract ────────────────────────────────────────────────
 
     public function name(): string

@@ -33,7 +33,7 @@ trait PosStkPushAddendum
                 'PartyA'            => $phone,
                 'PartyB'            => $shortcode,
                 'PhoneNumber'       => $phone,
-                'CallBackURL'       => route('webhooks.mpesa.pos-callback'),
+                'CallBackURL'       => $this->callbackUrl('webhooks.mpesa.pos-callback'),
                 'AccountReference'  => $reference,
                 'TransactionDesc'   => 'POS Sale',
             ]);
